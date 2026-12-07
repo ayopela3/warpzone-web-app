@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, ShoppingBag, Trophy, Gavel } from "lucide-react"
+import { ShoppingBag, Trophy, Gavel } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { Product } from "@/types"
 
@@ -57,52 +57,60 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
 
           {/* ── Left: copy ── */}
           <div className="flex flex-col justify-center">
-            <span className="label-meta mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              Your local TCG hobby shop — online
-            </span>
-
-            <h1 className="max-w-3xl text-5xl font-black leading-none text-foreground lg:text-6xl">
+            <h1 className="max-w-xl font-display text-5xl font-medium leading-[1.02] text-foreground lg:text-[3.75rem]">
               {isSeller ? (
-                <>Manage your<br /><span className="bg-primary px-2 text-primary-foreground">store</span> with ease.</>
+                <>Your shop, run from one clean dashboard.</>
               ) : (
-                <>Cards, sealed,<br />auctions &amp;<br /><span className="bg-primary px-2 text-primary-foreground">more.</span></>
+                <>Every card checked before it reaches you.</>
               )}
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
+            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
               {isSeller
                 ? "Upload listings, manage pre-orders, and track your sales — all in one place."
-                : "Browse verified singles, bid on grails, reserve upcoming releases, and join local tournaments at The Warpzone."}
+                : "Singles, sealed product, live auctions, and local tournaments — all handled by people who collect too."}
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {isSeller ? (
                 <Button size="lg" asChild>
-                  <Link href="/dashboard" prefetch={false}>Go to Dashboard <ArrowRight className="h-4 w-4" /></Link>
+                  <Link href="/dashboard" prefetch={false}>Go to dashboard</Link>
                 </Button>
               ) : (
                 <>
                   <Button size="lg" asChild>
-                    <Link href="/shop" prefetch={false}>Shop now <ArrowRight className="h-4 w-4" /></Link>
+                    <Link href="/shop" prefetch={false}>Shop the catalog</Link>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
-                    <Link href="/auctions" prefetch={false}>Live auctions <Gavel className="h-4 w-4" /></Link>
+                    <Link href="/auctions" prefetch={false}><Gavel className="h-4 w-4" /> Live auctions</Link>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
-                    <Link href="/tournaments" prefetch={false}>Tournaments <Trophy className="h-4 w-4" /></Link>
+                    <Link href="/tournaments" prefetch={false}><Trophy className="h-4 w-4" /> Tournaments</Link>
                   </Button>
                 </>
               )}
             </div>
+
+            {!isSeller && (
+              <dl className="mt-10 flex max-w-md gap-8 border-t border-border pt-6">
+                <div>
+                  <dt className="text-xs text-muted-foreground">Every listing</dt>
+                  <dd className="font-display text-xl font-medium text-foreground">Condition-checked</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Pickup</dt>
+                  <dd className="font-display text-xl font-medium text-foreground">In-store, free</dd>
+                </div>
+              </dl>
+            )}
           </div>
 
           {/* ── Right: draggable featured product carousel ── */}
           {!isSeller && total > 0 && (
             <div className="relative flex flex-col select-none">
 
-              {/* Card */}
-              <div className="overflow-hidden rounded-md border border-border bg-card">
+              {/* Card — signature chipped corner, echoing the mark */}
+              <div className="notch-tr overflow-hidden border border-border bg-card">
 
                 {/* Image area */}
                 <div
@@ -128,34 +136,32 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                     <ShoppingBag className="h-20 w-20 text-muted-foreground/45" />
                   )}
 
-                  {/* Category badge */}
-                  <span
-                    className="label-meta absolute left-3 top-3 rounded-full border border-primary bg-primary px-3 py-1 text-primary-foreground"
-                  >
+                  {/* Category tag — pinned like a shelf tag, not a pill */}
+                  <span className="absolute left-0 top-3 bg-foreground px-3 py-1 text-xs font-medium text-background">
                     {active?.category}
                   </span>
                 </div>
 
                 {/* Product info — white bg, dark text, always readable */}
                 <div className="border-t border-border bg-card px-5 py-4">
-                  <p className="label-meta mb-1 text-muted-foreground">Featured</p>
-                  <h3 className="line-clamp-2 text-base font-black leading-tight text-foreground">{active?.name}</h3>
+                  <p className="text-xs font-medium text-primary-hover">This week&rsquo;s find</p>
+                  <h3 className="mt-1 line-clamp-2 font-display text-lg font-medium leading-tight text-foreground">{active?.name}</h3>
                   <p className="price mt-2 text-2xl text-foreground">
                     {fiatSymbol}{(active?.price ?? 0).toLocaleString()}
                   </p>
                   <Link
                     href={`/shop/${active?.id ?? ""}`}
                     prefetch={false}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-primary bg-primary py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
+                    className="mt-3 flex w-full items-center justify-center rounded border border-primary bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                   >
-                    View product <ArrowRight className="h-4 w-4" />
+                    View this card
                   </Link>
                 </div>
               </div>
 
               {/* Dot indicators */}
               {total > 1 && (
-                <div className="mt-3 flex justify-center gap-1.5">
+                <div className="mt-4 flex justify-center gap-1.5">
                   {featuredProducts.map((p, i) => (
                     <button
                       key={p.id}

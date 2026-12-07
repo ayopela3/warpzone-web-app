@@ -1,44 +1,33 @@
 "use client"
 
-import { ShieldCheck, MapPin, Gavel, RefreshCw } from "lucide-react"
-
 const ITEMS = [
   {
-    icon: ShieldCheck,
-    title: "100% Authentic",
-    body: "Every card and product is condition-checked before listing.",
+    title: "Condition-checked",
+    body: "Every card and sealed product is inspected in-store before it's listed.",
   },
   {
-    icon: MapPin,
-    title: "In-Store Pickup",
-    body: "Pick up your order at our physical shop — no shipping wait.",
+    title: "Free in-store pickup",
+    body: "Skip shipping — collect your order at our physical shop.",
   },
   {
-    icon: Gavel,
-    title: "Live Auctions",
-    body: "Bid on grails, slabs, and sealed boxes every week.",
+    title: "Live auctions, weekly",
+    body: "Bid on grails, graded slabs, and sealed boxes every week.",
   },
   {
-    icon: RefreshCw,
-    title: "Weekly Restocks",
-    body: "New singles and sealed products added every week.",
+    title: "New stock, every week",
+    body: "Singles and sealed product restocked on a regular schedule.",
   },
 ]
 
 export function TrustStrip() {
   return (
-    <section className="border-t border-border bg-muted py-12">
+    <section className="border-t border-border bg-muted py-14">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
-        <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {ITEMS.map((item) => (
-            <div key={item.title} className="flex flex-col items-center gap-3 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card text-primary">
-                <item.icon className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-foreground">{item.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{item.body}</p>
-              </div>
+            <div key={item.title} className="border-l-2 border-primary-hover pl-4">
+              <p className="font-display text-base font-medium text-foreground">{item.title}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
             </div>
           ))}
         </div>

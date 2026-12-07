@@ -26,7 +26,7 @@ function ProductTile({
   const [qty, setQty] = useState(1)
 
   return (
-    <div className="card-interactive group flex flex-col overflow-hidden rounded-md border border-border bg-card">
+    <div className="card-interactive group flex flex-col overflow-hidden rounded border border-border bg-card">
       {/* Image */}
       <Link href={`/shop/${product.id}`} prefetch={false} className="block relative">
         <div className="flex items-center justify-center overflow-hidden bg-muted" style={{ height: "200px" }}>
@@ -39,14 +39,10 @@ function ProductTile({
           ) : (
             <ShoppingBag className="h-16 w-16 text-muted-foreground/45" />
           )}
-          {/* Category pill */}
-          <span className="label-meta absolute left-2 top-2 rounded-full border border-primary bg-primary px-2.5 py-1 text-primary-foreground">
-            {product.category}
-          </span>
           {/* Out of stock overlay */}
           {outOfStock && (
             <div className="absolute inset-0 flex items-center justify-center bg-foreground/40">
-              <span className="label-meta rounded-full bg-card px-3 py-1 text-foreground">Out of Stock</span>
+              <span className="rounded bg-card px-3 py-1 text-xs font-medium text-foreground">Out of stock</span>
             </div>
           )}
         </div>
@@ -55,33 +51,25 @@ function ProductTile({
       {/* Info */}
       <div className="flex flex-1 flex-col gap-3 border-t border-border p-4">
         <div>
+          <p className="text-xs text-muted-foreground">{product.category}</p>
           <Link href={`/shop/${product.id}`} prefetch={false}>
-            <h3 className="line-clamp-2 text-sm font-extrabold leading-tight text-foreground transition-colors hover:underline">
+            <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-tight text-foreground transition-colors hover:underline">
               {product.name}
             </h3>
           </Link>
-          {product.rarity && (
-            <p className="label-meta mt-1 text-muted-foreground">{product.rarity}</p>
-          )}
         </div>
 
-        <div className="mt-auto space-y-1.5">
+        <div className="mt-auto space-y-2">
           <p className="price text-foreground">
             {fiatSymbol}{(product.price ?? 0).toLocaleString()}
           </p>
-          <span
-            className="label-meta block w-fit rounded-full border px-2 py-1"
-            style={outOfStock
-              ? { background: "var(--muted)", color: "var(--muted-foreground)", borderColor: "var(--border)" }
-              : { background: "var(--card)", color: "var(--foreground)", borderColor: "var(--border)" }
-            }
-          >
-            {outOfStock ? "Out of stock" : `In stock (${product.quantity})`}
-          </span>
+          <p className={`text-xs ${outOfStock ? "text-destructive" : "text-muted-foreground"}`}>
+            {outOfStock ? "Out of stock" : `${product.quantity} in stock`}
+          </p>
 
           {/* Stepper */}
           {!outOfStock && (
-            <div className="flex h-9 items-center justify-between rounded-md border border-border px-3">
+            <div className="flex h-9 items-center justify-between rounded border border-border px-3">
               <button
                 type="button"
                 className="text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
@@ -125,13 +113,10 @@ export function FeaturedProductsSection({ products, isSeller, fiatSymbol, onAddT
     <section className="section-rule bg-background py-14">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         {/* Header */}
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="label-meta mb-2 text-foreground">Featured</p>
-            <h2 className="text-2xl font-black text-foreground">Great additions to your collection</h2>
-          </div>
+        <div className="mb-8 flex items-end justify-between gap-4 border-b border-border pb-4">
+          <h2 className="font-display text-2xl font-medium text-foreground">This week&rsquo;s picks</h2>
           <Button variant="outline" asChild className="shrink-0">
-            <Link href="/shop" prefetch={false}>View all →</Link>
+            <Link href="/shop" prefetch={false}>View full catalog</Link>
           </Button>
         </div>
 

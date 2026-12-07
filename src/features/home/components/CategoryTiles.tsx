@@ -28,34 +28,38 @@ export function CategoryTiles() {
   }, [])
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
-      <h2 className="label-meta mb-5 text-muted-foreground">Shop by Category</h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+    <section className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
+      <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-border pb-4">
+        <h2 className="font-display text-2xl font-medium text-foreground">Browse by game</h2>
+      </div>
+      <div className="flex flex-wrap gap-x-8 gap-y-5">
         {loading
           ? Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className="h-20 animate-pulse rounded-md bg-muted" />
+              <div key={i} className="h-8 w-24 animate-pulse rounded bg-muted" />
             ))
           : categories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/shop?category=${encodeURIComponent(cat.slug)}`}
                 prefetch={false}
-                className="flex flex-col items-center justify-center gap-2 rounded-md border border-border bg-card px-2 py-4 transition-all duration-150 hover:border-foreground"
+                className="group flex items-center gap-2.5"
               >
-                <div className="h-10 w-full flex items-center justify-center">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center">
                   {cat.image_url ? (
                     <Image
                       src={cat.image_url}
-                      alt={cat.label}
-                      width={80}
-                      height={40}
-                      className="object-contain max-h-10 w-auto"
+                      alt=""
+                      width={28}
+                      height={28}
+                      className="max-h-7 w-auto object-contain"
                     />
                   ) : (
-                    <span className="text-3xl leading-none">{cat.emoji ?? "🏷️"}</span>
+                    <span className="text-xl leading-none">{cat.emoji ?? "🏷️"}</span>
                   )}
                 </div>
-                <span className="text-center text-[11px] font-bold leading-tight text-foreground">{cat.label}</span>
+                <span className="border-b border-transparent pb-0.5 text-sm font-medium text-foreground transition-colors group-hover:border-primary-hover group-hover:text-primary-hover">
+                  {cat.label}
+                </span>
               </Link>
             ))}
       </div>
