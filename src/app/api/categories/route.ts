@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { authErrorResponse, requireAdmin } from "@/lib/auth"
-
-export const runtime = "edge"
-
 type Category = {
   id: string
   slug: string

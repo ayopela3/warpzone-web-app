@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
 import { getDb } from "@/lib/db"
+import { resolveSession } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
 
 // Allowed MIME types
 const ALLOWED_MIME_TYPES = [
@@ -74,22 +74,13 @@ export async function POST(request: NextRequest) {
     if (!rateLimitResult.success) return createRateLimitResponse(rateLimitResult)
 
     // Authentication — only signed-in users may upload
-    const sessionId =
-      request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-      request.headers.get("Authorization")?.replace("Bearer ", "")
-    if (!sessionId) {
-      return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-    }
     const db = await getDb()
-    if (db) {
-      const session = await db
-        .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-        .bind(sessionId)
-        .first<{ user_id: string; expires_at: string }>()
-      if (!session || new Date(session.expires_at) < new Date()) {
-        return NextResponse.json({ success: false, error: "Invalid or expired session" }, { status: 401 })
-      }
+    if (!db) {
+      return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
+    }
+    const session = await resolveSession(request, db)
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
     }
 
     const formData = await request.formData()
@@ -125,8 +116,7 @@ export async function POST(request: NextRequest) {
     // Get R2 bucket binding from Cloudflare context
     let r2: CloudflareEnv["IMAGES"] | null = null
     try {
-      const { getRequestContext } = await import("@cloudflare/next-on-pages")
-      const { env } = getRequestContext()
+      const { env } = getCloudflareContext()
       r2 = (env as CloudflareEnv).IMAGES
     } catch {
       return NextResponse.json(

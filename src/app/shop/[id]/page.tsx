@@ -3,9 +3,8 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, ShieldCheck, Truck } from "lucide-react"
 import AddToCartButton from "./add-to-cart-button"
 import ProductImageCarousel from "./product-image-carousel"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
-
-export const runtime = 'edge'
 
 type Product = {
   id: string
@@ -40,8 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   let db: CloudflareEnv["DB"] | null = null
   try {
-    const { getRequestContext } = await import("@cloudflare/next-on-pages")
-    const { env } = getRequestContext()
+    const { env } = getCloudflareContext()
     db = (env as CloudflareEnv).DB
   } catch {
     return notFound()

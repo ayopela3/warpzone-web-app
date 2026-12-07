@@ -1,3 +1,4 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { D1Database } from "@/types/cloudflare"
 
 /**
@@ -6,8 +7,7 @@ import type { D1Database } from "@/types/cloudflare"
  */
 export async function getDb(): Promise<D1Database | null> {
   try {
-    const { getRequestContext } = await import("@cloudflare/next-on-pages")
-    const { env } = getRequestContext()
+    const { env } = getCloudflareContext()
     return (env as { DB: D1Database }).DB ?? null
   } catch {
     return null

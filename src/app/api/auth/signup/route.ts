@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import { getDb } from "@/lib/db"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
-
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 3 signups per minute per IP

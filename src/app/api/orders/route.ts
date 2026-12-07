@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
-
-export const runtime = "edge"
-
+import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
 type OrderInputItem = {
   product_id?: string | null
   listing_id?: string | null
@@ -79,6 +77,13 @@ export async function POST(request: NextRequest) {
 
     const session = await resolveSession(request, db)
     if (!session) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+
+    // Rate limiting: 10 order creations per minute per user
+    const rateLimitResult = await rateLimit(request, `order-create:${session.userId}:${getClientIP(request)}`, {
+      windowMs: 60 * 1000,
+      maxRequests: 10,
+    })
+    if (!rateLimitResult.success) return createRateLimitResponse(rateLimitResult)
 
     const body = await request.json() as {
       items: OrderInputItem[]
@@ -405,7 +410,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof OrderValidationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: error.status })
     }
-    return NextResponse.json({ success: false, error: "Failed to create order", details: errorMessage }, { status: 500 })
+    return NextResponse.json({ success: false, error: "Failed to create order" }, { status: 500 })
   }
 }
 

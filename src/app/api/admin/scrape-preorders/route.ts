@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin } from "@/lib/auth"
-
-export const runtime = "edge"
-
 const LUDUS_BASE = "https://www.ludusproducts.com"
 
 /** Collections exposed as importable sources */

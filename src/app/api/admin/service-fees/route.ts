@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-
-export const runtime = "edge"
-
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 type ServiceFeeRow = {
   id: string
   seller_id: string
@@ -19,27 +17,6 @@ type ServiceFeeRow = {
   created_at: string
 }
 
-async function requireAdmin(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-): Promise<boolean> {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return false
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return false
-  const profile = await db
-    .prepare("SELECT role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<{ role: string }>()
-  return profile?.role === "admin"
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /api/admin/service-fees
 // Returns all fees grouped by seller with totals.
@@ -50,9 +27,7 @@ export async function GET(request: NextRequest) {
   try {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
-    if (!(await requireAdmin(request, db))) {
-      return NextResponse.json({ success: false, error: "Admin only" }, { status: 403 })
-    }
+    await requireAdmin(request, db)
 
     const { searchParams } = new URL(request.url)
     const statusFilter = searchParams.get("status") // 'unpaid' | 'paid' | null = all
@@ -101,6 +76,8 @@ export async function GET(request: NextRequest) {
       summary: summaryRows.results,
     })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("GET /api/admin/service-fees error:", error)
     return NextResponse.json({ success: false, error: "Failed to fetch service fees" }, { status: 500 })
   }

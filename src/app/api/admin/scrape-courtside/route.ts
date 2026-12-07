@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin } from "@/lib/auth"
-
-export const runtime = "edge"
-
 const COURTSIDE_BASE = "https://wholesale.courtside.com.ph"
 
 // ---------------------------------------------------------------------------

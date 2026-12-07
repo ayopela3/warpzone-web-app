@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-
-export const runtime = "edge"
-
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 /**
  * POST /api/auctions/:id/settle
  * Admin-only. Marks the auction as settled and records the 10% service fee
@@ -18,27 +16,7 @@ export async function POST(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const sessionId =
-      request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-      request.headers.get("Authorization")?.replace("Bearer ", "")
-    if (!sessionId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-
-    const session = await db
-      .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-      .bind(sessionId)
-      .first<{ user_id: string; expires_at: string }>()
-    if (!session || new Date(session.expires_at) < new Date()) {
-      return NextResponse.json({ success: false, error: "Invalid or expired session" }, { status: 401 })
-    }
-
-    const profile = await db
-      .prepare("SELECT role FROM profiles WHERE user_id = ?")
-      .bind(session.user_id)
-      .first<{ role: string }>()
-    if (profile?.role !== "admin") {
-      return NextResponse.json({ success: false, error: "Admin only" }, { status: 403 })
-    }
+    await requireAdmin(request, db)
 
     const auction = await db
       .prepare(`
@@ -91,6 +69,8 @@ export async function POST(
 
     return NextResponse.json({ success: true, feeAmount, feeRate })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("Settle auction error:", error)
     return NextResponse.json({ success: false, error: "Failed to settle auction" }, { status: 500 })
   }

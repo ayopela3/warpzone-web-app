@@ -1,29 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-
-export const runtime = "edge"
-
-async function resolveProfile(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-) {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-  const profile = await db
-    .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<{ id: string; role: string }>()
-  return profile
-}
-
+import { resolveUser, requireAdmin, authErrorResponse } from "@/lib/auth"
 // ---------------------------------------------------------------------------
 // GET /api/pre-orders/[id] — detail + reservations (seller or admin only)
 // ---------------------------------------------------------------------------
@@ -37,7 +14,7 @@ export async function GET(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const profile = await resolveProfile(request, db)
+    const profile = await resolveUser(request, db)
     if (!profile) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
 
     const preOrder = await db
@@ -61,7 +38,7 @@ export async function GET(
     if (!preOrder) return NextResponse.json({ success: false, error: "Not found" }, { status: 404 })
 
     const isAdmin = profile.role === "admin"
-    const isOwner = preOrder.seller_id === profile.id
+    const isOwner = preOrder.seller_id === profile.profileId
 
     if (!isAdmin && !isOwner) {
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
@@ -117,7 +94,7 @@ export async function PATCH(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const profile = await resolveProfile(request, db)
+    const profile = await resolveUser(request, db)
     if (!profile) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
 
     const preOrder = await db
@@ -128,7 +105,7 @@ export async function PATCH(
     if (!preOrder) return NextResponse.json({ success: false, error: "Not found" }, { status: 404 })
 
     const isAdmin = profile.role === "admin"
-    const isOwner = preOrder.seller_id === profile.id
+    const isOwner = preOrder.seller_id === profile.profileId
     if (!isAdmin && !isOwner) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
 
     const VALID_ALLOCATION_STATUSES = ["pending", "allocated", "shortlisted", "refunded"] as const
@@ -297,7 +274,7 @@ export async function PUT(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const profile = await resolveProfile(request, db)
+    const profile = await resolveUser(request, db)
     if (!profile) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
 
     const existing = await db
@@ -308,7 +285,7 @@ export async function PUT(
     if (!existing) return NextResponse.json({ success: false, error: "Pre-order not found" }, { status: 404 })
 
     const isAdmin  = profile.role === "admin"
-    const isOwner  = existing.seller_id === profile.id
+    const isOwner  = existing.seller_id === profile.profileId
 
     if (!isAdmin && !isOwner) {
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
@@ -448,11 +425,7 @@ export async function DELETE(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const profile = await resolveProfile(request, db)
-    if (!profile) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-    if (profile.role !== "admin") {
-      return NextResponse.json({ success: false, error: "Admin access required" }, { status: 403 })
-    }
+    await requireAdmin(request, db)
 
     // Delete reservations first (in case PRAGMA foreign_keys is off)
     await db
@@ -471,6 +444,8 @@ export async function DELETE(
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("Pre-order delete error:", error)
     return NextResponse.json({ success: false, error: "Failed to delete pre-order" }, { status: 500 })
   }

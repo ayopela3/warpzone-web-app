@@ -1,30 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-
-export const runtime = "edge"
-
-async function resolveAdmin(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-) {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-  const profile = await db
-    .prepare("SELECT role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<{ role: string }>()
-  if (!profile || profile.role !== "admin") return null
-  return true
-}
-
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 /**
  * GET /api/admin/sellers
  * Returns all pending-seller applications.
@@ -33,7 +9,7 @@ export async function GET(request: NextRequest) {
   try {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
-    if (!await resolveAdmin(request, db)) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    await requireAdmin(request, db)
 
     const sellers = await db
       .prepare(`
@@ -56,6 +32,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ success: true, sellers: sellers.results })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("Admin sellers list error:", error)
     return NextResponse.json({ success: false, error: "Failed to fetch sellers" }, { status: 500 })
   }
@@ -70,7 +48,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
-    if (!await resolveAdmin(request, db)) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    await requireAdmin(request, db)
 
     const { userId, action } = await request.json() as { userId: string; action: "approve" | "reject" }
 
@@ -87,6 +65,8 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ success: true, role: newRole })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("Admin seller approval error:", error)
     return NextResponse.json({ success: false, error: "Failed to update seller status" }, { status: 500 })
   }

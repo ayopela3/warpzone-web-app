@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { authErrorResponse, requireAdmin, requireSeller } from "@/lib/auth"
-
-export const runtime = "edge"
-
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }

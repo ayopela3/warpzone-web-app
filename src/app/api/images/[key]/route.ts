@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
-
-export const runtime = "edge"
 
 export async function GET(
   request: NextRequest,
@@ -16,8 +15,7 @@ export async function GET(
     // Get R2 bucket binding from Cloudflare context
     let r2: CloudflareEnv["IMAGES"] | null = null
     try {
-      const { getRequestContext } = await import("@cloudflare/next-on-pages")
-      const { env } = getRequestContext()
+      const { env } = getCloudflareContext()
       r2 = (env as CloudflareEnv).IMAGES
       console.log(`[Image Proxy] R2 binding acquired: ${r2 ? 'yes' : 'no'}`)
     } catch (err) {

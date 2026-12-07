@@ -1,36 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireSeller, authErrorResponse } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
-
-async function resolveSession(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-) {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-  return session.user_id
-}
-
-async function resolveProfile(
-  userId: string,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-) {
-  return db
-    .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-    .bind(userId)
-    .first<{ id: string; role: string }>()
-}
-
 // ---------------------------------------------------------------------------
 // GET /api/pre-orders — public listing (approved + active)
 // Optional ?game=Pokemon&status=active&showAll=true (admin only for showAll)
@@ -124,13 +95,7 @@ export async function POST(request: NextRequest) {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const userId = await resolveSession(request, db)
-    if (!userId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-
-    const profile = await resolveProfile(userId, db)
-    if (!profile || (profile.role !== "seller" && profile.role !== "admin")) {
-      return NextResponse.json({ success: false, error: "Only sellers and admins can create pre-orders" }, { status: 403 })
-    }
+    const profile = await requireSeller(request, db)
 
     const body = await request.json() as {
       title: string
@@ -185,13 +150,15 @@ export async function POST(request: NextRequest) {
         cutoffDate,
         body.release_date,
         isAdmin ? "approved" : "pending",
-        isAdmin ? null : profile.id,
+        isAdmin ? null : profile.profileId,
         body.max_slots ?? null
       )
       .run()
 
     return NextResponse.json({ success: true, preOrderId })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("Pre-order create error:", error)
     return NextResponse.json({ success: false, error: "Failed to create pre-order" }, { status: 500 })
   }
