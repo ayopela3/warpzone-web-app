@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Minus, Plus, ShoppingBag } from "lucide-react"
+import { ProductImage } from "@/components/shared/product-image"
+import { Minus, Plus } from "lucide-react"
 import type { Product } from "@/types"
 
 type Props = {
@@ -35,32 +35,29 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
   }
 
   return (
-    <div className="card-interactive group flex flex-col overflow-hidden rounded-md border border-border bg-card">
+    <div className="card-interactive group flex flex-col overflow-hidden rounded border border-border bg-card">
 
       {/* ── Image panel ── */}
       <Link href={`/shop/${product.id}`} prefetch={false} className="block relative">
         <div className="relative flex items-center justify-center overflow-hidden bg-muted" style={{ height: "210px" }}>
-          {product.image_url ? (
-            <Image
-              src={product.image_url}
-              alt={product.name}
-              fill
-              className="object-contain p-4 transition-transform duration-200 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <ShoppingBag className="h-14 w-14 text-muted-foreground/45" />
-          )}
+          <ProductImage
+            src={product.image_url}
+            alt={product.name}
+            className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-200 group-hover:scale-[1.03]"
+            wrapperClassName="absolute inset-0 h-full w-full"
+            iconClassName="h-14 w-14"
+          />
 
-          {/* SOLD badge (top-left) — shown when out of stock */}
+          {/* SOLD tag (top-left) — flush shelf tag, not a pill, echoing the hero card */}
           {outOfStock && (
-            <span className="label-meta absolute left-2 top-2 rounded-full border border-foreground bg-foreground px-2 py-1 text-background">
+            <span className="label-meta absolute left-0 top-0 bg-foreground px-2.5 py-1 text-background">
               Sold
             </span>
           )}
 
-          {/* Low-stock urgency badge (bottom-right) */}
+          {/* Low-stock urgency tag (bottom-right) */}
           {!outOfStock && product.quantity <= 5 && (
-            <span className="label-meta absolute bottom-2 right-2 rounded-full border border-primary bg-primary px-2 py-1 text-primary-foreground">
+            <span className="label-meta absolute bottom-0 right-0 bg-primary px-2.5 py-1 text-primary-foreground">
               {product.quantity === 1 ? "Last 1" : `Only ${product.quantity} left`}
             </span>
           )}
@@ -84,7 +81,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
       {/* ── Content ── */}
       <div className="flex flex-1 flex-col gap-3 border-t border-border px-3 pb-3 pt-3">
         <Link href={`/shop/${product.id}`} prefetch={false}>
-          <h3 className="line-clamp-2 text-sm font-extrabold leading-tight text-foreground transition-colors hover:underline">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-tight text-foreground transition-colors hover:underline">
             {product.name}
           </h3>
         </Link>
@@ -98,7 +95,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
         <div className="mt-auto flex flex-col gap-2">
           {/* Quantity stepper — only when in stock */}
           {!outOfStock && (
-            <div className="flex h-9 items-center overflow-hidden rounded-md border border-border">
+            <div className="flex h-9 items-center overflow-hidden rounded border border-border">
               <button
                 type="button"
                 onClick={decrement}
@@ -125,14 +122,14 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
           {outOfStock ? (
             <Button
               variant="outline"
-              className="h-10 w-full cursor-not-allowed text-sm font-bold text-muted-foreground"
+              className="h-10 w-full cursor-not-allowed text-sm text-muted-foreground"
               disabled
             >
               Sold Out
             </Button>
           ) : (
             <Button
-              className="h-10 w-full bg-foreground text-sm font-bold text-background hover:bg-foreground/85"
+              className="h-10 w-full bg-foreground text-sm text-background hover:bg-foreground/85"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()

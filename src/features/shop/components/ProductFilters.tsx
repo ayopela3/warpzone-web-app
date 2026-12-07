@@ -53,7 +53,7 @@ export function ProductFilters({ search, category, sortBy, onSearchChange, onCat
         <button
           type="button"
           onClick={cycleSortPrice}
-          className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors ${
+          className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
             sortBy === "price_asc" || sortBy === "price_desc"
               ? "border-foreground bg-foreground text-background"
               : "border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground"
@@ -69,7 +69,7 @@ export function ProductFilters({ search, category, sortBy, onSearchChange, onCat
           <button
             type="button"
             onClick={() => onCategoryChange("all")}
-            className={`h-10 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+            className={`h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
               category === "all"
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground"
@@ -84,7 +84,7 @@ export function ProductFilters({ search, category, sortBy, onSearchChange, onCat
               key={cat.id}
               type="button"
               onClick={() => onCategoryChange(cat.slug)}
-              className={`h-10 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+              className={`h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 category === cat.slug
                   ? "border-foreground bg-foreground text-background"
                   : "border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground"
@@ -100,7 +100,7 @@ export function ProductFilters({ search, category, sortBy, onSearchChange, onCat
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search products..."
-            className="h-10 rounded-md border-border pl-9 text-sm"
+            className="h-10 rounded border-border pl-9 text-sm"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />

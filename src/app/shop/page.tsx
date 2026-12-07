@@ -112,7 +112,7 @@ function ShopPageInner() {
               <p className={`label-meta mb-2 ${category !== "all" && categoryImage(category) ? "text-white/80" : "text-foreground"}`}>
                 {category === "all" ? "All Categories" : categoryLabel(category)}
               </p>
-              <h1 className={`text-3xl font-black sm:text-4xl ${category !== "all" && categoryImage(category) ? "text-white" : "text-foreground"}`}>
+              <h1 className={`font-display text-3xl font-medium sm:text-4xl ${category !== "all" && categoryImage(category) ? "text-white" : "text-foreground"}`}>
                 {activeCategory}
               </h1>
             </div>
@@ -143,7 +143,7 @@ function ShopPageInner() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">
             <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-muted-foreground/45" />
-            <h3 className="text-lg font-bold text-foreground">No products found</h3>
+            <h3 className="font-display text-lg font-medium text-foreground">No products found</h3>
             {search.trim() ? (
               <>
                 <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ function ShopPageInner() {
                   href="https://www.facebook.com/warpzonePH/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 rounded-md border border-[#1877F2] bg-[#1877F2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#166fe5]"
+                  className="mt-5 inline-flex items-center gap-2 rounded border border-[#1877F2] bg-[#1877F2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#166fe5]"
                 >
                   {/* Facebook icon */}
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">

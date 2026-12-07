@@ -26,7 +26,7 @@ export default function AddToCartButton({ productId, name, price, category, inSt
       {inStock && (
         <div className="flex items-center gap-3">
           <span className="label-meta text-muted-foreground">Quantity</span>
-          <div className="flex items-center overflow-hidden rounded-md border border-border">
+          <div className="flex items-center overflow-hidden rounded border border-border">
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -52,7 +52,7 @@ export default function AddToCartButton({ productId, name, price, category, inSt
 
       {/* Add to cart button */}
       <Button
-        className="h-12 w-full text-base font-bold"
+        className="h-12 w-full text-base"
         disabled={!inStock}
         onClick={() => {
           addToCart({ id: productId, name, price, category, listing_id: listingId, seller_id: sellerId, maxQuantity: quantity }, qty, quantity)
