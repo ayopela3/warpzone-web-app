@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react"
 import Link from "next/link"
-import { ShoppingBag, Trophy, Gavel } from "lucide-react"
+import { Trophy, Gavel } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ProductImage } from "@/components/shared/product-image"
 import type { Product } from "@/types"
 
 type Props = {
@@ -121,20 +122,19 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                   onPointerUp={total > 1 ? handlePointerUp : undefined}
                   onPointerCancel={total > 1 ? handlePointerUp : undefined}
                 >
-                  {active?.image_url ? (
-                    <img
-                      src={active.image_url}
-                      alt={active.name}
-                      draggable={false}
-                      style={{
-                        transform: `scale(0.9) translateX(${dragging ? dragDelta * 0.15 : 0}px)`,
-                        transition: dragging ? "none" : "transform 0.35s cubic-bezier(.4,0,.2,1)",
-                      }}
-                      className="pointer-events-none h-full w-full object-contain"
-                    />
-                  ) : (
-                    <ShoppingBag className="h-20 w-20 text-muted-foreground/45" />
-                  )}
+                  <ProductImage
+                    key={active?.id}
+                    src={active?.image_url}
+                    alt={active?.name ?? ""}
+                    draggable={false}
+                    style={{
+                      transform: `scale(0.9) translateX(${dragging ? dragDelta * 0.15 : 0}px)`,
+                      transition: dragging ? "none" : "transform 0.35s cubic-bezier(.4,0,.2,1)",
+                    }}
+                    className="pointer-events-none h-full w-full object-contain"
+                    wrapperClassName="h-full w-full"
+                    iconClassName="h-20 w-20"
+                  />
 
                   {/* Category tag — pinned like a shelf tag, not a pill */}
                   <span className="absolute left-0 top-3 bg-foreground px-3 py-1 text-xs font-medium text-background">

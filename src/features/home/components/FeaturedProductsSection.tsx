@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Minus, Plus, ShoppingBag, ShoppingCart } from "lucide-react"
+import { Minus, Plus, ShoppingCart } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ProductImage } from "@/components/shared/product-image"
 import type { Product } from "@/types"
 
 type Props = {
@@ -30,15 +31,13 @@ function ProductTile({
       {/* Image */}
       <Link href={`/shop/${product.id}`} prefetch={false} className="block relative">
         <div className="flex items-center justify-center overflow-hidden bg-muted" style={{ height: "200px" }}>
-          {product.image_url ? (
-            <img
-              src={product.image_url}
-              alt={product.name}
-              className="h-full w-full object-contain p-4 transition-transform duration-200 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <ShoppingBag className="h-16 w-16 text-muted-foreground/45" />
-          )}
+          <ProductImage
+            src={product.image_url}
+            alt={product.name}
+            className="h-full w-full object-contain p-4 transition-transform duration-200 group-hover:scale-[1.03]"
+            wrapperClassName="h-full w-full"
+            iconClassName="h-16 w-16"
+          />
           {/* Out of stock overlay */}
           {outOfStock && (
             <div className="absolute inset-0 flex items-center justify-center bg-foreground/40">
