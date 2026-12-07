@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 
 export const runtime = "edge"
 
@@ -32,17 +33,22 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  const db = await getDb()
+  if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
+
+  try {
+    await requireAdmin(request, db)
+  } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
+    throw error
+  }
+
   const body = await request.json() as { fiatSymbol?: string }
   const { fiatSymbol } = body
 
   if (!fiatSymbol || fiatSymbol.trim().length === 0 || fiatSymbol.length > 5) {
     return NextResponse.json({ success: false, error: "Invalid fiat symbol" }, { status: 400 })
-  }
-
-  const db = await getDb()
-
-  if (!db) {
-    return NextResponse.json({ success: true, fiatSymbol })
   }
 
   try {

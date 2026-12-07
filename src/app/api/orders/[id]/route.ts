@@ -1,21 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveUser } from "@/lib/auth"
 
 export const runtime = "edge"
-
-async function resolveSession(request: NextRequest, db: NonNullable<Awaited<ReturnType<typeof getDb>>>) {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-  return session.user_id
-}
 
 // ---------------------------------------------------------------------------
 // GET /api/orders/[id] — single order detail (buyer or seller)
@@ -30,8 +17,9 @@ export async function GET(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const userId = await resolveSession(request, db)
-    if (!userId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    const profile = await resolveUser(request, db)
+    if (!profile) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    const userId = profile.userId
 
     const order = await db
       .prepare(
@@ -56,14 +44,9 @@ export async function GET(
       return NextResponse.json({ success: false, error: "Order not found" }, { status: 404 })
     }
 
-    const profile = await db
-      .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-      .bind(userId)
-      .first<{ id: string; role: string }>()
-
     const isBuyer = order.user_id === userId
-    const isSeller = profile && order.seller_id === profile.id
-    const isAdmin = profile?.role === "admin"
+    const isSeller = order.seller_id === profile.profileId
+    const isAdmin = profile.role === "admin"
 
     if (!isBuyer && !isSeller && !isAdmin) {
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
@@ -115,8 +98,9 @@ export async function PATCH(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const userId = await resolveSession(request, db)
-    if (!userId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    const profile = await resolveUser(request, db)
+    if (!profile) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    const userId = profile.userId
 
     const order = await db
       .prepare("SELECT id, user_id, seller_id, status FROM orders WHERE id = ?")
@@ -125,14 +109,9 @@ export async function PATCH(
 
     if (!order) return NextResponse.json({ success: false, error: "Order not found" }, { status: 404 })
 
-    const profile = await db
-      .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-      .bind(userId)
-      .first<{ id: string; role: string }>()
-
     const isBuyer  = order.user_id === userId
-    const isSeller = profile && order.seller_id === profile.id
-    const isAdmin  = profile?.role === "admin"
+    const isSeller = order.seller_id === profile.profileId
+    const isAdmin  = profile.role === "admin"
 
     const body = await request.json() as {
       payment_proof_url?: string

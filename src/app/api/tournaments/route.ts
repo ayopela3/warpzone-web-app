@@ -1,17 +1,22 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 
 export const runtime = "edge"
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const { name, playerSize, description, preregistrationFee, tournamentDate, location, format, prizePool } = body
-
     const db = await getDb()
     if (!db) {
       return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
     }
+
+    // Tournament creation is an admin-only action — the UI only exposes it
+    // from the admin TournamentsTab.
+    await requireAdmin(request, db)
+
+    const body = await request.json()
+    const { name, playerSize, description, preregistrationFee, tournamentDate, location, format, prizePool } = body
 
     // Validate required fields
     if (!name || !playerSize || !description || !tournamentDate) {
@@ -30,6 +35,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, tournamentId })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("Tournament creation error:", error)
     return NextResponse.json({ success: false, error: "Failed to create tournament" }, { status: 500 })
   }

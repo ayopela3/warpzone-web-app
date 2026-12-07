@@ -1,28 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 
 export const runtime = "edge"
-
-async function requireAdmin(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-): Promise<boolean> {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return false
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return false
-  const profile = await db
-    .prepare("SELECT role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<{ role: string }>()
-  return profile?.role === "admin"
-}
 
 /** PATCH /api/reward-items/[id] — admin: update reward item */
 export async function PATCH(
@@ -33,9 +13,7 @@ export async function PATCH(
     const { id } = await params
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
-    if (!(await requireAdmin(request, db))) {
-      return NextResponse.json({ success: false, error: "Admin only" }, { status: 403 })
-    }
+    await requireAdmin(request, db)
 
     const body = await request.json() as {
       name?: string
@@ -63,6 +41,8 @@ export async function PATCH(
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("PATCH /api/reward-items/[id] error:", error)
     return NextResponse.json({ success: false, error: "Failed to update reward item" }, { status: 500 })
   }
@@ -77,13 +57,13 @@ export async function DELETE(
     const { id } = await params
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
-    if (!(await requireAdmin(request, db))) {
-      return NextResponse.json({ success: false, error: "Admin only" }, { status: 403 })
-    }
+    await requireAdmin(request, db)
 
     await db.prepare("DELETE FROM reward_items WHERE id = ?").bind(id).run()
     return NextResponse.json({ success: true })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("DELETE /api/reward-items/[id] error:", error)
     return NextResponse.json({ success: false, error: "Failed to delete reward item" }, { status: 500 })
   }

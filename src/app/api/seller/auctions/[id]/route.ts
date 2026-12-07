@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveUser } from "@/lib/auth"
 
 export const runtime = "edge"
 
@@ -26,30 +27,11 @@ export async function PUT(
       return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
     }
 
-    const sessionId =
-      request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-      request.headers.get("Authorization")?.replace("Bearer ", "")
-
-    if (!sessionId) {
+    const profile = await resolveUser(request, db)
+    if (!profile) {
       return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
     }
-
-    const session = await db
-      .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-      .bind(sessionId)
-      .first<{ user_id: string; expires_at: string }>()
-
-    if (!session || new Date(session.expires_at) < new Date()) {
-      return NextResponse.json({ success: false, error: "Invalid or expired session" }, { status: 401 })
-    }
-
-    const profile = await db
-      .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-      .bind(session.user_id)
-      .first<{ id: string; role: string }>()
-
-    if (!profile || profile.role !== "seller") {
+    if (profile.role !== "seller") {
       return NextResponse.json({ success: false, error: "Only sellers can edit auctions" }, { status: 403 })
     }
 
@@ -71,7 +53,7 @@ export async function PUT(
       return NextResponse.json({ success: false, error: "Auction not found" }, { status: 404 })
     }
 
-    if (auction.seller_id !== profile.id) {
+    if (auction.seller_id !== profile.profileId) {
       return NextResponse.json({ success: false, error: "You can only edit your own auctions" }, { status: 403 })
     }
 

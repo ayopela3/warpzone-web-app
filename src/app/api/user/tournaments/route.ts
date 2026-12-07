@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveSession } from "@/lib/auth"
 
 export const runtime = "edge"
 
@@ -12,21 +13,8 @@ export async function GET(request: NextRequest) {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const sessionId =
-      request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-      request.headers.get("Authorization")?.replace("Bearer ", "")
-
-    if (!sessionId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-
-    const session = await db
-      .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-      .bind(sessionId)
-      .first<{ user_id: string; expires_at: string }>()
-
-    if (!session || new Date(session.expires_at) < new Date()) {
-      return NextResponse.json({ success: false, error: "Invalid or expired session" }, { status: 401 })
-    }
+    const session = await resolveSession(request, db)
+    if (!session) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
 
     const result = await db
       .prepare(
@@ -39,7 +27,7 @@ export async function GET(request: NextRequest) {
          WHERE tr.user_id = ?
          ORDER BY t.tournament_date ASC`
       )
-      .bind(session.user_id)
+      .bind(session.userId)
       .all()
 
     return NextResponse.json({ success: true, tournaments: result.results })

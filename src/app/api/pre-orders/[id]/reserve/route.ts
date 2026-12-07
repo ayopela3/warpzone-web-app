@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveSession } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
 
 export const runtime = "edge"
@@ -24,19 +25,8 @@ export async function POST(
     })
     if (!rateLimitResult.success) return createRateLimitResponse(rateLimitResult)
 
-    const sessionId =
-      request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-      request.headers.get("Authorization")?.replace("Bearer ", "")
-    if (!sessionId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-
-    const session = await db
-      .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-      .bind(sessionId)
-      .first<{ user_id: string; expires_at: string }>()
-    if (!session || new Date(session.expires_at) < new Date()) {
-      return NextResponse.json({ success: false, error: "Invalid or expired session" }, { status: 401 })
-    }
+    const session = await resolveSession(request, db)
+    if (!session) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
 
     const { quantity = 1 } = await request.json() as { quantity?: number }
 
@@ -74,7 +64,7 @@ export async function POST(
     // Check if user already reserved — update quantity if so
     const existing = await db
       .prepare("SELECT id FROM pre_order_reservations WHERE pre_order_id = ? AND user_id = ?")
-      .bind(id, session.user_id)
+      .bind(id, session.userId)
       .first<{ id: string }>()
 
     if (existing) {
@@ -106,7 +96,7 @@ export async function POST(
              WHERE (SELECT COUNT(*) FROM pre_order_reservations WHERE pre_order_id = ?) < ?`
           )
           .bind(
-            reservationId, id, session.user_id, quantity,
+            reservationId, id, session.userId, quantity,
             preOrder.price, preOrder.full_price, downpaymentAmount, remainingBalance,
             id, preOrder.max_slots
           )
@@ -118,7 +108,7 @@ export async function POST(
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
           )
           .bind(
-            reservationId, id, session.user_id, quantity,
+            reservationId, id, session.userId, quantity,
             preOrder.price, preOrder.full_price, downpaymentAmount, remainingBalance
           )
           .run()

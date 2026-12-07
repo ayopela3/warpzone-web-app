@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireSeller, authErrorResponse } from "@/lib/auth"
 
 export const runtime = "edge"
-
-type ProfileRow = { id: string; role: string }
 
 type FeeRow = {
   id: string
@@ -26,30 +25,6 @@ type FeeSummary = {
   paid_count: number
 }
 
-async function resolveProfile(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-): Promise<ProfileRow | null> {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-
-  const profile = await db
-    .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<ProfileRow>()
-  if (!profile || (profile.role !== "seller" && profile.role !== "admin")) return null
-  return profile
-}
-
 // ---------------------------------------------------------------------------
 // GET /api/seller/service-fees
 // Returns the authenticated seller's own platform fee rows and a summary.
@@ -59,8 +34,7 @@ export async function GET(request: NextRequest) {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const profile = await resolveProfile(request, db)
-    if (!profile) return NextResponse.json({ success: false, error: "Not authorised" }, { status: 403 })
+    const profile = await requireSeller(request, db)
 
     const { searchParams } = new URL(request.url)
     const statusFilter = searchParams.get("status") // 'unpaid' | 'paid' | null = all
@@ -77,7 +51,7 @@ export async function GET(request: NextRequest) {
         WHERE sf.seller_id = ? ${statusFilter ? "AND sf.status = ?" : ""}
         ORDER BY sf.created_at DESC
       `)
-      .bind(profile.id, ...params)
+      .bind(profile.profileId, ...params)
       .all<FeeRow>()
 
     // Summary totals
@@ -92,7 +66,7 @@ export async function GET(request: NextRequest) {
         FROM service_fees
         WHERE seller_id = ?
       `)
-      .bind(profile.id)
+      .bind(profile.profileId)
       .first<FeeSummary>()
 
     return NextResponse.json({
@@ -107,6 +81,8 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("GET /api/seller/service-fees error:", error)
     return NextResponse.json({ success: false, error: "Failed to fetch service fees" }, { status: 500 })
   }

@@ -1,27 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveUser } from "@/lib/auth"
 
 export const runtime = "edge"
-
-async function resolveProfile(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-) {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-  return db
-    .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<{ id: string; role: string }>()
-}
 
 // ---------------------------------------------------------------------------
 // POST /api/reports — seller reports a buyer
@@ -33,7 +14,7 @@ export async function POST(request: NextRequest) {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const reporter = await resolveProfile(request, db)
+    const reporter = await resolveUser(request, db)
     if (!reporter) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
     if (reporter.role !== "seller" && reporter.role !== "admin") {
       return NextResponse.json({ success: false, error: "Only sellers can submit reports" }, { status: 403 })
@@ -58,7 +39,7 @@ export async function POST(request: NextRequest) {
         WHERE reporter_id = ? AND reported_user_id = ?
           AND reference_id = ? AND status = 'pending'
       `)
-      .bind(reporter.id, body.reported_user_id, body.reference_id ?? null)
+      .bind(reporter.profileId, body.reported_user_id, body.reference_id ?? null)
       .first<{ id: string }>()
 
     if (existing) {
@@ -74,7 +55,7 @@ export async function POST(request: NextRequest) {
       `)
       .bind(
         id,
-        reporter.id,
+        reporter.profileId,
         body.reported_user_id,
         body.reason,
         body.details ?? null,

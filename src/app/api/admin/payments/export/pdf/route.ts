@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 
 export const runtime = "edge"
 
@@ -13,28 +14,7 @@ export async function GET(request: NextRequest) {
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    // Verify admin session
-    const sessionId =
-      request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-      request.headers.get("Authorization")?.replace("Bearer ", "")
-    if (!sessionId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-
-    const session = await db
-      .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-      .bind(sessionId)
-      .first<{ user_id: string; expires_at: string }>()
-    if (!session || new Date(session.expires_at) < new Date()) {
-      return NextResponse.json({ success: false, error: "Invalid or expired session" }, { status: 401 })
-    }
-
-    const profile = await db
-      .prepare("SELECT role FROM profiles WHERE user_id = ?")
-      .bind(session.user_id)
-      .first<{ role: string }>()
-    if (!profile || profile.role !== "admin") {
-      return NextResponse.json({ success: false, error: "Admin access required" }, { status: 403 })
-    }
+    await requireAdmin(request, db)
 
     // Parse query parameters
     const { searchParams } = new URL(request.url)
@@ -117,6 +97,8 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("PDF export error:", error)
     return NextResponse.json({ success: false, error: "Failed to export PDF" }, { status: 500 })
   }

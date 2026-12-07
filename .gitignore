@@ -45,3 +45,8 @@ next-env.d.ts
 
 # scraper output
 /scripts/output/
+
+# local sqlite db artifacts (local dev only — never commit real/seeded data)
+*.db
+*.sqlite
+*.sqlite3

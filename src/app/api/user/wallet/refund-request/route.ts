@@ -1,24 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveSession } from "@/lib/auth"
 
 export const runtime = "edge"
-
-async function resolveUserId(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-) {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-  return session.user_id
-}
 
 // ---------------------------------------------------------------------------
 // POST /api/user/wallet/refund-request
@@ -30,8 +14,9 @@ export async function POST(request: NextRequest) {
   if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
   try {
-    const userId = await resolveUserId(request, db)
-    if (!userId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    const session = await resolveSession(request, db)
+    if (!session) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    const userId = session.userId
 
     const body = await request.json() as { reservation_id?: string }
     if (!body.reservation_id) {

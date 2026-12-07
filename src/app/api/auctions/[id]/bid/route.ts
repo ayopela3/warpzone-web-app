@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveUser } from "@/lib/auth"
 import { rateLimit, createRateLimitResponse } from "@/lib/rate-limit"
 
 export const runtime = "edge"
@@ -24,24 +25,14 @@ export async function POST(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const sessionId =
-      request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-      request.headers.get("Authorization")?.replace("Bearer ", "")
-
-    if (!sessionId) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
-
-    const session = await db
-      .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-      .bind(sessionId)
-      .first<{ user_id: string; expires_at: string }>()
-
-    if (!session || new Date(session.expires_at) < new Date()) {
-      return NextResponse.json({ success: false, error: "Invalid or expired session" }, { status: 401 })
+    const user = await resolveUser(request, db)
+    if (!user) return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    if (user.isBanned) {
+      return NextResponse.json({ success: false, error: "Your account has been suspended" }, { status: 403 })
     }
 
     // Rate limiting: 10 bids per minute per user per auction
-    const rateLimitResult = await rateLimit(request, `bid:${auctionId}:${session.user_id}`, {
+    const rateLimitResult = await rateLimit(request, `bid:${auctionId}:${user.userId}`, {
       windowMs: 60 * 1000, // 1 minute
       maxRequests: 10,
     })
@@ -94,12 +85,7 @@ export async function POST(
     }
 
     // Prevent seller from bidding on own auction
-    const profile = await db
-      .prepare("SELECT id FROM profiles WHERE user_id = ?")
-      .bind(session.user_id)
-      .first<{ id: string }>()
-
-    if (profile?.id === auction.seller_id) {
+    if (user.profileId === auction.seller_id) {
       return NextResponse.json({ success: false, error: "You cannot bid on your own auction" }, { status: 400 })
     }
 
@@ -155,7 +141,7 @@ export async function POST(
     // Record the bid only after the auction row is secured
     await db
       .prepare("INSERT INTO auction_bids (id, auction_id, user_id, bid_amount) VALUES (?, ?, ?, ?)")
-      .bind(bidId, auctionId, session.user_id, bidAmount)
+      .bind(bidId, auctionId, user.userId, bidAmount)
       .run()
 
     // Auto-register as participant if not already
@@ -164,7 +150,7 @@ export async function POST(
       .prepare(
         "INSERT OR IGNORE INTO auction_participants (id, auction_id, user_id) VALUES (?, ?, ?)"
       )
-      .bind(participantId, auctionId, session.user_id)
+      .bind(participantId, auctionId, user.userId)
       .run()
 
     return NextResponse.json({

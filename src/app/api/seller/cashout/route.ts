@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireSeller, authErrorResponse } from "@/lib/auth"
+import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
 
 export const runtime = "edge"
 
-type ProfileRow = { id: string; role: string }
 type EarningsRow = { net_earnings: number; pending_cashout: number }
 type CashoutRow = {
   id: string
@@ -13,30 +14,6 @@ type CashoutRow = {
   settled_at: string | null
   admin_note: string | null
   created_at: string
-}
-
-async function resolveProfile(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-): Promise<ProfileRow | null> {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-
-  const profile = await db
-    .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<ProfileRow>()
-  if (!profile || (profile.role !== "seller" && profile.role !== "admin")) return null
-  return profile
 }
 
 // ---------------------------------------------------------------------------
@@ -49,8 +26,7 @@ export async function GET(request: NextRequest) {
   if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
   try {
-    const profile = await resolveProfile(request, db)
-    if (!profile) return NextResponse.json({ success: false, error: "Not authorised" }, { status: 403 })
+    const profile = await requireSeller(request, db)
 
     // Net earnings = sum of (gross_amount - fee_amount) from ALL service_fees for this seller
     // Available for cashout = net_earnings minus the sum of pending cashout requests
@@ -65,17 +41,17 @@ export async function GET(request: NextRequest) {
         FROM service_fees
         WHERE seller_id = ?
       `)
-      .bind(profile.id, profile.id)
+      .bind(profile.profileId, profile.profileId)
       .first<EarningsRow>()
 
     const totalSettled = await db
       .prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM cashout_requests WHERE seller_id = ? AND status = 'settled'")
-      .bind(profile.id)
+      .bind(profile.profileId)
       .first<{ total: number }>()
 
     const history = await db
       .prepare("SELECT id, amount, notes, status, settled_at, admin_note, created_at FROM cashout_requests WHERE seller_id = ? ORDER BY created_at DESC")
-      .bind(profile.id)
+      .bind(profile.profileId)
       .all<CashoutRow>()
 
     const netEarnings   = earnings?.net_earnings ?? 0
@@ -93,6 +69,8 @@ export async function GET(request: NextRequest) {
       history: history.results,
     })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("GET /api/seller/cashout error:", error)
     return NextResponse.json({ success: false, error: "Failed to fetch cashout data" }, { status: 500 })
   }
@@ -108,8 +86,14 @@ export async function POST(request: NextRequest) {
   if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
   try {
-    const profile = await resolveProfile(request, db)
-    if (!profile) return NextResponse.json({ success: false, error: "Not authorised" }, { status: 403 })
+    const profile = await requireSeller(request, db)
+
+    // Rate limiting: 5 cashout requests per minute per user
+    const rateLimitResult = await rateLimit(request, `cashout:${profile.userId}:${getClientIP(request)}`, {
+      windowMs: 60 * 1000,
+      maxRequests: 5,
+    })
+    if (!rateLimitResult.success) return createRateLimitResponse(rateLimitResult)
 
     const body = await request.json() as { amount?: number; notes?: string }
     const amount = typeof body.amount === "number" ? body.amount : parseFloat(String(body.amount ?? "0"))
@@ -130,12 +114,12 @@ export async function POST(request: NextRequest) {
         FROM service_fees
         WHERE seller_id = ?
       `)
-      .bind(profile.id, profile.id)
+      .bind(profile.profileId, profile.profileId)
       .first<EarningsRow>()
 
     const totalSettled = await db
       .prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM cashout_requests WHERE seller_id = ? AND status = 'settled'")
-      .bind(profile.id)
+      .bind(profile.profileId)
       .first<{ total: number }>()
 
     const available = Math.max(0,
@@ -149,15 +133,38 @@ export async function POST(request: NextRequest) {
       }, { status: 400 })
     }
 
+    // Atomic INSERT guarded by a same-statement recomputation of available balance.
+    // The pre-check above is only a fast-path for the common case — without this guard,
+    // two concurrent requests could both pass that check (reading the same pending_cashout
+    // sum) and both insert, letting a seller queue pending cashouts beyond their real
+    // balance. The WHERE clause re-derives "available" at INSERT time so only one of two
+    // racing requests can land; if it inserts 0 rows, the balance was taken in between.
     const id = crypto.randomUUID()
-    await db
-      .prepare(`INSERT INTO cashout_requests (id, seller_id, amount, notes, status, created_at, updated_at)
-                VALUES (?, ?, ?, ?, 'pending', datetime('now'), datetime('now'))`)
-      .bind(id, profile.id, amount, body.notes?.trim() ?? null)
+    const insertResult = await db
+      .prepare(`
+        INSERT INTO cashout_requests (id, seller_id, amount, notes, status, created_at, updated_at)
+        SELECT ?, ?, ?, ?, 'pending', datetime('now'), datetime('now')
+        WHERE ? <= (
+          COALESCE((SELECT SUM(gross_amount - fee_amount) FROM service_fees WHERE seller_id = ?), 0)
+          - COALESCE((SELECT SUM(amount) FROM cashout_requests WHERE seller_id = ? AND status = 'settled'), 0)
+          - COALESCE((SELECT SUM(amount) FROM cashout_requests WHERE seller_id = ? AND status = 'pending'), 0)
+          + 0.01
+        )
+      `)
+      .bind(id, profile.profileId, amount, body.notes?.trim() ?? null, amount, profile.profileId, profile.profileId, profile.profileId)
       .run()
+
+    if (!insertResult.meta.changes) {
+      return NextResponse.json({
+        success: false,
+        error: "Requested amount exceeds available balance",
+      }, { status: 409 })
+    }
 
     return NextResponse.json({ success: true, id })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("POST /api/seller/cashout error:", error)
     return NextResponse.json({ success: false, error: "Failed to create cashout request" }, { status: 500 })
   }

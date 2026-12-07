@@ -1,29 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { requireAdmin, authErrorResponse } from "@/lib/auth"
 
 export const runtime = "edge"
-
-async function resolveAdmin(
-  request: NextRequest,
-  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
-) {
-  const sessionId =
-    request.cookies.get("__Secure-wz_session")?.value ??
-      request.cookies.get("wz_session")?.value ??
-    request.headers.get("Authorization")?.replace("Bearer ", "")
-  if (!sessionId) return null
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE id = ?")
-    .bind(sessionId)
-    .first<{ user_id: string; expires_at: string }>()
-  if (!session || new Date(session.expires_at) < new Date()) return null
-  const profile = await db
-    .prepare("SELECT id, role FROM profiles WHERE user_id = ?")
-    .bind(session.user_id)
-    .first<{ id: string; role: string }>()
-  if (!profile || profile.role !== "admin") return null
-  return profile
-}
 
 // ---------------------------------------------------------------------------
 // PATCH /api/admin/reports/[id]
@@ -40,8 +19,7 @@ export async function PATCH(
     const db = await getDb()
     if (!db) return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
 
-    const admin = await resolveAdmin(request, db)
-    if (!admin) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    await requireAdmin(request, db)
 
     const report = await db
       .prepare("SELECT id, reported_user_id, status FROM user_reports WHERE id = ?")
@@ -104,6 +82,8 @@ export async function PATCH(
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
     console.error("Resolve report error:", error)
     return NextResponse.json({ success: false, error: "Failed to resolve report" }, { status: 500 })
   }
