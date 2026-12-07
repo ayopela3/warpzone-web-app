@@ -36,7 +36,11 @@
   --outline:                    #4a4a4a;
   --rule-strong:                #f3f2ef;
 
-  /* ── Primary — neon ember accent ── */
+  /* ── Primary — neon ember accent. The accent's signature treatment is
+         a gradient (per reference), not a flat fill — used on action
+         surfaces (buttons, primary CTAs). Flat --primary still backs
+         thin/small fills (borders, focus rings, progress, tiny chips)
+         where a gradient would just add noise. ── */
   --primary:                    #ff4a1f;
   --primary-foreground:         #0d0d0d;
   --primary-hover:              #ff6b3d;
@@ -45,6 +49,8 @@
   --primary-fixed:              #3a1a10;
   --primary-fixed-dim:          #ff4a1f;
   --inverse-primary:            #ff4a1f;
+  --gradient-primary:           linear-gradient(135deg, #ff3d00 0%, #ffb547 100%);
+  --gradient-primary-hover:     linear-gradient(135deg, #ff5a1f 0%, #ffc26b 100%);
 
   /* ── Secondary — solid inverse-contrast button, not the accent ── */
   --secondary:                  #f3f2ef;
@@ -209,6 +215,17 @@ select:focus-visible {
   outline: none;
   border-color: var(--ring) !important;
   box-shadow: 0 0 0 1px var(--ring);
+}
+
+/* ─── Primary action gradient — the accent's signature treatment.
+       Applied to buttons and primary CTAs only (see --gradient-primary
+       comment above); not meant for thin fills or small chips. ── */
+.bg-primary-gradient {
+  background-image: var(--gradient-primary);
+  background-color: var(--primary);
+}
+.bg-primary-gradient:hover {
+  background-image: var(--gradient-primary-hover);
 }
 
 /* ─── Card hover — quiet: border only, no float/shadow ── */

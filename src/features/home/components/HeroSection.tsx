@@ -152,7 +152,7 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                   <Link
                     href={`/shop/${active?.id ?? ""}`}
                     prefetch={false}
-                    className="mt-3 flex w-full items-center justify-center rounded border border-primary bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                    className="bg-primary-gradient mt-3 flex w-full items-center justify-center rounded border border-primary py-2.5 text-sm font-semibold text-primary-foreground"
                   >
                     View this card
                   </Link>
