@@ -4,9 +4,16 @@
    THE WARPZONE — Design System Tokens
    Visual direction: a specialty TCG shop —
    warm paper, brass-amber (from the mark),
-   oldstyle serif for display, calm hairlines.
-   Not a SaaS template: no mono eyebrows, no
-   single-word highlights, no arrow-suffixed CTAs.
+   calm hairlines, one typeface.
+   Rules: one accent color (brass) reserved for
+   actions/real meaning, everything else neutral.
+   One font family (Inter), two weights max
+   (400 regular / 600 semibold) — hierarchy comes
+   from size and spacing, not more weights or a
+   second typeface. Borders over shadows for
+   elevation. Not a SaaS template: no mono
+   eyebrows, no single-word highlights, no
+   arrow-suffixed CTAs.
    ───────────────────────────────────────── */
 
 :root {
@@ -125,11 +132,20 @@
   --radius-xl:   var(--radius-xl);
   --radius-full: var(--radius-full);
 
-  /* Fonts */
+  /* Fonts — one family site-wide; --font-display kept as an alias so
+     existing "font-display" usages stay valid without a per-file edit. */
   --font-sans:     var(--font-inter);
-  --font-display:  var(--font-fraunces);
+  --font-display:  var(--font-inter);
   --font-mono:     var(--font-jetbrains-mono);
 }
+
+/* ─── Everything below lives in Tailwind's "base" layer, so a plain
+       utility class (which lives in its "utilities" layer, declared
+       after base) always wins a conflict with these rules — e.g. a
+       `text-background` class overriding a heading's default color.
+       Unlayered CSS would otherwise beat utilities unconditionally,
+       regardless of selector specificity. ── */
+@layer base {
 
 /* ─── Base reset ────────────────────────── */
 *,
@@ -162,24 +178,26 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* ─── Typography scale — oldstyle serif for display ── */
+/* ─── Typography scale — one family, two weights (400 / 600).
+       Mobile-first: base sizes are the mobile sizes, scaled up
+       for larger viewports below. ── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-fraunces), Georgia, serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.15;
   color: var(--foreground);
   letter-spacing: -0.01em;
-  font-optical-sizing: auto;
 }
 
-h1 { font-size: 3.25rem; font-weight: 600; line-height: 1.03; letter-spacing: -0.015em; }
-h2 { font-size: 2.125rem; font-weight: 600; line-height: 1.08; }
-h3 { font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
-h4 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; font-family: var(--font-inter), system-ui, sans-serif; letter-spacing: 0; }
+h1 { font-size: 2rem;     line-height: 1.12; letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem;   line-height: 1.18; letter-spacing: -0.015em; }
+h3 { font-size: 1.125rem; line-height: 1.25; }
+h4 { font-size: 1rem;     line-height: 1.3;  letter-spacing: 0; }
 
-@media (max-width: 640px) {
-  h1 { font-size: 2.5rem; }
-  h2 { font-size: 1.625rem; }
+@media (min-width: 1024px) {
+  h1 { font-size: 2.75rem; line-height: 1.08; }
+  h2 { font-size: 1.875rem; }
+  h3 { font-size: 1.25rem; }
 }
 
 /* ─── Input focus ring ──────────────────── */
@@ -221,13 +239,13 @@ select:focus-visible {
   border-radius: var(--radius-full);
 }
 
-/* ─── Price display — Inter, for unambiguous legibility ── */
+/* ─── Price display — stands out on size, not extra weight ── */
 .price {
   font-family: var(--font-inter), system-ui, sans-serif;
-  font-weight: 800;
-  font-size: 1.5rem;
+  font-weight: 600;
+  font-size: 1.625rem;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -249,6 +267,15 @@ select:focus-visible {
 
 .section-rule {
   border-top: 1px solid var(--border);
+}
+
+/* ─── Horizontal carousel rows — native scroll + snap, no JS ── */
+.scroll-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-row::-webkit-scrollbar {
+  display: none;
 }
 
 .focus-ring {
@@ -286,3 +313,5 @@ select:focus-visible {
 ::-webkit-scrollbar-track  { background: var(--surface-container-low); }
 ::-webkit-scrollbar-thumb  { background: var(--outline); border-radius: var(--radius-full); }
 ::-webkit-scrollbar-thumb:hover { background: var(--on-surface-variant); }
+
+} /* end @layer base */

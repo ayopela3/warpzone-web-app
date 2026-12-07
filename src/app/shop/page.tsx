@@ -112,7 +112,7 @@ function ShopPageInner() {
               <p className={`label-meta mb-2 ${category !== "all" && categoryImage(category) ? "text-white/80" : "text-foreground"}`}>
                 {category === "all" ? "All Categories" : categoryLabel(category)}
               </p>
-              <h1 className={`font-display text-3xl font-medium sm:text-4xl ${category !== "all" && categoryImage(category) ? "text-white" : "text-foreground"}`}>
+              <h1 className={`font-display text-3xl sm:text-4xl ${category !== "all" && categoryImage(category) ? "text-white" : "text-foreground"}`}>
                 {activeCategory}
               </h1>
             </div>
@@ -143,7 +143,7 @@ function ShopPageInner() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">
             <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-muted-foreground/45" />
-            <h3 className="font-display text-lg font-medium text-foreground">No products found</h3>
+            <h3 className="font-display text-lg text-foreground">No products found</h3>
             {search.trim() ? (
               <>
                 <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
@@ -154,10 +154,10 @@ function ShopPageInner() {
                   href="https://www.facebook.com/warpzonePH/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 rounded border border-[#1877F2] bg-[#1877F2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#166fe5]"
+                  className="mt-5 inline-flex items-center gap-2 rounded border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-foreground"
                 >
-                  {/* Facebook icon */}
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                  {/* Facebook mark kept in its own brand color — an identity mark, not UI chrome */}
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#1877F2" className="h-4 w-4">
                     <path d="M24 12.073C24 5.404 18.627 0 12 0S0 5.404 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.883v2.271h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z" />
                   </svg>
                   Message us on Facebook

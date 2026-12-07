@@ -81,7 +81,7 @@ export function Navbar() {
               key={item.name}
               href={item.href}
               prefetch={false}
-              className="rounded px-3 py-2 text-sm font-medium leading-none text-background/75 transition-colors hover:text-primary"
+              className="rounded px-3 py-2 text-sm font-semibold leading-none text-background/75 transition-colors hover:text-primary"
             >
               {item.name}
             </Link>
@@ -115,7 +115,7 @@ export function Navbar() {
             <Link
               href="/auth/become-seller"
               prefetch={false}
-              className="hidden items-center gap-1.5 rounded border border-background/25 px-3.5 py-2 text-sm font-medium text-background/90 transition-colors hover:border-background/50 hover:text-background xl:inline-flex"
+              className="hidden items-center gap-1.5 rounded border border-background/25 px-3.5 py-2 text-sm font-semibold text-background/90 transition-colors hover:border-background/50 hover:text-background xl:inline-flex"
             >
               <Store className="h-4 w-4" />
               Sell with us
@@ -130,7 +130,7 @@ export function Navbar() {
             >
               <ShoppingCart className="h-5 w-5" />
               {mounted && cartCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                   {cartCount}
                 </span>
               )}
@@ -229,7 +229,7 @@ export function Navbar() {
                   key={item.name}
                   href={item.href}
                   prefetch={false}
-                  className="block rounded border-b border-border px-1 py-4 text-sm font-bold text-foreground"
+                  className="block rounded border-b border-border px-1 py-4 text-sm font-semibold text-foreground"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {item.name}
@@ -239,7 +239,7 @@ export function Navbar() {
                 <Link
                   href="/auth/become-seller"
                   prefetch={false}
-                  className="block rounded border-b border-border px-1 py-4 text-sm font-bold text-foreground"
+                  className="block rounded border-b border-border px-1 py-4 text-sm font-semibold text-foreground"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Sell with us
@@ -253,7 +253,7 @@ export function Navbar() {
                   <Link
                     href={dashboardHref}
                     prefetch={false}
-                    className="block rounded px-1 py-4 text-sm font-bold text-foreground"
+                    className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Dashboard
@@ -262,7 +262,7 @@ export function Navbar() {
                     <Link
                       href="/dashboard/orders"
                       prefetch={false}
-                      className="block rounded px-1 py-4 text-sm font-bold text-foreground"
+                      className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       My Orders
@@ -272,7 +272,7 @@ export function Navbar() {
                     <Link
                       href="/dashboard/settings"
                       prefetch={false}
-                      className="block rounded px-1 py-4 text-sm font-bold text-foreground"
+                      className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Settings
@@ -280,7 +280,7 @@ export function Navbar() {
                   )}
                   <button
                     type="button"
-                    className="block w-full rounded px-1 py-4 text-left text-sm font-bold text-foreground"
+                    className="block w-full rounded px-1 py-4 text-left text-sm font-semibold text-foreground"
                     onClick={async () => {
                       await signOut()
                       setMobileMenuOpen(false)
@@ -294,7 +294,7 @@ export function Navbar() {
                   <Link
                     href="/auth/signin"
                     prefetch={false}
-                    className="block rounded px-1 py-4 text-sm font-bold text-foreground"
+                    className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Sign in
@@ -302,7 +302,7 @@ export function Navbar() {
                   <Link
                     href="/auth/signup"
                     prefetch={false}
-                    className="block rounded px-1 py-4 text-sm font-bold text-foreground"
+                    className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Sign up

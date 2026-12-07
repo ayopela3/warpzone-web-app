@@ -167,24 +167,24 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5">
               <div>
                 <dt className="text-xs text-muted-foreground">SKU</dt>
-                <dd className="mt-0.5 text-sm font-medium text-foreground">{product.sku}</dd>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">{product.sku}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Condition</dt>
-                <dd className="mt-0.5 text-sm font-medium text-foreground">{conditionLabels[product.condition] || product.condition}</dd>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">{conditionLabels[product.condition] || product.condition}</dd>
               </div>
             </dl>
 
             {/* Trust notes — echoes the homepage trust strip */}
             <div className="mt-6 grid grid-cols-1 gap-5 border-t border-border pt-6 sm:grid-cols-2">
               <div className="border-l-2 border-primary-hover pl-4">
-                <p className="font-display text-base font-medium text-foreground">Verified condition</p>
+                <p className="font-display text-base font-semibold text-foreground">Verified condition</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   Every listing is reviewed and authenticated before publishing.
                 </p>
               </div>
               <div className="border-l-2 border-primary-hover pl-4">
-                <p className="font-display text-base font-medium text-foreground">Pickup at our shop</p>
+                <p className="font-display text-base font-semibold text-foreground">Pickup at our shop</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   Skip shipping — collect your order in person, free.
                 </p>

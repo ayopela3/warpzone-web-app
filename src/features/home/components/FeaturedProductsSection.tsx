@@ -27,7 +27,7 @@ function ProductTile({
   const [qty, setQty] = useState(1)
 
   return (
-    <div className="card-interactive group flex flex-col overflow-hidden rounded border border-border bg-card">
+    <div className="card-interactive group flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded border border-border bg-card sm:w-[240px]">
       {/* Image */}
       <Link href={`/shop/${product.id}`} prefetch={false} className="block relative">
         <div className="flex items-center justify-center overflow-hidden bg-muted" style={{ height: "200px" }}>
@@ -41,7 +41,7 @@ function ProductTile({
           {/* Out of stock overlay */}
           {outOfStock && (
             <div className="absolute inset-0 flex items-center justify-center bg-foreground/40">
-              <span className="rounded bg-card px-3 py-1 text-xs font-medium text-foreground">Out of stock</span>
+              <span className="rounded bg-card px-3 py-1 text-xs font-semibold text-foreground">Out of stock</span>
             </div>
           )}
         </div>
@@ -78,7 +78,7 @@ function ProductTile({
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="text-sm font-bold tabular-nums">{qty}</span>
+              <span className="text-sm font-semibold tabular-nums">{qty}</span>
               <button
                 type="button"
                 className="text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
@@ -92,7 +92,7 @@ function ProductTile({
           )}
 
           <Button
-            className="h-9 w-full text-xs font-bold"
+            className="h-9 w-full text-xs font-semibold"
             disabled={outOfStock}
             onClick={() => onAddToCart(product, qty)}
           >
@@ -113,14 +113,19 @@ export function FeaturedProductsSection({ products, isSeller, fiatSymbol, onAddT
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         {/* Header */}
         <div className="mb-8 flex items-end justify-between gap-4 border-b border-border pb-4">
-          <h2 className="font-display text-2xl font-medium text-foreground">This week&rsquo;s picks</h2>
+          <h2 className="font-display text-2xl font-semibold text-foreground">This week&rsquo;s picks</h2>
           <Button variant="outline" asChild className="shrink-0">
             <Link href="/shop" prefetch={false}>View full catalog</Link>
           </Button>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {/* Carousel — a handful of curated picks, scanned one at a time */}
+        <div
+          className="scroll-row -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-1 lg:-mx-8 lg:px-8"
+          tabIndex={0}
+          role="region"
+          aria-label="This week's picks, scroll to see more"
+        >
           {products.map((product) => (
             <ProductTile
               key={product.id}

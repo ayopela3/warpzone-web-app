@@ -105,7 +105,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="flex-1 text-center text-sm font-bold tabular-nums text-foreground">{qty}</span>
+              <span className="flex-1 text-center text-sm font-semibold tabular-nums text-foreground">{qty}</span>
               <button
                 type="button"
                 onClick={increment}
@@ -129,7 +129,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
             </Button>
           ) : (
             <Button
-              className="h-10 w-full bg-foreground text-sm text-background hover:bg-foreground/85"
+              className="h-10 w-full text-sm"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()

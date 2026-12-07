@@ -58,7 +58,7 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
 
           {/* ── Left: copy ── */}
           <div className="flex flex-col justify-center">
-            <h1 className="max-w-xl font-display text-5xl font-medium leading-[1.02] text-foreground lg:text-[3.75rem]">
+            <h1 className="max-w-xl font-display text-5xl font-semibold leading-[1.02] text-foreground lg:text-[3.75rem]">
               {isSeller ? (
                 <>Your shop, run from one clean dashboard.</>
               ) : (
@@ -96,11 +96,11 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
               <dl className="mt-10 flex max-w-md gap-8 border-t border-border pt-6">
                 <div>
                   <dt className="text-xs text-muted-foreground">Every listing</dt>
-                  <dd className="font-display text-xl font-medium text-foreground">Condition-checked</dd>
+                  <dd className="font-display text-xl font-semibold text-foreground">Condition-checked</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Pickup</dt>
-                  <dd className="font-display text-xl font-medium text-foreground">In-store, free</dd>
+                  <dd className="font-display text-xl font-semibold text-foreground">In-store, free</dd>
                 </div>
               </dl>
             )}
@@ -137,15 +137,15 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                   />
 
                   {/* Category tag — pinned like a shelf tag, not a pill */}
-                  <span className="absolute left-0 top-3 bg-foreground px-3 py-1 text-xs font-medium text-background">
+                  <span className="absolute left-0 top-3 bg-foreground px-3 py-1 text-xs font-semibold text-background">
                     {active?.category}
                   </span>
                 </div>
 
                 {/* Product info — white bg, dark text, always readable */}
                 <div className="border-t border-border bg-card px-5 py-4">
-                  <p className="text-xs font-medium text-primary-hover">This week&rsquo;s find</p>
-                  <h3 className="mt-1 line-clamp-2 font-display text-lg font-medium leading-tight text-foreground">{active?.name}</h3>
+                  <p className="text-xs font-semibold text-primary-hover">This week&rsquo;s find</p>
+                  <h3 className="mt-1 line-clamp-2 font-display text-lg font-semibold leading-tight text-foreground">{active?.name}</h3>
                   <p className="price mt-2 text-2xl text-foreground">
                     {fiatSymbol}{(active?.price ?? 0).toLocaleString()}
                   </p>
@@ -199,7 +199,7 @@ export function CtaSection({ isSeller }: CtaSectionProps) {
     <section className="mx-auto grid max-w-7xl gap-4 px-4 py-16 lg:grid-cols-2 lg:px-8">
       <div className="surface-panel p-6">
         <span className="label-meta inline-flex w-fit rounded-full border border-primary bg-primary px-3 py-1 text-primary-foreground">Live now</span>
-        <h2 className="mt-4 flex items-center gap-2 text-2xl font-black">
+        <h2 className="mt-4 flex items-center gap-2 text-2xl font-semibold">
           <Gavel className="h-6 w-6 text-primary" />
           Auction block
         </h2>
@@ -208,7 +208,7 @@ export function CtaSection({ isSeller }: CtaSectionProps) {
       </div>
       <div className="surface-panel p-6">
         <span className="label-meta inline-flex w-fit rounded-full border border-primary bg-primary px-3 py-1 text-primary-foreground">Events</span>
-        <h2 className="mt-4 flex items-center gap-2 text-2xl font-black">
+        <h2 className="mt-4 flex items-center gap-2 text-2xl font-semibold">
           <Trophy className="h-6 w-6 text-primary" />
           Upcoming tournaments
         </h2>

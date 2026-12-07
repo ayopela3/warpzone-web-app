@@ -30,7 +30,7 @@ export function CategoryTiles() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
       <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-border pb-4">
-        <h2 className="font-display text-2xl font-medium text-foreground">Browse by game</h2>
+        <h2 className="font-display text-2xl font-semibold text-foreground">Browse by game</h2>
       </div>
       <div className="flex flex-wrap gap-x-8 gap-y-5">
         {loading
@@ -57,7 +57,7 @@ export function CategoryTiles() {
                     <span className="text-xl leading-none">{cat.emoji ?? "🏷️"}</span>
                   )}
                 </div>
-                <span className="border-b border-transparent pb-0.5 text-sm font-medium text-foreground transition-colors group-hover:border-primary-hover group-hover:text-primary-hover">
+                <span className="border-b border-transparent pb-0.5 text-sm font-semibold text-foreground transition-colors group-hover:border-primary-hover group-hover:text-primary-hover">
                   {cat.label}
                 </span>
               </Link>

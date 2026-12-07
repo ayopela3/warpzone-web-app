@@ -36,7 +36,7 @@ export default function AddToCartButton({ productId, name, price, category, inSt
             >
               <Minus className="h-4 w-4" />
             </button>
-            <span className="w-12 text-center text-sm font-bold text-foreground tabular-nums">{qty}</span>
+            <span className="w-12 text-center text-sm font-semibold text-foreground tabular-nums">{qty}</span>
             <button
               type="button"
               onClick={() => setQty((q) => Math.min(quantity, q + 1))}

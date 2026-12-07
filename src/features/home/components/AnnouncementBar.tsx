@@ -20,7 +20,7 @@ export function AnnouncementBar() {
   if (!visible) return null
 
   return (
-    <div className="relative bg-primary px-10 py-2 text-center text-sm font-medium text-primary-foreground">
+    <div className="relative bg-primary px-10 py-2 text-center text-sm font-semibold text-primary-foreground">
       <span>{MESSAGES[msgIndex]}</span>
       <button
         type="button"

@@ -26,7 +26,7 @@ export function TrustStrip() {
         <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {ITEMS.map((item) => (
             <div key={item.title} className="border-l-2 border-primary-hover pl-4">
-              <p className="font-display text-base font-medium text-foreground">{item.title}</p>
+              <p className="font-display text-base font-semibold text-foreground">{item.title}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
             </div>
           ))}
