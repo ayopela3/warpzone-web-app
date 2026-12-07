@@ -57,7 +57,7 @@ type FooterLink = { name: string; href: string; external?: boolean }
 function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
   return (
     <div>
-      <h3 className="text-sm font-semibold text-background">{title}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       <ul className="mt-5 space-y-4">
         {links.map((item) => (
           <li key={item.name}>
@@ -66,7 +66,7 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
                 href={item.href}
                 target={item.href.startsWith("mailto:") ? undefined : "_blank"}
                 rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                className="block py-0.5 text-sm text-background/60 transition-colors hover:text-primary"
+                className="block py-0.5 text-sm text-muted-foreground transition-colors hover:text-primary"
               >
                 {item.name}
               </a>
@@ -74,7 +74,7 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
               <Link
                 href={item.href}
                 prefetch={false}
-                className="block py-0.5 text-sm text-background/60 transition-colors hover:text-primary"
+                className="block py-0.5 text-sm text-muted-foreground transition-colors hover:text-primary"
               >
                 {item.name}
               </Link>
@@ -88,7 +88,7 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
 
 export function Footer() {
   return (
-    <footer className="border-t border-black/20 bg-foreground text-background">
+    <footer className="border-t border-border bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
           {/* Brand */}
@@ -96,7 +96,7 @@ export function Footer() {
             <Link href="/" prefetch={false}>
               <Image src="/images/warpzone.png" alt="The Warpzone" width={140} height={40} className="h-9 w-auto object-contain" />
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-background/70">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
               Condition-checked cards, run by people who collect them too.
             </p>
             <div className="mt-5 flex gap-5">
@@ -106,7 +106,7 @@ export function Footer() {
                   href={item.href}
                   target={item.href.startsWith("mailto:") ? undefined : "_blank"}
                   rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                  className="text-background/55 transition-colors hover:text-primary"
+                  className="text-muted-foreground transition-colors hover:text-primary"
                 >
                   <span className="sr-only">{item.name}</span>
                   <item.icon className="h-5 w-5" />
@@ -121,11 +121,11 @@ export function Footer() {
           <FooterColumn title="Support" links={footerNavigation.support} />
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-background/15 pt-7 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-background/50">
+        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} The Warpzone. All rights reserved.
           </p>
-          <p className="text-xs text-background/50">
+          <p className="text-xs text-muted-foreground">
             Every listing condition-checked in-store before it ships.
           </p>
         </div>

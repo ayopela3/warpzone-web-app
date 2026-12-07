@@ -50,7 +50,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
 
           {/* SOLD tag (top-left) — flush shelf tag, not a pill, echoing the hero card */}
           {outOfStock && (
-            <span className="label-meta absolute left-0 top-0 bg-foreground px-2.5 py-1 text-background">
+            <span className="label-meta absolute left-0 top-0 bg-background px-2.5 py-1 text-foreground">
               Sold
             </span>
           )}

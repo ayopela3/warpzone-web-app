@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { ArrowRight } from "lucide-react"
 
 type Category = {
   id: string
@@ -30,36 +31,39 @@ export function CategoryTiles() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
       <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-border pb-4">
-        <h2 className="font-display text-2xl font-semibold text-foreground">Browse by game</h2>
+        <h2 className="font-display text-2xl font-semibold text-foreground">Shop by category</h2>
       </div>
-      <div className="flex flex-wrap gap-x-8 gap-y-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {loading
           ? Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className="h-8 w-24 animate-pulse rounded bg-muted" />
+              <div key={i} className="h-36 animate-pulse rounded border border-border bg-muted" />
             ))
           : categories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/shop?category=${encodeURIComponent(cat.slug)}`}
                 prefetch={false}
-                className="group flex items-center gap-2.5"
+                className="card-interactive group flex flex-col overflow-hidden rounded border border-border bg-card"
               >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center">
+                <div className="flex h-20 items-center justify-center bg-muted">
                   {cat.image_url ? (
                     <Image
                       src={cat.image_url}
                       alt=""
-                      width={28}
-                      height={28}
-                      className="max-h-7 w-auto object-contain"
+                      width={40}
+                      height={40}
+                      className="max-h-9 w-auto object-contain"
                     />
                   ) : (
-                    <span className="text-xl leading-none">{cat.emoji ?? "🏷️"}</span>
+                    <span className="text-3xl leading-none">{cat.emoji ?? "🏷️"}</span>
                   )}
                 </div>
-                <span className="border-b border-transparent pb-0.5 text-sm font-semibold text-foreground transition-colors group-hover:border-primary-hover group-hover:text-primary-hover">
-                  {cat.label}
-                </span>
+                <div className="flex flex-1 flex-col gap-2 border-t border-border p-3.5">
+                  <span className="text-sm font-semibold text-foreground">{cat.label}</span>
+                  <span className="mt-auto inline-flex items-center gap-1 text-xs font-semibold text-primary transition-colors group-hover:text-primary-hover">
+                    Shop now <ArrowRight className="h-3 w-3" />
+                  </span>
+                </div>
               </Link>
             ))}
       </div>

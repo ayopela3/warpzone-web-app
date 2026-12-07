@@ -2,95 +2,97 @@
 
 /* ─────────────────────────────────────────
    THE WARPZONE — Design System Tokens
-   Visual direction: a specialty TCG shop —
-   warm paper, brass-amber (from the mark),
-   calm hairlines, one typeface.
-   Rules: one accent color (brass) reserved for
-   actions/real meaning, everything else neutral.
-   One font family (Inter), two weights max
-   (400 regular / 600 semibold) — hierarchy comes
-   from size and spacing, not more weights or a
-   second typeface. Borders over shadows for
-   elevation. Not a SaaS template: no mono
-   eyebrows, no single-word highlights, no
-   arrow-suffixed CTAs.
+   Visual direction: monochrome + one neon
+   accent. Near-black surfaces, off-white ink,
+   a single ember-neon accent reserved for
+   actions and real meaning — everything else
+   neutral grays. One font family (Inter), two
+   weights max (400 regular / 600 semibold) —
+   hierarchy comes from size and spacing, not
+   more weights or a second typeface. Borders
+   over shadows for elevation. Not a SaaS
+   template: no mono eyebrows, no single-word
+   highlights, no arrow-suffixed CTAs.
    ───────────────────────────────────────── */
 
 :root {
-  /* ── Surface scale — warm paper, never cool grey ── */
-  --background:                 #faf5e8;
-  --surface-dim:                #ece2cb;
-  --surface-container-lowest:   #fffdf7;
-  --surface-container-low:      #f8f2e2;
-  --surface-container:          #f1e8d3;
-  --surface-container-high:     #e9dec1;
-  --surface-container-highest:  #ddcfaa;
+  /* ── Surface scale — monochrome, near-black ── */
+  --background:                 #0d0d0d;
+  --surface-dim:                #070707;
+  --surface-container-lowest:   #000000;
+  --surface-container-low:      #141414;
+  --surface-container:          #1a1a1a;
+  --surface-container-high:     #222222;
+  --surface-container-highest:  #2b2b2b;
 
-  /* ── Foreground / on-surface — warm ink, never #111 ── */
-  --foreground:                 #1c1710;
-  --on-surface-variant:         #5c5241;
-  --inverse-surface:            #1c1710;
-  --inverse-on-surface:         #faf5e8;
+  /* ── Foreground / on-surface — off-white ink, never pure #fff ── */
+  --foreground:                 #f3f2ef;
+  --on-surface-variant:         #a8a6a0;
+  --inverse-surface:            #f3f2ef;
+  --inverse-on-surface:         #0d0d0d;
 
-  /* ── Outline — hairline, warm ── */
-  --border:                     #e2d5b4;
-  --outline:                    #a89b7c;
-  --rule-strong:                #1c1710;
+  /* ── Outline — hairline, visible on dark ── */
+  --border:                     #272727;
+  --outline:                    #4a4a4a;
+  --rule-strong:                #f3f2ef;
 
-  /* ── Primary — brass / foil amber (from the mark) ── */
-  --primary:                    #cc8a1f;
-  --primary-foreground:         #1c1710;
-  --primary-hover:              #b3750f;
-  --primary-container:          #f3dda1;
-  --on-primary-container:       #4a3105;
-  --primary-fixed:              #f3dda1;
-  --primary-fixed-dim:          #cc8a1f;
-  --inverse-primary:            #f3dda1;
+  /* ── Primary — neon ember accent ── */
+  --primary:                    #ff4a1f;
+  --primary-foreground:         #0d0d0d;
+  --primary-hover:              #ff6b3d;
+  --primary-container:          #3a1a10;
+  --on-primary-container:       #ffb199;
+  --primary-fixed:              #3a1a10;
+  --primary-fixed-dim:          #ff4a1f;
+  --inverse-primary:            #ff4a1f;
 
-  /* ── Secondary ── */
-  --secondary:                  #1c1710;
-  --secondary-foreground:       #faf5e8;
-  --secondary-container:        #fffdf7;
-  --on-secondary-container:     #5c5241;
+  /* ── Secondary — solid inverse-contrast button, not the accent ── */
+  --secondary:                  #f3f2ef;
+  --secondary-foreground:       #0d0d0d;
+  --secondary-container:        #1a1a1a;
+  --on-secondary-container:     #a8a6a0;
 
   /* ── Muted / neutral ── */
-  --muted:                      #f1e8d3;
-  --muted-foreground:           #756a55;
+  --muted:                      #1a1a1a;
+  --muted-foreground:           #9f9d97;
 
-  /* ── Accent ── */
-  --accent:                     #cc8a1f;
-  --accent-foreground:          #1c1710;
+  /* ── Accent — mirrors primary; one accent, period ── */
+  --accent:                     #ff4a1f;
+  --accent-foreground:          #0d0d0d;
 
   /* ── Card / popover ── */
-  --card:                       #fffdf7;
-  --card-foreground:            #1c1710;
-  --popover:                    #fffdf7;
-  --popover-foreground:         #1c1710;
+  --card:                       #141414;
+  --card-foreground:            #f3f2ef;
+  --popover:                    #161616;
+  --popover-foreground:         #f3f2ef;
 
-  /* ── Destructive ── */
-  --destructive:                #9e3324;
-  --destructive-foreground:     #fffdf7;
+  /* ── Destructive — a true red, distinct from the ember accent ── */
+  --destructive:                #ef4444;
+  --destructive-foreground:     #f5f5f4;
 
   /* ── Input / focus ring ── */
-  --input:                      #d6c7a1;
-  --ring:                       #cc8a1f;
+  --input:                      #2a2a2a;
+  --ring:                       #ff4a1f;
 
-  /* ── Status accents — one per real-world meaning, not decoration ── */
-  --status-live:                #9e3324;   /* live auction, urgent */
-  --status-preorder:            #2f5aa8;   /* scheduled / future */
-  --status-tournament:          #3f5d45;   /* community / events */
-  --status-verified:            #3f5d45;   /* condition-checked, authentic */
-  --status-verified-bg:         #e1e9dc;
+  /* ── Status accents — one per real-world meaning, not decoration.
+         Tinted-dark chip + bright text, to match the dark surface. ── */
+  --status-live:                #ff4d6d;   /* live auction, urgent */
+  --status-preorder:            #4f8cff;   /* scheduled / future */
+  --status-tournament:          #34d399;   /* community / events */
+  --status-verified:            #34d399;   /* condition-checked, authentic */
+  --status-verified-bg:         #16301f;
 
-  /* ── Radius scale — crisper, printed-card feel ── */
-  --radius-sm:   0.1875rem; /* 3px  */
-  --radius:      0.25rem;   /* 4px  */
-  --radius-md:   0.375rem;  /* 6px  */
-  --radius-lg:   0.5rem;    /* 8px  */
-  --radius-xl:   0.75rem;   /* 12px */
+  /* ── Radius scale — soft, modern ── */
+  --radius-sm:   0.25rem;   /* 4px  */
+  --radius:      0.5rem;    /* 8px  */
+  --radius-md:   0.625rem;  /* 10px */
+  --radius-lg:   0.875rem;  /* 14px */
+  --radius-xl:   1.25rem;   /* 20px */
   --radius-full: 9999px;
 
-  /* ── Signature corner-clip (echoes the chipped logo mark) ── */
+  /* ── Signature corner-clip — kept defined but no longer the default
+         card treatment; the softer monochrome+neon direction uses
+         plain rounded corners instead. ── */
   --notch: 14px;
 }
 
@@ -267,15 +269,6 @@ select:focus-visible {
 
 .section-rule {
   border-top: 1px solid var(--border);
-}
-
-/* ─── Horizontal carousel rows — native scroll + snap, no JS ── */
-.scroll-row {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.scroll-row::-webkit-scrollbar {
-  display: none;
 }
 
 .focus-ring {

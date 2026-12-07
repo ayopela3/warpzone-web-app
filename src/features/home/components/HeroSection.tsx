@@ -110,8 +110,8 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
           {!isSeller && total > 0 && (
             <div className="relative flex flex-col select-none">
 
-              {/* Card — signature chipped corner, echoing the mark */}
-              <div className="notch-tr overflow-hidden border border-border bg-card">
+              {/* Card */}
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
 
                 {/* Image area */}
                 <div
@@ -137,12 +137,12 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                   />
 
                   {/* Category tag — pinned like a shelf tag, not a pill */}
-                  <span className="absolute left-0 top-3 bg-foreground px-3 py-1 text-xs font-semibold text-background">
+                  <span className="absolute left-0 top-3 bg-background px-3 py-1 text-xs font-semibold text-foreground">
                     {active?.category}
                   </span>
                 </div>
 
-                {/* Product info — white bg, dark text, always readable */}
+                {/* Product info */}
                 <div className="border-t border-border bg-card px-5 py-4">
                   <p className="text-xs font-semibold text-primary-hover">This week&rsquo;s find</p>
                   <h3 className="mt-1 line-clamp-2 font-display text-lg font-semibold leading-tight text-foreground">{active?.name}</h3>

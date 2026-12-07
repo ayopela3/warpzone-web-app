@@ -27,7 +27,7 @@ function ProductTile({
   const [qty, setQty] = useState(1)
 
   return (
-    <div className="card-interactive group flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded border border-border bg-card sm:w-[240px]">
+    <div className="card-interactive group flex flex-col overflow-hidden rounded border border-border bg-card">
       {/* Image */}
       <Link href={`/shop/${product.id}`} prefetch={false} className="block relative">
         <div className="flex items-center justify-center overflow-hidden bg-muted" style={{ height: "200px" }}>
@@ -40,7 +40,7 @@ function ProductTile({
           />
           {/* Out of stock overlay */}
           {outOfStock && (
-            <div className="absolute inset-0 flex items-center justify-center bg-foreground/40">
+            <div className="absolute inset-0 flex items-center justify-center bg-background/70">
               <span className="rounded bg-card px-3 py-1 text-xs font-semibold text-foreground">Out of stock</span>
             </div>
           )}
@@ -119,13 +119,8 @@ export function FeaturedProductsSection({ products, isSeller, fiatSymbol, onAddT
           </Button>
         </div>
 
-        {/* Carousel — a handful of curated picks, scanned one at a time */}
-        <div
-          className="scroll-row -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-1 lg:-mx-8 lg:px-8"
-          tabIndex={0}
-          role="region"
-          aria-label="This week's picks, scroll to see more"
-        >
+        {/* Grid */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.map((product) => (
             <ProductTile
               key={product.id}

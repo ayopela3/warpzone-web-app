@@ -51,7 +51,7 @@ export function Navbar() {
 
   return (
     <>
-    <header className="sticky top-0 z-50 w-full border-b border-black/20 bg-foreground">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 lg:px-8" aria-label="Global">
         <div className="flex lg:flex-1">
           <Link href="/" prefetch={false} className="-m-1.5 p-1.5">
@@ -63,7 +63,7 @@ export function Navbar() {
         <div className="flex lg:hidden">
           <button
             type="button"
-            className="focus-ring -m-2.5 inline-flex items-center justify-center rounded border border-background/20 p-2.5 text-background"
+            className="focus-ring -m-2.5 inline-flex items-center justify-center rounded border border-border p-2.5 text-foreground"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             <span className="sr-only">{mobileMenuOpen ? "Close menu" : "Open menu"}</span>
@@ -81,7 +81,7 @@ export function Navbar() {
               key={item.name}
               href={item.href}
               prefetch={false}
-              className="rounded px-3 py-2 text-sm font-semibold leading-none text-background/75 transition-colors hover:text-primary"
+              className="rounded px-3 py-2 text-sm font-semibold leading-none text-muted-foreground transition-colors hover:text-primary"
             >
               {item.name}
             </Link>
@@ -101,11 +101,11 @@ export function Navbar() {
               }}
               className="relative mr-1 hidden lg:block"
             >
-              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-background/50" />
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
                 placeholder="Search products…"
-                className="h-9 w-48 rounded border border-background/20 bg-background/10 pl-9 pr-3 text-xs text-background placeholder:text-background/50 outline-none transition-colors focus-visible:border-primary"
+                className="h-9 w-48 rounded border border-border bg-card pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-primary"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -115,7 +115,7 @@ export function Navbar() {
             <Link
               href="/auth/become-seller"
               prefetch={false}
-              className="hidden items-center gap-1.5 rounded border border-background/25 px-3.5 py-2 text-sm font-semibold text-background/90 transition-colors hover:border-background/50 hover:text-background xl:inline-flex"
+              className="hidden items-center gap-1.5 rounded border border-border px-3.5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:border-foreground hover:text-foreground xl:inline-flex"
             >
               <Store className="h-4 w-4" />
               Sell with us
@@ -126,7 +126,7 @@ export function Navbar() {
               href="/cart"
               prefetch={false}
               aria-label="Shopping cart"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded text-background/90 transition-colors hover:text-primary"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary"
             >
               <ShoppingCart className="h-5 w-5" />
               {mounted && cartCount > 0 && (
@@ -142,7 +142,7 @@ export function Navbar() {
                 <button
                   type="button"
                   aria-label="Account menu"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded text-background/90 transition-colors hover:text-primary"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary"
                 >
                   <User className="h-5 w-5" />
                 </button>
@@ -166,7 +166,7 @@ export function Navbar() {
               href="/auth/signin"
               prefetch={false}
               aria-label="Sign in"
-              className="inline-flex h-10 w-10 items-center justify-center rounded text-background/90 transition-colors hover:text-primary"
+              className="inline-flex h-10 w-10 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary"
             >
               <User className="h-5 w-5" />
             </Link>
