@@ -1,4 +1,4 @@
-name = "warpzone"
+name = "warpzone-web-app"
 main = ".open-next/worker.js"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
@@ -9,7 +9,7 @@ binding = "ASSETS"
 
 [[services]]
 binding = "WORKER_SELF_REFERENCE"
-service = "warpzone"
+service = "warpzone-web-app"
 
 [[d1_databases]]
 binding = "DB"
