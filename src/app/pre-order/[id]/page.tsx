@@ -3,9 +3,8 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Calendar, Clock, Package, ShieldCheck, CalendarClock } from "lucide-react"
 import ReserveButton from "./reserve-button"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
-
-export const runtime = "edge"
 
 /**
  * Shape returned from the DB query — keeps the component free of `any`.
@@ -45,8 +44,7 @@ export default async function PreOrderDetailPage({
 
   let db: CloudflareEnv["DB"] | null = null
   try {
-    const { getRequestContext } = await import("@cloudflare/next-on-pages")
-    const { env } = getRequestContext()
+    const { env } = getCloudflareContext()
     db = (env as CloudflareEnv).DB
   } catch {
     return notFound()

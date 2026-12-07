@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * GET /api/user/profile
  * Returns the authenticated user's profile details.

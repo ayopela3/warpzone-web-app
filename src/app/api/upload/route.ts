@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
 
 // Allowed MIME types
 const ALLOWED_MIME_TYPES = [
@@ -117,8 +116,7 @@ export async function POST(request: NextRequest) {
     // Get R2 bucket binding from Cloudflare context
     let r2: CloudflareEnv["IMAGES"] | null = null
     try {
-      const { getRequestContext } = await import("@cloudflare/next-on-pages")
-      const { env } = getRequestContext()
+      const { env } = getCloudflareContext()
       r2 = (env as CloudflareEnv).IMAGES
     } catch {
       return NextResponse.json(

@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveUser } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * PUT /api/seller/auctions/:id
  * Allows the auction's seller to update the auction details.

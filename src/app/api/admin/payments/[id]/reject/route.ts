@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 // ---------------------------------------------------------------------------
 // POST /api/admin/payments/[id]/reject - reject a specific payment
 // Body: { reason: string, notes?: string }

@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
 import { getDb } from "@/lib/db"
 import { requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -20,8 +19,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     let db: CloudflareEnv["DB"] | null = null
     try {
-      const { getRequestContext } = await import("@cloudflare/next-on-pages")
-      const { env } = getRequestContext()
+      const { env } = getCloudflareContext()
       db = (env as CloudflareEnv).DB
     } catch {
       return NextResponse.json(

@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * GET /api/user/tournaments
  * Returns tournaments the authenticated user has registered for.

@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireSeller, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 type FeeRow = {
   id: string
   source_type: string

@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveUser, requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * GET /api/reward-items
  * Public — returns all active reward items.

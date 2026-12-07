@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 const AUCTION_KEY   = "auction_service_fee_rate"
 const PRE_ORDER_KEY = "pre_order_service_fee_rate"
 

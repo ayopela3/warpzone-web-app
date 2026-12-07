@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-
-export const runtime = "edge"
-
 // ---------------------------------------------------------------------------
 // GET /api/admin/profile — get admin profile for checkout purposes (public)
 // ---------------------------------------------------------------------------

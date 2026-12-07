@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveUser } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * GET /api/seller/listings
  * Returns the authenticated seller's own product listings (approved products only).

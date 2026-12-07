@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
-
 type OrderInputItem = {
   product_id?: string | null
   listing_id?: string | null

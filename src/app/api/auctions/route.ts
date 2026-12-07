@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveUser } from "@/lib/auth"
-
-export const runtime = "edge"
-
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()

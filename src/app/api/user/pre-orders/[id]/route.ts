@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
-
-export const runtime = "edge"
-
 // ---------------------------------------------------------------------------
 // GET /api/user/pre-orders/[id] — buyer's own reservation detail for one pre-order
 // ---------------------------------------------------------------------------

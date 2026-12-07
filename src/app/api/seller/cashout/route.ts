@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireSeller, authErrorResponse } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
-
 type EarningsRow = { net_earnings: number; pending_cashout: number }
 type CashoutRow = {
   id: string

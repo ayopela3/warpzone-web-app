@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveUser } from "@/lib/auth"
 import { rateLimit, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
-
 /**
  * POST /api/auctions/:id/bid
  * Places a bid on an active auction.

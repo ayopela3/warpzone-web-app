@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveUser } from "@/lib/auth"
-
-export const runtime = "edge"
-
 // ---------------------------------------------------------------------------
 // POST /api/reports — seller reports a buyer
 // Body: { reported_user_id, reason, details?, reference_type?, reference_id? }

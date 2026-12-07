@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * POST /api/reward-items/[id]/redeem
  * Authenticated user submits a redemption request for a reward item.

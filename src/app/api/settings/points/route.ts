@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * Key stored in the `settings` table.
  * Value is stored as a decimal: e.g. 0.01 means 1 point per PHP 1 spent.

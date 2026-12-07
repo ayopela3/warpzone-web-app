@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
 import { getDb } from "@/lib/db"
 import { authErrorResponse, requireSeller } from "@/lib/auth"
-
-export const runtime = "edge"
 
 export async function POST(request: NextRequest) {
   try {
@@ -71,8 +70,7 @@ export async function GET(request: NextRequest) {
     // Get D1 database binding from Cloudflare context
     let db: CloudflareEnv["DB"] | null = null
     try {
-      const { getRequestContext } = await import("@cloudflare/next-on-pages")
-      const { env } = getRequestContext()
+      const { env } = getCloudflareContext()
       db = (env as CloudflareEnv).DB
     } catch {
       return NextResponse.json(

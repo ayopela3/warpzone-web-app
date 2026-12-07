@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-
-export const runtime = "edge"
-
 /**
  * GET /api/auctions/:id
  * Returns a single auction with computed real-time status and recent bid history.

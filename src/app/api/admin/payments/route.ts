@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 // ---------------------------------------------------------------------------
 // GET /api/admin/payments - get all payments with filtering and pagination
 // Query params: status, user_id, seller_id, date_from, date_to, page, limit

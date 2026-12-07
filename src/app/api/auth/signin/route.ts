@@ -3,9 +3,6 @@ import bcrypt from "bcryptjs"
 import { getDb } from "@/lib/db"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
 import { signCookieValue } from "@/lib/cookie-sign"
-
-export const runtime = "edge"
-
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 5 attempts per minute per IP

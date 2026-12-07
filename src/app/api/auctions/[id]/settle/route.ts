@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * POST /api/auctions/:id/settle
  * Admin-only. Marks the auction as settled and records the 10% service fee

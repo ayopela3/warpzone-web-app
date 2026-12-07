@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireAdmin, authErrorResponse } from "@/lib/auth"
-
-export const runtime = "edge"
-
 // ─────────────────────────────────────────────────────────────────────────────
 // PATCH /api/admin/service-fees/[id]
 // Marks a specific fee as paid (or bulk if id = seller_id).

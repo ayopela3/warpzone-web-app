@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
-
-export const runtime = "edge"
-
 /**
  * GET /api/user/points
  * Returns the authenticated user's current point balance and last 20 transactions.

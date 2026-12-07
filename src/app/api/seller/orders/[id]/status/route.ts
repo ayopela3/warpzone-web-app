@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireSeller, authErrorResponse } from "@/lib/auth"
 import type { OrderStatus } from "@/types"
-
-export const runtime = "edge"
-
 const ALLOWED_STATUSES: OrderStatus[] = [
   "confirming_payment",
   "confirmed",

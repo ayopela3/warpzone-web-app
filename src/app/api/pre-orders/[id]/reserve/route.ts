@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { resolveSession } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-
-export const runtime = "edge"
-
 // ---------------------------------------------------------------------------
 // POST /api/pre-orders/[id]/reserve — buyer reserves a slot
 // ---------------------------------------------------------------------------

@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { authErrorResponse, requireSeller, resolveUser } from "@/lib/auth"
-
-export const runtime = "edge"
-
 const VALID_APPROVAL_STATUSES = new Set(["pending", "approved", "rejected"])
 
 export async function POST(request: NextRequest) {
