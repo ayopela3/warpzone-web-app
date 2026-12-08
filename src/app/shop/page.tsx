@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { ShoppingBag, Loader2 } from "lucide-react"
+import { ShoppingBag } from "lucide-react"
 import { useApp } from "@/components/shared/app-provider"
 import { ProductCard } from "@/features/shop/components/ProductCard"
 import { ProductFilters } from "@/features/shop/components/ProductFilters"
@@ -136,9 +136,20 @@ function ShopPageInner() {
         />
 
         {loading ? (
-          <div className="text-center py-16">
-            <Loader2 className="h-10 w-10 text-primary mx-auto mb-4 animate-spin" />
-            <p className="text-sm text-muted-foreground">Loading products...</p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="flex flex-col overflow-hidden rounded border border-border bg-card">
+                <div className="aspect-[4/5] animate-pulse bg-muted" />
+                <div className="flex flex-col gap-3 border-t border-border px-3 pb-3 pt-3">
+                  <div className="space-y-1.5">
+                    <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                    <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
+                  </div>
+                  <div className="h-5 w-1/2 animate-pulse rounded bg-muted" />
+                  <div className="h-10 w-full animate-pulse rounded bg-muted" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">

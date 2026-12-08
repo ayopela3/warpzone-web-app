@@ -18,11 +18,6 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
   const [qty, setQty] = useState(1)
   const maxQty = product.quantity
 
-  /** Estimate sold count for the progress bar (placeholder: shown as 0 when not available) */
-  const soldCount = 0
-  const totalStock = soldCount + product.quantity
-  const stockPct   = totalStock > 0 ? Math.round((product.quantity / totalStock) * 100) : 0
-
   const decrement = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
@@ -37,80 +32,77 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
   return (
     <div className="card-interactive group flex flex-col overflow-hidden rounded border border-border bg-card">
 
-      {/* ── Image panel ── */}
+      {/* ── Image panel — aspect-matched to a trading card, so the
+             product fills its frame consistently instead of floating
+             mid-size in a slab of grey ── */}
       <Link href={`/shop/${product.id}`} prefetch={false} className="block relative">
-        <div className="relative flex items-center justify-center overflow-hidden bg-muted" style={{ height: "210px" }}>
+        <div className="relative aspect-[4/5] overflow-hidden bg-muted">
           <ProductImage
             src={product.image_url}
             alt={product.name}
             className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-200 group-hover:scale-[1.03]"
             wrapperClassName="absolute inset-0 h-full w-full"
-            iconClassName="h-14 w-14"
+            iconClassName="h-12 w-12"
           />
 
-          {/* SOLD tag (top-left) — flush shelf tag, not a pill, echoing the hero card */}
-          {outOfStock && (
+          {/* Status tag — Sold and low-stock are mutually exclusive,
+              so they share one corner rather than splitting across two. */}
+          {outOfStock ? (
             <span className="label-meta absolute left-0 top-0 bg-background px-2.5 py-1 text-foreground">
               Sold
             </span>
-          )}
-
-          {/* Low-stock urgency tag (bottom-right) */}
-          {!outOfStock && product.quantity <= 5 && (
-            <span className="label-meta absolute bottom-0 right-0 bg-primary px-2.5 py-1 text-primary-foreground">
+          ) : product.quantity <= 5 ? (
+            <span className="label-meta absolute left-0 top-0 bg-primary px-2.5 py-1 text-primary-foreground">
               {product.quantity === 1 ? "Last 1" : `Only ${product.quantity} left`}
             </span>
-          )}
-        </div>
-
-        {/* Stock progress bar */}
-        <div className="px-0">
-          <div className="h-1 w-full bg-muted">
-            <div
-              className={`h-full transition-all ${outOfStock ? "bg-border" : "bg-primary"}`}
-              style={{ width: `${outOfStock ? 100 : stockPct}%` }}
-            />
-          </div>
-          <div className="label-meta flex justify-between px-3 pb-0 pt-1.5 text-muted-foreground">
-            <span> </span>
-            <span className={outOfStock ? "text-destructive" : ""}>{product.quantity} left</span>
-          </div>
+          ) : null}
         </div>
       </Link>
 
       {/* ── Content ── */}
       <div className="flex flex-1 flex-col gap-3 border-t border-border px-3 pb-3 pt-3">
-        <Link href={`/shop/${product.id}`} prefetch={false}>
-          <h3 className="line-clamp-2 text-sm font-semibold leading-tight text-foreground transition-colors hover:underline">
-            {product.name}
-          </h3>
-        </Link>
+        <div>
+          <p className="text-xs text-muted-foreground">{product.category}</p>
+          <Link href={`/shop/${product.id}`} prefetch={false}>
+            <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-tight text-foreground transition-colors hover:underline">
+              {product.name}
+            </h3>
+          </Link>
+        </div>
 
         {/* Price */}
-        <p className="price text-foreground">
-          {fiatSymbol}{(product.price ?? 0).toLocaleString()}
-        </p>
+        <div>
+          <p className="price text-foreground">
+            {fiatSymbol}{(product.price ?? 0).toLocaleString()}
+          </p>
+          {outOfStock ? (
+            <p className="mt-1 text-xs text-destructive">Out of stock</p>
+          ) : product.quantity > 5 ? (
+            <p className="mt-1 text-xs text-muted-foreground">{product.quantity} in stock</p>
+          ) : null}
+        </div>
 
-        {/* ── Actions ── */}
-        <div className="mt-auto flex flex-col gap-2">
-          {/* Quantity stepper — only when in stock */}
+        {/* ── Actions — stepper and button share one row once a card
+               has room (sm:+ grid columns); the narrowest 2-up mobile
+               grid keeps them stacked so "Add to Cart" never clips ── */}
+        <div className="mt-auto flex flex-col gap-2 sm:flex-row">
           {!outOfStock && (
-            <div className="flex h-9 items-center overflow-hidden rounded border border-border">
+            <div className="flex h-10 w-fit shrink-0 items-center overflow-hidden rounded border border-border">
               <button
                 type="button"
                 onClick={decrement}
                 disabled={qty <= 1}
-                className="flex h-full w-10 items-center justify-center border-r border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+                className="flex h-full w-8 items-center justify-center border-r border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                 aria-label="Decrease quantity"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="flex-1 text-center text-sm font-semibold tabular-nums text-foreground">{qty}</span>
+              <span className="w-7 text-center text-sm font-semibold tabular-nums text-foreground">{qty}</span>
               <button
                 type="button"
                 onClick={increment}
                 disabled={qty >= maxQty}
-                className="flex h-full w-10 items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+                className="flex h-full w-8 items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                 aria-label="Increase quantity"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -118,7 +110,6 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
             </div>
           )}
 
-          {/* Add to Cart / Sold Out */}
           {outOfStock ? (
             <Button
               variant="outline"
@@ -129,7 +120,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
             </Button>
           ) : (
             <Button
-              className="h-10 w-full text-sm"
+              className="h-10 w-full text-sm sm:flex-1"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
