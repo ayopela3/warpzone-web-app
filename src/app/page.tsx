@@ -7,6 +7,7 @@ import { AnnouncementBar } from "@/features/home/components/AnnouncementBar"
 import { HeroSection } from "@/features/home/components/HeroSection"
 import { CategoryTiles } from "@/features/home/components/CategoryTiles"
 import { FeaturedProductsSection } from "@/features/home/components/FeaturedProductsSection"
+import { MomentSection } from "@/features/home/components/MomentSection"
 import { TrustStrip } from "@/features/home/components/TrustStrip"
 import { WhyWarpzone } from "@/features/home/components/WhyWarpzone"
 import { productsApi } from "@/lib/api-client"
@@ -53,6 +54,7 @@ export default function HomePage() {
         fiatSymbol={fiatSymbol}
         onAddToCart={handleAddToCart}
       />
+      {!isSeller && <MomentSection />}
       <CategoryTiles />
       <TrustStrip />
       <WhyWarpzone />

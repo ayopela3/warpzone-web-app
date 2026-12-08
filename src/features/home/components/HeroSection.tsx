@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Trophy, Gavel } from "lucide-react"
+import { Trophy, Gavel, Pause, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ProductImage } from "@/components/shared/product-image"
 import type { Product } from "@/types"
@@ -16,6 +16,7 @@ type Props = {
 }
 
 const DRAG_THRESHOLD = 40
+const AUTO_ADVANCE_MS = 4500
 
 export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, fiatSymbol, onDotClick }: Props) {
   const active = featuredProducts[activeFeaturedIndex]
@@ -24,8 +25,26 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
   const dragStartX = useRef<number | null>(null)
   const [dragDelta, setDragDelta] = useState(0)
   const [dragging, setDragging]   = useState(false)
+  const [hovering, setHovering]   = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  const [autoPlay, setAutoPlay]   = useState(true)
 
   const goTo = (index: number) => { if (total === 0) return; onDotClick((index + total) % total) }
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    setReducedMotion(mq.matches)
+    setAutoPlay(!mq.matches)
+    const onChange = () => setReducedMotion(mq.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
+  useEffect(() => {
+    if (!autoPlay || reducedMotion || dragging || hovering || total < 2) return
+    const id = setInterval(() => onDotClick((activeFeaturedIndex + 1) % total), AUTO_ADVANCE_MS)
+    return () => clearInterval(id)
+  }, [autoPlay, reducedMotion, dragging, hovering, total, activeFeaturedIndex, onDotClick])
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStartX.current = e.clientX
@@ -58,7 +77,10 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
 
           {/* ── Left: copy ── */}
           <div className="flex flex-col justify-center">
-            <h1 className="max-w-xl font-display text-5xl font-semibold leading-[1.02] text-foreground lg:text-[3.75rem]">
+            <h1
+              className="enter-up max-w-xl font-display text-5xl font-semibold leading-[1.02] text-foreground lg:text-[3.75rem]"
+              style={{ "--enter-delay": "0ms" } as React.CSSProperties}
+            >
               {isSeller ? (
                 <>Your shop, run from one clean dashboard.</>
               ) : (
@@ -66,13 +88,19 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
               )}
             </h1>
 
-            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
+            <p
+              className="enter-up mt-6 max-w-md text-base leading-relaxed text-muted-foreground"
+              style={{ "--enter-delay": "90ms" } as React.CSSProperties}
+            >
               {isSeller
                 ? "Upload listings, manage pre-orders, and track your sales — all in one place."
                 : "Singles, sealed product, live auctions, and local tournaments — all handled by people who collect too."}
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div
+              className="enter-up mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+              style={{ "--enter-delay": "160ms" } as React.CSSProperties}
+            >
               {isSeller ? (
                 <Button size="lg" asChild>
                   <Link href="/dashboard" prefetch={false}>Go to dashboard</Link>
@@ -93,7 +121,10 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
             </div>
 
             {!isSeller && (
-              <dl className="mt-10 flex max-w-md gap-8 border-t border-border pt-6">
+              <dl
+                className="enter-up mt-10 flex max-w-md gap-8 border-t border-border pt-6"
+                style={{ "--enter-delay": "230ms" } as React.CSSProperties}
+              >
                 <div>
                   <dt className="text-xs text-muted-foreground">Every listing</dt>
                   <dd className="font-display text-xl font-semibold text-foreground">Condition-checked</dd>
@@ -108,7 +139,12 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
 
           {/* ── Right: draggable featured product carousel ── */}
           {!isSeller && total > 0 && (
-            <div className="relative flex flex-col select-none">
+            <div
+              className="enter-up relative flex flex-col select-none"
+              style={{ "--enter-delay": "120ms" } as React.CSSProperties}
+              onMouseEnter={() => setHovering(true)}
+              onMouseLeave={() => setHovering(false)}
+            >
 
               {/* Card */}
               <div className="overflow-hidden rounded-lg border border-border bg-card">
@@ -159,27 +195,39 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                 </div>
               </div>
 
-              {/* Dot indicators */}
+              {/* Dot indicators + play/pause */}
               {total > 1 && (
-                <div className="mt-4 flex justify-center gap-1.5">
-                  {featuredProducts.map((p, i) => (
+                <div className="mt-4 flex items-center justify-center gap-3">
+                  <div className="flex gap-1.5">
+                    {featuredProducts.map((p, i) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-label={`Product ${i + 1}`}
+                        onClick={() => onDotClick(i)}
+                        style={{
+                          height: "6px",
+                          borderRadius: "9999px",
+                          transition: "all 0.3s",
+                          width: activeFeaturedIndex === i ? "24px" : "6px",
+                          background: activeFeaturedIndex === i ? "var(--primary)" : "var(--border)",
+                          border: "none",
+                          cursor: "pointer",
+                          padding: 0,
+                        }}
+                      />
+                    ))}
+                  </div>
+                  {!reducedMotion && (
                     <button
-                      key={p.id}
                       type="button"
-                      aria-label={`Product ${i + 1}`}
-                      onClick={() => onDotClick(i)}
-                      style={{
-                        height: "6px",
-                        borderRadius: "9999px",
-                        transition: "all 0.3s",
-                        width: activeFeaturedIndex === i ? "24px" : "6px",
-                        background: activeFeaturedIndex === i ? "var(--primary)" : "var(--border)",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    />
-                  ))}
+                      onClick={() => setAutoPlay((p) => !p)}
+                      aria-label={autoPlay ? "Pause automatic slideshow" : "Play automatic slideshow"}
+                      className="flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {autoPlay ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

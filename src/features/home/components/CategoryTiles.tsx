@@ -45,17 +45,17 @@ export function CategoryTiles() {
                 prefetch={false}
                 className="card-interactive group flex flex-col overflow-hidden rounded border border-border bg-card"
               >
-                <div className="flex h-20 items-center justify-center bg-muted">
+                <div className="flex h-20 items-center justify-center overflow-hidden bg-muted">
                   {cat.image_url ? (
                     <Image
                       src={cat.image_url}
                       alt=""
                       width={40}
                       height={40}
-                      className="max-h-9 w-auto object-contain"
+                      className="max-h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-110"
                     />
                   ) : (
-                    <span className="text-3xl leading-none">{cat.emoji ?? "🏷️"}</span>
+                    <span className="text-3xl leading-none transition-transform duration-200 group-hover:scale-110">{cat.emoji ?? "🏷️"}</span>
                   )}
                 </div>
                 <div className="flex flex-1 flex-col gap-2 border-t border-border p-3.5">
