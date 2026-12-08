@@ -1,13 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { Input } from "@/components/ui/input"
-import { ArrowUpDown, Search } from "lucide-react"
+import { ArrowUpDown, LayoutGrid, Search } from "lucide-react"
 
 type ApiCategory = {
   id: string
   slug: string
   label: string
+  emoji?: string | null
+  image_url?: string | null
 }
 
 export type SortOption = "relevance" | "newest" | "price_asc" | "price_desc"
@@ -45,66 +48,78 @@ export function ProductFilters({ search, category, sortBy, onSearchChange, onCat
     sortBy === "price_desc" ? "Price: High → Low" :
     "Price"
 
-  return (
-    <div className="mb-6 border-b border-border pb-5">
-      {/* Row 1: sort button left · category chips centre · search right */}
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Price sort pill */}
-        <button
-          type="button"
-          onClick={cycleSortPrice}
-          className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors ${
-            sortBy === "price_asc" || sortBy === "price_desc"
-              ? "border-foreground bg-foreground text-background"
-              : "border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground"
-          }`}
-        >
-          <ArrowUpDown className="h-3 w-3" />
-          {priceLabel}
-        </button>
+  const tabClass = (active: boolean) =>
+    `card-interactive inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors ${
+      active
+        ? "border-foreground bg-foreground text-background"
+        : "border-border bg-card text-foreground"
+    }`
 
-        {/* Category pill chips */}
-        <div className="flex items-center gap-2 flex-wrap flex-1">
-          {/* Static "All" pill */}
+  return (
+    <div className="mb-6 space-y-4 border-b border-border pb-6">
+      {/* Search — full width, the primary control on mobile */}
+      <div className="relative">
+        <label htmlFor="shop-search" className="sr-only">Search products</label>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          id="shop-search"
+          placeholder="Search products..."
+          className="h-11 w-full rounded border-border pl-10 text-sm"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+        />
+      </div>
+
+      {/* Filter tabs — one scrollable row: All + Sort, then every
+          category. A single row (not a wrapping grid) keeps every
+          tab the same height regardless of label length, and a
+          right-edge fade signals there's more to scroll to. */}
+      <div className="relative -mx-4 sm:mx-0">
+        <div className="flex gap-2 overflow-x-auto px-4 pb-1 sm:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <button
             type="button"
             onClick={() => onCategoryChange("all")}
-            className={`h-10 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-              category === "all"
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground"
-            }`}
+            aria-pressed={category === "all"}
+            className={tabClass(category === "all")}
           >
-            All
+            <LayoutGrid className="h-4 w-4 shrink-0 opacity-70" />
+            All products
           </button>
 
-          {/* Dynamic category pills from API */}
+          <button
+            type="button"
+            onClick={cycleSortPrice}
+            aria-pressed={sortBy === "price_asc" || sortBy === "price_desc"}
+            className={tabClass(sortBy === "price_asc" || sortBy === "price_desc")}
+          >
+            <ArrowUpDown className="h-4 w-4 shrink-0 opacity-70" />
+            {priceLabel}
+          </button>
+
+          <span className="my-auto h-6 w-px shrink-0 bg-border" aria-hidden="true" />
+
           {apiCategories.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => onCategoryChange(cat.slug)}
-              className={`h-10 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-                category === cat.slug
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground"
-              }`}
+              aria-pressed={category === cat.slug}
+              className={tabClass(category === cat.slug)}
             >
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                {cat.image_url ? (
+                  <Image src={cat.image_url} alt="" width={16} height={16} className="max-h-4 w-auto object-contain" />
+                ) : (
+                  <span className="text-sm leading-none">{cat.emoji ?? "🏷️"}</span>
+                )}
+              </span>
               {cat.label}
             </button>
           ))}
         </div>
 
-        {/* Search */}
-        <div className="relative shrink-0 w-52">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search products..."
-            className="h-10 rounded-md border-border pl-9 text-sm"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </div>
+        {/* Fade hinting the row scrolls — purely decorative */}
+        <div className="pointer-events-none absolute right-0 top-0 h-11 w-10 bg-gradient-to-l from-background to-transparent sm:w-8" aria-hidden="true" />
       </div>
     </div>
   )

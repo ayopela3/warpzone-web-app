@@ -18,19 +18,32 @@ function FacebookIcon({ className }: { className?: string }) {
 
 const footerNavigation = {
   shop: [
-    { name: "All Cards", href: "/shop" },
-    { name: "Pokemon", href: "/shop?category=pokemon" },
+    { name: "All products", href: "/shop" },
+    { name: "Pokémon", href: "/shop?category=pokemon" },
     { name: "Magic: The Gathering", href: "/shop?category=mtg" },
     { name: "Yu-Gi-Oh!", href: "/shop?category=yugioh" },
-    { name: "Auctions", href: "/auctions" },
+    { name: "Sealed products", href: "/shop?category=sealed" },
+    { name: "Plushies", href: "/shop?category=Plushies" },
+    { name: "Accessories", href: "/shop?category=Accessories" },
+    { name: "Others", href: "/shop?category=others" },
   ],
-  events: [
+  marketplace: [
+    { name: "Live auctions", href: "/auctions" },
     { name: "Tournaments", href: "/tournaments" },
     { name: "Pre-orders", href: "/pre-order" },
+    { name: "How pre-orders work", href: "/pre-orders/how-it-works" },
+  ],
+  account: [
+    { name: "Sign in", href: "/auth/signin" },
+    { name: "Create an account", href: "/auth/signup" },
+    { name: "Your dashboard", href: "/dashboard" },
+    { name: "Your orders", href: "/dashboard/orders" },
+    { name: "Your cart", href: "/cart" },
+    { name: "Sell with us", href: "/auth/become-seller" },
   ],
   support: [
-    { name: "Contact Us", href: "https://www.facebook.com/warpzonePH", external: true },
-    { name: "How Pre-orders Work", href: "/pre-orders/how-it-works", external: false },
+    { name: "Contact us on Facebook", href: "https://www.facebook.com/warpzonePH", external: true },
+    { name: "Email us", href: "mailto:warpzone_ph@proton.me", external: true },
   ],
 }
 
@@ -39,27 +52,61 @@ const socialLinks = [
   { name: "Facebook", href: "https://www.facebook.com/warpzonePH", icon: FacebookIcon },
 ]
 
+type FooterLink = { name: string; href: string; external?: boolean }
+
+function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      <ul className="mt-5 space-y-4">
+        {links.map((item) => (
+          <li key={item.name}>
+            {item.external ? (
+              <a
+                href={item.href}
+                target={item.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                className="block py-0.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+              >
+                {item.name}
+              </a>
+            ) : (
+              <Link
+                href={item.href}
+                prefetch={false}
+                className="block py-0.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+              >
+                {item.name}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-foreground text-background">
-      <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+    <footer className="border-t border-border bg-background text-foreground">
+      <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8 lg:py-16">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
           {/* Brand */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" prefetch={false}>
               <Image src="/images/warpzone.png" alt="The Warpzone" width={140} height={40} className="h-9 w-auto object-contain" />
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-background/65">
-              Your ultimate destination for trading cards, tournaments, and collectibles.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+              Condition-checked cards, run by people who collect them too.
             </p>
-            <div className="mt-4 flex gap-4">
+            <div className="mt-5 flex gap-5">
               {socialLinks.map((item) => (
                 <a
                   key={item.name}
                   href={item.href}
                   target={item.href.startsWith("mailto:") ? undefined : "_blank"}
                   rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                  className="text-background/60 transition-colors hover:text-primary"
+                  className="text-muted-foreground transition-colors hover:text-primary"
                 >
                   <span className="sr-only">{item.name}</span>
                   <item.icon className="h-5 w-5" />
@@ -68,75 +115,18 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Shop */}
-          <div>
-            <h3 className="label-meta text-primary">Shop</h3>
-            <ul className="mt-4 space-y-2">
-              {footerNavigation.shop.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    className="text-sm text-background/65 transition-colors hover:text-background"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Events */}
-          <div>
-            <h3 className="label-meta text-primary">Events</h3>
-            <ul className="mt-4 space-y-2">
-              {footerNavigation.events.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    className="text-sm text-background/65 transition-colors hover:text-background"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div>
-            <h3 className="label-meta text-primary">Support</h3>
-            <ul className="mt-4 space-y-2">
-              {footerNavigation.support.map((item) => (
-                <li key={item.name}>
-                  {item.external ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-background/65 transition-colors hover:text-background"
-                    >
-                      {item.name}
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      prefetch={false}
-                      className="text-sm text-background/65 transition-colors hover:text-background"
-                    >
-                      {item.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterColumn title="Shop" links={footerNavigation.shop} />
+          <FooterColumn title="Marketplace" links={footerNavigation.marketplace} />
+          <FooterColumn title="Account" links={footerNavigation.account} />
+          <FooterColumn title="Support" links={footerNavigation.support} />
         </div>
 
-        <div className="mt-12 border-t border-background/15 pt-8">
-          <p className="text-center text-xs text-background/55">
+        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} The Warpzone. All rights reserved.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Every listing condition-checked in-store before it ships.
           </p>
         </div>
       </div>

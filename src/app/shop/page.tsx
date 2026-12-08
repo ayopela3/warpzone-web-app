@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { ShoppingBag, Loader2 } from "lucide-react"
+import { ShoppingBag } from "lucide-react"
 import { useApp } from "@/components/shared/app-provider"
 import { ProductCard } from "@/features/shop/components/ProductCard"
 import { ProductFilters } from "@/features/shop/components/ProductFilters"
@@ -112,7 +112,7 @@ function ShopPageInner() {
               <p className={`label-meta mb-2 ${category !== "all" && categoryImage(category) ? "text-white/80" : "text-foreground"}`}>
                 {category === "all" ? "All Categories" : categoryLabel(category)}
               </p>
-              <h1 className={`text-3xl font-black sm:text-4xl ${category !== "all" && categoryImage(category) ? "text-white" : "text-foreground"}`}>
+              <h1 className={`font-display text-3xl sm:text-4xl ${category !== "all" && categoryImage(category) ? "text-white" : "text-foreground"}`}>
                 {activeCategory}
               </h1>
             </div>
@@ -136,14 +136,25 @@ function ShopPageInner() {
         />
 
         {loading ? (
-          <div className="text-center py-16">
-            <Loader2 className="h-10 w-10 text-primary mx-auto mb-4 animate-spin" />
-            <p className="text-sm text-muted-foreground">Loading products...</p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="flex flex-col overflow-hidden rounded border border-border bg-card">
+                <div className="aspect-[4/5] animate-pulse bg-muted" />
+                <div className="flex flex-col gap-3 border-t border-border px-3 pb-3 pt-3">
+                  <div className="space-y-1.5">
+                    <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                    <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
+                  </div>
+                  <div className="h-5 w-1/2 animate-pulse rounded bg-muted" />
+                  <div className="h-10 w-full animate-pulse rounded bg-muted" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">
             <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-muted-foreground/45" />
-            <h3 className="text-lg font-bold text-foreground">No products found</h3>
+            <h3 className="font-display text-lg text-foreground">No products found</h3>
             {search.trim() ? (
               <>
                 <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
@@ -154,10 +165,10 @@ function ShopPageInner() {
                   href="https://www.facebook.com/warpzonePH/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 rounded-md border border-[#1877F2] bg-[#1877F2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#166fe5]"
+                  className="mt-5 inline-flex items-center gap-2 rounded border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-foreground"
                 >
-                  {/* Facebook icon */}
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                  {/* Facebook mark kept in its own brand color — an identity mark, not UI chrome */}
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#1877F2" className="h-4 w-4">
                     <path d="M24 12.073C24 5.404 18.627 0 12 0S0 5.404 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.883v2.271h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z" />
                   </svg>
                   Message us on Facebook

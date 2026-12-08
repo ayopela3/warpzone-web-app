@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["opennextjs-cloudflare", "preview", "--", "--port", "8788"],
       "port": 8788
+    },
+    {
+      "name": "dev:next",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:next", "--", "--port", "3100"],
+      "port": 3100
     }
   ]
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ShoppingBag } from "lucide-react"
+import { ProductImage } from "@/components/shared/product-image"
 
 interface ProductImageCarouselProps {
   imageUrl: string | null
@@ -30,16 +30,18 @@ export default function ProductImageCarousel({ imageUrl, productName }: ProductI
             <button
               key={index}
               onClick={() => handleThumbnailClick(index)}
-              className={`h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border transition-all ${
-                index === currentIndex 
+              className={`h-20 w-20 flex-shrink-0 overflow-hidden rounded border transition-all ${
+                index === currentIndex
                   ? "border-primary ring-2 ring-primary/20"
                   : "border-border hover:border-foreground"
               }`}
             >
-              <img
+              <ProductImage
                 src={image}
                 alt={`${productName} thumbnail ${index + 1}`}
                 className="h-full w-full object-cover"
+                wrapperClassName="h-full w-full"
+                iconClassName="h-8 w-8"
               />
             </button>
           ))}
@@ -48,17 +50,13 @@ export default function ProductImageCarousel({ imageUrl, productName }: ProductI
 
       {/* Main Image */}
       <div className="flex flex-1 items-center justify-center bg-muted p-8">
-        {images.length > 0 && images[currentIndex] ? (
-          <img
-            src={images[currentIndex]}
-            alt={productName}
-            className="max-h-[500px] w-full object-contain"
-          />
-        ) : (
-          <div className="flex h-[500px] w-full items-center justify-center rounded-md border border-border bg-card">
-            <ShoppingBag className="h-20 w-20 text-primary" />
-          </div>
-        )}
+        <ProductImage
+          src={images[currentIndex]}
+          alt={productName}
+          className="max-h-[500px] w-full object-contain"
+          wrapperClassName="h-[500px] w-full"
+          iconClassName="h-20 w-20"
+        />
       </div>
     </div>
   )

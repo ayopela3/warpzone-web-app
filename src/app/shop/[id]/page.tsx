@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ShieldCheck, Truck } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import AddToCartButton from "./add-to-cart-button"
 import ProductImageCarousel from "./product-image-carousel"
 import { getCloudflareContext } from "@opennextjs/cloudflare"
@@ -29,12 +29,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   // Condition display mapping
   const conditionLabels: Record<string, string> = {
-    "NEW": "BRAND NEW",
-    "LIKE NEW": "NEAR MINT CONDITION",
-    "GOOD": "LIGHTLY PLAYED",
-    "FAIR": "MODERATELY PLAYED",
-    "POOR": "HEAVILY PLAYED",
-    "DAMAGED": "DAMAGED OR DEFECTS"
+    "NEW": "Brand new",
+    "LIKE NEW": "Near mint",
+    "GOOD": "Lightly played",
+    "FAIR": "Moderately played",
+    "POOR": "Heavily played",
+    "DAMAGED": "Damaged or defects"
   }
 
   let db: CloudflareEnv["DB"] | null = null
@@ -111,35 +111,23 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
 
           {/* Image panel */}
-          <div className="overflow-hidden rounded-md border border-border bg-muted" style={{ minHeight: "420px" }}>
+          <div className="overflow-hidden rounded border border-border bg-muted" style={{ minHeight: "420px" }}>
             <ProductImageCarousel imageUrl={product.image_url} productName={product.name} />
           </div>
 
           {/* Product info */}
-          <div className="flex flex-col rounded-md border border-border bg-card p-5 lg:p-6">
+          <div className="flex flex-col rounded border border-border bg-card p-5 lg:p-6">
 
-            {/* Pill tags */}
-            <div className="flex flex-wrap gap-2 mb-5">
-              <span className="label-meta inline-flex items-center rounded-full border border-primary bg-primary px-3 py-1 text-primary-foreground">
-                {product.category}
-              </span>
-              <span className="label-meta inline-flex items-center rounded-full border border-border bg-background px-3 py-1 text-muted-foreground">
-                SKU: {product.sku}
-              </span>
-              {product.rarity && (
-                <span className="label-meta inline-flex items-center rounded-full border border-primary bg-primary px-3 py-1 text-primary-foreground">
-                  {product.rarity}
-                </span>
-              )}
-              <span className="label-meta inline-flex items-center rounded-full border border-border bg-background px-3 py-1 text-muted-foreground">
-                Condition: {conditionLabels[product.condition] || product.condition}
-              </span>
-            </div>
-
-            {/* Title */}
-            <h1 className="font-display text-4xl font-black leading-none text-foreground lg:text-5xl">
+            {/* Category + title */}
+            <p className="text-sm text-muted-foreground">{product.category}</p>
+            <h1 className="mt-1 font-display text-3xl leading-tight text-foreground lg:text-4xl">
               {product.name}
             </h1>
+            {product.rarity && (
+              <span className="label-meta mt-3 inline-flex w-fit items-center bg-primary px-2.5 py-1 text-primary-foreground">
+                {product.rarity}
+              </span>
+            )}
 
             {/* Description */}
             {product.description && (
@@ -152,17 +140,15 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <div className="mt-8 space-y-4 border-t border-border pt-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="label-meta mb-2 text-muted-foreground">Price</p>
+                  <p className="text-xs text-muted-foreground">Price</p>
                   <p className="price text-4xl text-foreground">
                     {fiatSymbol}{product.price.toLocaleString()}
                   </p>
                 </div>
-                <span className={`label-meta inline-flex items-center rounded-full border px-3 py-1 ${
-                  product.quantity > 0
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-muted text-muted-foreground"
+                <span className={`label-meta inline-flex items-center rounded-full px-3 py-1 ${
+                  product.quantity > 0 ? "badge-verified" : "bg-muted text-muted-foreground"
                 }`}>
-                  {product.quantity > 0 ? `In stock (${product.quantity})` : "Out of stock"}
+                  {product.quantity > 0 ? `${product.quantity} in stock` : "Out of stock"}
                 </span>
               </div>
               <AddToCartButton
@@ -177,20 +163,30 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               />
             </div>
 
-            {/* Info cards */}
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-md border border-border bg-background p-4">
-                <ShieldCheck className="mb-4 h-6 w-6 text-primary" />
-                <h2 className="text-base font-extrabold leading-tight text-foreground">Verified condition</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {/* SKU / condition */}
+            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5">
+              <div>
+                <dt className="text-xs text-muted-foreground">SKU</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">{product.sku}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Condition</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">{conditionLabels[product.condition] || product.condition}</dd>
+              </div>
+            </dl>
+
+            {/* Trust notes — echoes the homepage trust strip */}
+            <div className="mt-6 grid grid-cols-1 gap-5 border-t border-border pt-6 sm:grid-cols-2">
+              <div className="border-l-2 border-primary-hover pl-4">
+                <p className="font-display text-base font-semibold text-foreground">Verified condition</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   Every listing is reviewed and authenticated before publishing.
                 </p>
               </div>
-              <div className="rounded-md border border-border bg-background p-4">
-                <Truck className="mb-4 h-6 w-6 text-primary" />
-                <h2 className="text-base font-extrabold leading-tight text-foreground">Pickup on our shop</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  You&apos;ll be able to conveniently pick up your items at our main shop.
+              <div className="border-l-2 border-primary-hover pl-4">
+                <p className="font-display text-base font-semibold text-foreground">Pickup at our shop</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  Skip shipping — collect your order in person, free.
                 </p>
               </div>
             </div>

@@ -5,7 +5,6 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Menu, X, ShoppingCart, Search, User, Store } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   DropdownMenu,
@@ -52,19 +51,19 @@ export function Navbar() {
 
   return (
     <>
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8" aria-label="Global">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 lg:px-8" aria-label="Global">
         <div className="flex lg:flex-1">
-          <Link href="/" prefetch={false} className="-m-1.5 p-1.5">
+          <Link href="/" prefetch={false} className="focus-ring -m-1.5 rounded p-1.5">
             <span className="sr-only">The Warpzone</span>
-            <Image src="/images/warpzone.png" alt="The Warpzone" width={160} height={48} className="h-10 w-auto object-contain" priority />
+            <Image src="/images/warpzone.png" alt="The Warpzone" width={160} height={48} className="h-9 w-auto object-contain" priority />
           </Link>
         </div>
-        
+
         <div className="flex lg:hidden">
           <button
             type="button"
-            className="focus-ring -m-2.5 inline-flex items-center justify-center rounded-md border border-border bg-card p-2.5 text-foreground"
+            className="focus-ring -m-2.5 inline-flex items-center justify-center rounded border border-border p-2.5 text-foreground"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             <span className="sr-only">{mobileMenuOpen ? "Close menu" : "Open menu"}</span>
@@ -75,21 +74,21 @@ export function Navbar() {
             )}
           </button>
         </div>
-        
-        <div className="hidden rounded-xl border border-border bg-card/70 p-1 lg:flex lg:gap-x-1">
+
+        <div className="hidden shrink-0 lg:flex lg:items-center lg:gap-1">
           {showShoppingFeatures && navigation.map((item) => (
             <Link
               key={item.name}
               href={item.href}
               prefetch={false}
-              className="rounded-md px-3 py-2 text-xs font-bold leading-none text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+              className="focus-ring rounded px-3 py-2 text-sm font-semibold leading-none text-muted-foreground transition-colors hover:text-primary"
             >
               {item.name}
             </Link>
           ))}
         </div>
 
-        <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
+        <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-3">
           {showShoppingFeatures && (
             <form
               onSubmit={(e) => {
@@ -100,44 +99,55 @@ export function Navbar() {
                   router.push("/shop")
                 }
               }}
-              className="relative mr-3 hidden lg:block"
+              className="relative mr-1 hidden shrink-0 lg:block"
             >
-              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <label htmlFor="navbar-search" className="sr-only">Search products</label>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                id="navbar-search"
                 type="search"
-                placeholder="Search products..."
-                className="h-9 w-44 rounded-md border-border bg-card pl-9 text-xs"
+                placeholder="Search products…"
+                className="h-10 w-48 rounded border border-border bg-card pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-primary"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </form>
           )}
           {showSellButton && (
-            <Button variant="outline" asChild>
-              <Link href="/auth/become-seller" prefetch={false}>
-                <Store className="h-4 w-4" />
-                Sell with us
-              </Link>
-            </Button>
+            <Link
+              href="/auth/become-seller"
+              prefetch={false}
+              className="focus-ring hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-border px-4 text-sm font-semibold text-muted-foreground transition-[color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-primary hover:text-primary active:translate-y-0 active:scale-[0.97] lg:inline-flex"
+            >
+              <Store className="h-4 w-4" />
+              Sell with us
+            </Link>
           )}
           {showShoppingFeatures && (
-            <Button size="icon" aria-label="Shopping cart" className="relative" asChild>
-              <Link href="/cart" prefetch={false}>
-                <ShoppingCart className="h-5 w-5" />
-                {mounted && cartCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-background bg-foreground px-1 text-[10px] font-black text-background">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-            </Button>
+            <Link
+              href="/cart"
+              prefetch={false}
+              aria-label="Shopping cart"
+              className="focus-ring relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {mounted && cartCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
           )}
           {isAuthenticated ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Account menu">
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  className="focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary"
+                >
                   <User className="h-5 w-5" />
-                </Button>
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
@@ -154,15 +164,18 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button variant="ghost" size="icon" aria-label="Sign in" asChild>
-              <Link href="/auth/signin" prefetch={false}>
-                <User className="h-5 w-5" />
-              </Link>
-            </Button>
+            <Link
+              href="/auth/signin"
+              prefetch={false}
+              aria-label="Sign in"
+              className="focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary"
+            >
+              <User className="h-5 w-5" />
+            </Link>
           )}
         </div>
       </nav>
-      
+
     </header>
 
       {/* Mobile menu — outside <header> to escape its stacking context */}
@@ -175,7 +188,7 @@ export function Navbar() {
             </Link>
             <button
               type="button"
-              className="focus-ring -m-2.5 rounded-md border border-border bg-card p-2.5 text-foreground"
+              className="focus-ring -m-2.5 rounded border border-border bg-card p-2.5 text-foreground"
               onClick={() => setMobileMenuOpen(false)}
             >
               <span className="sr-only">Close menu</span>
@@ -204,7 +217,7 @@ export function Navbar() {
                   <Input
                     type="search"
                     placeholder="Search products..."
-                    className="h-10 w-full rounded-md border-border pl-10 text-sm"
+                    className="h-10 w-full rounded border-border pl-10 text-sm"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -218,7 +231,7 @@ export function Navbar() {
                   key={item.name}
                   href={item.href}
                   prefetch={false}
-                  className="block rounded-md border-b border-border px-1 py-4 text-sm font-bold text-foreground"
+                  className="block rounded border-b border-border px-1 py-4 text-sm font-semibold text-foreground"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {item.name}
@@ -228,7 +241,7 @@ export function Navbar() {
                 <Link
                   href="/auth/become-seller"
                   prefetch={false}
-                  className="block rounded-md border-b border-border px-1 py-4 text-sm font-bold text-foreground"
+                  className="block rounded border-b border-border px-1 py-4 text-sm font-semibold text-foreground"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Sell with us
@@ -242,7 +255,7 @@ export function Navbar() {
                   <Link
                     href={dashboardHref}
                     prefetch={false}
-                    className="block rounded-md px-1 py-4 text-sm font-bold text-foreground"
+                    className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Dashboard
@@ -251,7 +264,7 @@ export function Navbar() {
                     <Link
                       href="/dashboard/orders"
                       prefetch={false}
-                      className="block rounded-md px-1 py-4 text-sm font-bold text-foreground"
+                      className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       My Orders
@@ -261,7 +274,7 @@ export function Navbar() {
                     <Link
                       href="/dashboard/settings"
                       prefetch={false}
-                      className="block rounded-md px-1 py-4 text-sm font-bold text-foreground"
+                      className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Settings
@@ -269,7 +282,7 @@ export function Navbar() {
                   )}
                   <button
                     type="button"
-                    className="block w-full rounded-md px-1 py-4 text-left text-sm font-bold text-foreground"
+                    className="block w-full rounded px-1 py-4 text-left text-sm font-semibold text-foreground"
                     onClick={async () => {
                       await signOut()
                       setMobileMenuOpen(false)
@@ -283,7 +296,7 @@ export function Navbar() {
                   <Link
                     href="/auth/signin"
                     prefetch={false}
-                    className="block rounded-md px-1 py-4 text-sm font-bold text-foreground"
+                    className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Sign in
@@ -291,7 +304,7 @@ export function Navbar() {
                   <Link
                     href="/auth/signup"
                     prefetch={false}
-                    className="block rounded-md px-1 py-4 text-sm font-bold text-foreground"
+                    className="block rounded px-1 py-4 text-sm font-semibold text-foreground"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Sign up
