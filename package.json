@@ -18,6 +18,8 @@
     "scrape:ludus": "node scripts/scrape-ludus.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@opennextjs/cloudflare": "^1.20.20",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.15",
