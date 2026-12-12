@@ -3,11 +3,12 @@ import { getCloudflareContext } from "@opennextjs/cloudflare"
 import type { CloudflareEnv } from "@/types/cloudflare"
 import { getDb } from "@/lib/db"
 import { authErrorResponse, requireSeller } from "@/lib/auth"
+import { enforceSellingAllowed, feeErrorResponse } from "@/lib/fees"
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { productId, sellerId, condition, price, quantity } = body
+    const { productId, sellerId, condition, price, quantity, sellerReference } = body
 
     const db = await getDb()
     if (!db) {
@@ -16,6 +17,10 @@ export async function POST(request: NextRequest) {
 
     const user = await requireSeller(request, db)
     const listingSellerId = user.role === "admin" && sellerId ? sellerId : user.profileId
+
+    if (user.role !== "admin") {
+      await enforceSellingAllowed(db, user.profileId)
+    }
 
     // Verify product exists. Normal sellers may only list approved, active products.
     const product = await db
@@ -45,16 +50,18 @@ export async function POST(request: NextRequest) {
     const listingId = crypto.randomUUID()
     await db
       .prepare(
-        `INSERT INTO product_listings (id, product_id, seller_id, condition, price, quantity, in_stock, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))`
+        `INSERT INTO product_listings (id, product_id, seller_id, condition, price, quantity, seller_reference, in_stock, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))`
       )
-      .bind(listingId, productId, listingSellerId, condition, price, quantity)
+      .bind(listingId, productId, listingSellerId, condition, price, quantity, sellerReference?.trim() || null)
       .run()
 
     return NextResponse.json({ success: true, listingId })
   } catch (error) {
     const authResponse = authErrorResponse(error)
     if (authResponse) return authResponse
+    const feeResponse = feeErrorResponse(error)
+    if (feeResponse) return feeResponse
 
     console.error("Product listing creation error:", error)
     return NextResponse.json({ success: false, error: "Failed to create listing" }, { status: 500 })

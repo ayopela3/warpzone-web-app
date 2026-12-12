@@ -31,13 +31,13 @@ type FormState = {
 }
 
 const PRESET_COLORS = [
-  { label: "Red",    value: "bg-red-50 border-red-200 hover:border-red-400 hover:bg-red-100" },
-  { label: "Amber",  value: "bg-amber-50 border-amber-200 hover:border-amber-400 hover:bg-amber-100" },
-  { label: "Purple", value: "bg-purple-50 border-purple-200 hover:border-purple-400 hover:bg-purple-100" },
-  { label: "Blue",   value: "bg-blue-50 border-blue-200 hover:border-blue-400 hover:bg-blue-100" },
-  { label: "Pink",   value: "bg-pink-50 border-pink-200 hover:border-pink-400 hover:bg-pink-100" },
-  { label: "Green",  value: "bg-green-50 border-green-200 hover:border-green-400 hover:bg-green-100" },
-  { label: "Gray",   value: "bg-gray-50 border-gray-200 hover:border-gray-400 hover:bg-gray-100" },
+  { label: "Red",    value: "bg-destructive/10 border-destructive/30 hover:border-red-400 hover:bg-destructive/10" },
+  { label: "Amber",  value: "bg-amber-500/10 border-amber-500/30 hover:border-amber-400 hover:bg-amber-500/10" },
+  { label: "Purple", value: "bg-purple-500/10 border-purple-500/30 hover:border-purple-400 hover:bg-purple-500/10" },
+  { label: "Blue",   value: "bg-blue-500/10 border-blue-500/30 hover:border-blue-400 hover:bg-blue-500/10" },
+  { label: "Pink",   value: "bg-pink-500/10 border-pink-500/30 hover:border-pink-400 hover:bg-pink-500/10" },
+  { label: "Green",  value: "bg-green-500/10 border-green-500/30 hover:border-green-400 hover:bg-green-500/10" },
+  { label: "Gray",   value: "bg-muted border-border hover:border-foreground hover:bg-muted" },
 ]
 
 const EMPTY_FORM: FormState = { slug: "", label: "", emoji: "", image_url: "", color: PRESET_COLORS[6].value, sort_order: "99" }
@@ -158,8 +158,8 @@ export function CategoriesTab() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-black text-gray-900">Shop Categories</h2>
-          <p className="text-sm text-gray-500 mt-0.5">Manage the category tags shown on the home page and shop filters.</p>
+          <h2 className="text-xl font-black text-foreground">Shop Categories</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">Manage the category tags shown on the home page and shop filters.</p>
         </div>
         <Button onClick={openNew} className="gap-2">
           <Plus className="h-4 w-4" />
@@ -174,7 +174,7 @@ export function CategoriesTab() {
         </div>
       ) : categories.length === 0 ? (
         <Card>
-          <CardContent className="p-10 text-center text-gray-400">
+          <CardContent className="p-10 text-center text-muted-foreground">
             No categories yet. Click <strong>Add Category</strong> to create one.
           </CardContent>
         </Card>
@@ -183,10 +183,10 @@ export function CategoriesTab() {
           {categories.map((cat) => (
             <Card key={cat.id} className={`border-2 ${cat.color}`}>
               <CardContent className="p-4 flex items-center gap-4">
-                <GripVertical className="h-4 w-4 text-gray-300 shrink-0" />
+                <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
 
                 {/* Preview icon */}
-                <div className="h-10 w-16 flex items-center justify-center shrink-0 rounded-lg bg-white border border-gray-200 overflow-hidden">
+                <div className="h-10 w-16 flex items-center justify-center shrink-0 rounded-lg bg-card border border-border overflow-hidden">
                   {cat.image_url ? (
                     <Image src={cat.image_url} alt={cat.label} width={56} height={36} className="object-contain max-h-9 w-auto" />
                   ) : (
@@ -196,8 +196,8 @@ export function CategoriesTab() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-gray-900">{cat.label}</p>
-                  <p className="text-xs text-gray-400 font-mono">slug: {cat.slug} · order: {cat.sort_order}</p>
+                  <p className="font-bold text-foreground">{cat.label}</p>
+                  <p className="text-xs text-muted-foreground font-mono">slug: {cat.slug} · order: {cat.sort_order}</p>
                 </div>
 
                 {/* Actions */}
@@ -205,7 +205,7 @@ export function CategoriesTab() {
                   <Button size="sm" variant="outline" onClick={() => openEdit(cat)} className="h-8 gap-1.5">
                     <Pencil className="h-3.5 w-3.5" /> Edit
                   </Button>
-                  <Button size="sm" variant="outline" className="h-8 gap-1.5 border-red-200 text-red-600 hover:bg-red-50" onClick={() => setDeleteConfirmId(cat.id)}>
+                  <Button size="sm" variant="outline" className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => setDeleteConfirmId(cat.id)}>
                     <Trash2 className="h-3.5 w-3.5" /> Delete
                   </Button>
                 </div>
@@ -226,13 +226,13 @@ export function CategoriesTab() {
             {/* Label + Slug */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Label <span className="text-red-500">*</span></Label>
+                <Label>Label <span className="text-destructive">*</span></Label>
                 <Input placeholder="e.g. Pokémon" value={form.label} onChange={(e) => field("label", e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label>Slug <span className="text-red-500">*</span></Label>
+                <Label>Slug <span className="text-destructive">*</span></Label>
                 <Input placeholder="e.g. pokemon" value={form.slug} onChange={(e) => field("slug", e.target.value)} />
-                <p className="text-xs text-gray-400">Used in URLs & product matching</p>
+                <p className="text-xs text-muted-foreground">Used in URLs & product matching</p>
               </div>
             </div>
 
@@ -241,24 +241,24 @@ export function CategoriesTab() {
               <Label>Icon</Label>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <p className="text-xs text-gray-500 font-medium">Emoji (fallback)</p>
+                  <p className="text-xs text-muted-foreground font-medium">Emoji (fallback)</p>
                   <Input placeholder="e.g. 🔴" value={form.emoji} onChange={(e) => field("emoji", e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
-                  <p className="text-xs text-gray-500 font-medium">Image (takes priority)</p>
+                  <p className="text-xs text-muted-foreground font-medium">Image (takes priority)</p>
                   {form.image_url ? (
                     <div className="flex items-center gap-2">
-                      <div className="h-9 w-16 rounded border border-gray-200 overflow-hidden bg-gray-50 flex items-center justify-center">
+                      <div className="h-9 w-16 rounded border border-border overflow-hidden bg-muted flex items-center justify-center">
                         <Image src={form.image_url} alt="preview" width={56} height={32} className="object-contain max-h-8 w-auto" />
                       </div>
-                      <button type="button" className="text-xs text-red-500 underline" onClick={() => field("image_url", "")}>Remove</button>
+                      <button type="button" className="text-xs text-destructive underline" onClick={() => field("image_url", "")}>Remove</button>
                     </div>
                   ) : (
-                    <label className="flex items-center gap-2 cursor-pointer border border-dashed border-gray-300 rounded-lg px-3 h-9 hover:border-primary transition">
+                    <label className="flex items-center gap-2 cursor-pointer border border-dashed border-border rounded-lg px-3 h-9 hover:border-primary transition">
                       {uploadingImg
                         ? <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                        : <ImageIcon className="h-4 w-4 text-gray-400" />}
-                      <span className="text-xs text-gray-500">{uploadingImg ? "Uploading…" : "Upload image"}</span>
+                        : <ImageIcon className="h-4 w-4 text-muted-foreground" />}
+                      <span className="text-xs text-muted-foreground">{uploadingImg ? "Uploading…" : "Upload image"}</span>
                       <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} disabled={uploadingImg} />
                     </label>
                   )}
@@ -287,7 +287,7 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label>Sort Order</Label>
               <Input type="number" min={0} value={form.sort_order} onChange={(e) => field("sort_order", e.target.value)} className="w-28" />
-              <p className="text-xs text-gray-400">Lower numbers appear first</p>
+              <p className="text-xs text-muted-foreground">Lower numbers appear first</p>
             </div>
           </div>
 
@@ -307,7 +307,7 @@ export function CategoriesTab() {
           <DialogHeader>
             <DialogTitle>Delete Category?</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-gray-600 py-2">
+          <p className="text-sm text-muted-foreground py-2">
             This removes the category from the home page and shop filters. Existing products with this category are unaffected.
           </p>
           <DialogFooter>

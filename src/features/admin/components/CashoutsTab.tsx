@@ -142,8 +142,8 @@ export function CashoutsTab({ fiatSymbol }: Props) {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-xl font-black text-gray-900">Seller Payouts</h2>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h2 className="text-xl font-black text-foreground">Seller Payouts</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Issue payouts to sellers with available earnings. History is shown below.
           </p>
         </div>
@@ -155,16 +155,16 @@ export function CashoutsTab({ fiatSymbol }: Props) {
       {/* Sellers with available balance — issue payout */}
       {sellerBalances.length > 0 && (
         <div className="space-y-3">
-          <h3 className="font-bold text-gray-800">Sellers Awaiting Payout</h3>
+          <h3 className="font-bold text-foreground">Sellers Awaiting Payout</h3>
           {sellerBalances.map((seller) => (
-            <Card key={seller.seller_id} className="border-l-4 border-l-blue-400">
+            <Card key={seller.seller_id} className="border-blue-500/30">
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-bold text-gray-900">{seller.seller_business ?? seller.seller_name}</p>
-                    {seller.seller_business && <p className="text-xs text-gray-400">{seller.seller_name}</p>}
-                    <p className="text-2xl font-black text-blue-600 mt-0.5">{fmt(seller.available)}</p>
-                    <p className="text-xs text-gray-400">Available to pay out</p>
+                    <p className="font-bold text-foreground">{seller.seller_business ?? seller.seller_name}</p>
+                    {seller.seller_business && <p className="text-xs text-muted-foreground">{seller.seller_name}</p>}
+                    <p className="text-2xl font-black text-blue-400 mt-0.5">{fmt(seller.available)}</p>
+                    <p className="text-xs text-muted-foreground">Available to pay out</p>
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 pt-2 border-t">
@@ -211,31 +211,31 @@ export function CashoutsTab({ fiatSymbol }: Props) {
       )}
 
       {sellerBalances.length === 0 && !loading && (
-        <div className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
-          <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-          <p className="text-sm text-green-800">All seller balances are settled. No payouts pending.</p>
+        <div className="flex items-center gap-3 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3">
+          <CheckCircle2 className="h-4 w-4 text-green-400 shrink-0" />
+          <p className="text-sm text-green-400">All seller balances are settled. No payouts pending.</p>
         </div>
       )}
 
       {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card className="border-l-4 border-l-red-400">
+        <Card className="border-destructive/30">
           <CardContent className="p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Pending Transfers</p>
-            <p className="text-3xl font-black text-red-600 mt-1">{fmt(pendingTotal)}</p>
-            <p className="text-xs text-gray-400 mt-1">Across {pendingCount} request(s)</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pending Transfers</p>
+            <p className="text-3xl font-black text-destructive mt-1">{fmt(pendingTotal)}</p>
+            <p className="text-xs text-muted-foreground mt-1">Across {pendingCount} request(s)</p>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-green-400">
+        <Card className="border-green-500/30">
           <CardContent className="p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Action Required</p>
-            <p className="text-3xl font-black text-green-600 mt-1">{pendingCount}</p>
-            <p className="text-xs text-gray-400 mt-1">Awaiting your transfer</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Action Required</p>
+            <p className="text-3xl font-black text-green-400 mt-1">{pendingCount}</p>
+            <p className="text-xs text-muted-foreground mt-1">Awaiting your transfer</p>
           </CardContent>
         </Card>
       </div>
 
-      <h3 className="font-bold text-gray-800 pt-2">Payout History</h3>
+      <h3 className="font-bold text-foreground pt-2">Payout History</h3>
       {loading ? (
         <div className="flex justify-center py-16">
           <Loader2 className="h-7 w-7 animate-spin text-primary" />
@@ -244,8 +244,8 @@ export function CashoutsTab({ fiatSymbol }: Props) {
         <Card>
           <CardContent className="p-12 text-center">
             <CheckCircle2 className="h-10 w-10 text-green-400 mx-auto mb-3" />
-            <p className="font-semibold text-gray-700">No pending cashout requests</p>
-            <p className="text-sm text-gray-400 mt-1">All seller payouts are settled.</p>
+            <p className="font-semibold text-foreground">No pending cashout requests</p>
+            <p className="text-sm text-muted-foreground mt-1">All seller payouts are settled.</p>
           </CardContent>
         </Card>
       ) : (
@@ -253,42 +253,42 @@ export function CashoutsTab({ fiatSymbol }: Props) {
           {cashouts.map((cashout) => (
             <Card
               key={cashout.id}
-              className={cashout.status === "settled" ? "border-green-100" : "border-red-100"}
+              className={cashout.status === "settled" ? "border-green-500/30" : "border-destructive/30"}
             >
               <CardContent className="p-4 space-y-3">
                 {/* Seller + amount row */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-bold text-gray-900">
+                      <p className="font-bold text-foreground">
                         {cashout.seller_business ?? cashout.seller_name}
                       </p>
                       {cashout.seller_business && (
-                        <p className="text-xs text-gray-400">({cashout.seller_name})</p>
+                        <p className="text-xs text-muted-foreground">({cashout.seller_name})</p>
                       )}
                       {cashout.status === "pending" ? (
-                        <Badge className="text-xs bg-amber-100 text-amber-700 border-amber-200">
+                        <Badge className="text-xs bg-amber-500/10 text-amber-400 border-amber-500/30">
                           <Clock className="h-3 w-3 mr-1" />Pending
                         </Badge>
                       ) : (
-                        <Badge className="text-xs bg-green-100 text-green-700 border-green-200">
+                        <Badge className="text-xs bg-green-500/10 text-green-400 border-green-500/30">
                           <CheckCircle2 className="h-3 w-3 mr-1" />Settled
                         </Badge>
                       )}
                     </div>
-                    <p className="text-2xl font-black text-gray-900 mt-1">{fmt(cashout.amount)}</p>
+                    <p className="text-2xl font-black text-foreground mt-1">{fmt(cashout.amount)}</p>
                     {cashout.notes && (
                       <div className="flex items-start gap-1.5 mt-1">
-                        <AlertCircle className="h-3.5 w-3.5 text-blue-500 mt-0.5 shrink-0" />
-                        <p className="text-sm text-blue-700 font-medium">{cashout.notes}</p>
+                        <AlertCircle className="h-3.5 w-3.5 text-blue-400 mt-0.5 shrink-0" />
+                        <p className="text-sm text-blue-400 font-medium">{cashout.notes}</p>
                       </div>
                     )}
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       Requested {new Date(cashout.created_at).toLocaleString()}
                       {cashout.settled_at && ` · Settled ${new Date(cashout.settled_at).toLocaleString()}`}
                     </p>
                     {cashout.admin_note && (
-                      <p className="text-xs text-gray-500 italic mt-0.5">Note: {cashout.admin_note}</p>
+                      <p className="text-xs text-muted-foreground italic mt-0.5">Note: {cashout.admin_note}</p>
                     )}
                   </div>
                 </div>
@@ -306,7 +306,7 @@ export function CashoutsTab({ fiatSymbol }: Props) {
                     />
                     <Button
                       size="sm"
-                      className="shrink-0 bg-green-600 hover:bg-green-700 text-white gap-1.5"
+                      className="shrink-0 bg-green-500 hover:bg-green-500/90 text-white gap-1.5"
                       disabled={settlingId === cashout.id}
                       onClick={() => handleSettle(cashout)}
                     >

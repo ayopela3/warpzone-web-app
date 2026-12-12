@@ -37,7 +37,7 @@ export function SellerProductEditDialog({ product, form, saving, saveError, onFo
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label>SKU (Read-only)</Label>
-              <Input value={product.sku} disabled className="bg-gray-50" />
+              <Input value={product.sku} disabled className="bg-muted" />
             </div>
             <div className="space-y-2">
               <Label>Product Name</Label>
@@ -68,8 +68,8 @@ export function SellerProductEditDialog({ product, form, saving, saveError, onFo
               />
             </div>
             {saveError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-                <p className="text-sm text-red-800">{saveError}</p>
+              <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-md">
+                <p className="text-sm text-destructive">{saveError}</p>
               </div>
             )}
           </div>

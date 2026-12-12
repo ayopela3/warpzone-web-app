@@ -54,9 +54,9 @@ const authHeaders = () => ({
 })
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "bg-green-50 text-green-700 border-green-200",
-  upcoming: "bg-amber-50 text-amber-700 border-amber-200",
-  ended: "bg-gray-50 text-gray-500 border-gray-200",
+  active: "bg-green-500/10 text-green-400 border-green-500/30",
+  upcoming: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+  ended: "bg-muted text-muted-foreground border-border",
 }
 
 export function UserDashboard({ fiatSymbol }: Props) {
@@ -100,139 +100,139 @@ export function UserDashboard({ fiatSymbol }: Props) {
   const statVal = (n: number) => statsLoading ? "—" : n.toLocaleString()
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="border-b bg-white shadow-sm">
+    <div className="min-h-screen bg-background">
+      <div className="border-b bg-card">
         <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-600 mt-1">Welcome back! Here is your overview.</p>
+          <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-muted-foreground mt-1">Welcome back! Here is your overview.</p>
         </div>
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
         {/* Stats row */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
-          <Card className="bg-primary text-white shadow-lg">
+          <Card>
             <CardContent className="p-6 flex items-start justify-between">
               <div>
-                <p className="text-sm font-bold text-white/90">Total Orders</p>
-                <p className="text-4xl font-black mt-2">{statVal(stats.totalOrders)}</p>
-                <p className="text-xs text-white/80 mt-1">All time</p>
+                <p className="label-meta">Total Orders</p>
+                <p className="text-4xl font-semibold mt-2 text-foreground">{statVal(stats.totalOrders)}</p>
+                <p className="text-xs text-muted-foreground mt-1">All time</p>
               </div>
-              <div className="p-3 bg-white/20 rounded-xl"><Package className="h-6 w-6 text-white" /></div>
+              <div className="p-3 bg-primary/10 rounded-xl"><Package className="h-6 w-6 text-primary" /></div>
             </CardContent>
           </Card>
-          <Card className="bg-white shadow-lg border-l-4 border-l-amber-500">
+          <Card>
             <CardContent className="p-6 flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-600">Active Bids</p>
-                <p className="text-4xl font-bold mt-2 text-gray-900">{statVal(stats.activeBids)}</p>
-                <p className="text-xs text-amber-600 mt-1">Currently bidding</p>
+                <p className="label-meta">Active Bids</p>
+                <p className="text-4xl font-semibold mt-2 text-foreground">{statVal(stats.activeBids)}</p>
+                <p className="text-xs text-muted-foreground mt-1">Currently bidding</p>
               </div>
-              <div className="p-3 bg-amber-100 rounded-xl"><Gavel className="h-6 w-6 text-amber-600" /></div>
+              <div className="p-3 bg-primary/10 rounded-xl"><Gavel className="h-6 w-6 text-primary" /></div>
             </CardContent>
           </Card>
-          <Card className="bg-white shadow-lg border-l-4 border-l-emerald-500">
+          <Card>
             <CardContent className="p-6 flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-600">Tournaments</p>
-                <p className="text-4xl font-bold mt-2 text-gray-900">{statVal(stats.tournaments)}</p>
-                <p className="text-xs text-emerald-600 mt-1">Registered</p>
+                <p className="label-meta">Tournaments</p>
+                <p className="text-4xl font-semibold mt-2 text-foreground">{statVal(stats.tournaments)}</p>
+                <p className="text-xs text-muted-foreground mt-1">Registered</p>
               </div>
-              <div className="p-3 bg-emerald-100 rounded-xl"><Trophy className="h-6 w-6 text-emerald-600" /></div>
+              <div className="p-3 bg-primary/10 rounded-xl"><Trophy className="h-6 w-6 text-primary" /></div>
             </CardContent>
           </Card>
-          <Card className="bg-white shadow-lg border-l-4 border-l-blue-500">
+          <Card>
             <CardContent className="p-6 flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Spent</p>
-                <p className="text-4xl font-bold mt-2 text-gray-900">
+                <p className="label-meta">Total Spent</p>
+                <p className="text-4xl font-semibold mt-2 text-foreground">
                   {statsLoading ? "—" : `${fiatSymbol}${stats.totalSpent.toLocaleString()}`}
                 </p>
-                <p className="text-xs text-blue-600 mt-1">Lifetime</p>
+                <p className="text-xs text-muted-foreground mt-1">Lifetime</p>
               </div>
-              <div className="p-3 bg-blue-100 rounded-xl"><DollarSign className="h-6 w-6 text-blue-600" /></div>
+              <div className="p-3 bg-primary/10 rounded-xl"><DollarSign className="h-6 w-6 text-primary" /></div>
             </CardContent>
           </Card>
-          <Card className="bg-amber-400 text-white shadow-lg">
+          <Card>
             <CardContent className="p-6 flex items-start justify-between">
               <div>
-                <p className="text-sm font-bold text-white/90">Loyalty Points</p>
-                <p className="text-4xl font-black mt-2">{pointsBalance.toLocaleString()}</p>
-                <p className="text-xs text-white/80 mt-1">Redeem for rewards</p>
+                <p className="label-meta">Loyalty Points</p>
+                <p className="text-4xl font-semibold mt-2 text-foreground">{pointsBalance.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">Redeem for rewards</p>
               </div>
-              <div className="p-3 bg-white/20 rounded-xl"><Star className="h-6 w-6 text-white fill-white" /></div>
+              <div className="p-3 bg-primary/10 rounded-xl"><Star className="h-6 w-6 text-primary fill-primary" /></div>
             </CardContent>
           </Card>
         </div>
 
         <Tabs defaultValue="orders" className="space-y-6">
-          <TabsList className="grid w-full max-w-3xl grid-cols-5 bg-white p-1">
+          <TabsList className="grid w-full max-w-3xl grid-cols-5 bg-card p-1">
             <TabsTrigger value="orders" className="data-[state=active]:bg-primary data-[state=active]:text-white">Orders</TabsTrigger>
             <TabsTrigger value="pre-orders" className="data-[state=active]:bg-primary data-[state=active]:text-white">Pre-Orders</TabsTrigger>
             <TabsTrigger value="auctions" className="data-[state=active]:bg-primary data-[state=active]:text-white">Auctions</TabsTrigger>
             <TabsTrigger value="tournaments" className="data-[state=active]:bg-primary data-[state=active]:text-white">Tournaments</TabsTrigger>
-            <TabsTrigger value="rewards" className="data-[state=active]:bg-amber-400 data-[state=active]:text-white">⭐ Rewards</TabsTrigger>
+            <TabsTrigger value="rewards" className="data-[state=active]:bg-primary data-[state=active]:text-white">Rewards</TabsTrigger>
           </TabsList>
 
           {/* Orders tab */}
           <TabsContent value="orders" className="space-y-4">
-            <h2 className="text-xl font-bold text-gray-900">My Orders</h2>
+            <h2 className="text-xl font-bold text-foreground">My Orders</h2>
             <UserOrdersTab fiatSymbol={fiatSymbol} />
           </TabsContent>
 
           {/* Pre-Orders tab */}
           <TabsContent value="pre-orders" className="space-y-4">
-            <h2 className="text-xl font-bold text-gray-900">My Pre-Orders</h2>
+            <h2 className="text-xl font-bold text-foreground">My Pre-Orders</h2>
             <UserPreOrdersTab fiatSymbol={fiatSymbol} />
           </TabsContent>
 
           {/* Auctions tab */}
           <TabsContent value="auctions" className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">Active Bids</h2>
+              <h2 className="text-xl font-bold text-foreground">Active Bids</h2>
               <Link href="/dashboard/auctions" prefetch={false}>
                 <Button variant="outline" size="sm" className="border-2">View All <ArrowRight className="ml-2 h-4 w-4" /></Button>
               </Link>
             </div>
             {auctionsLoading ? (
-              <Card className="bg-white shadow-md">
+              <Card className="bg-card">
                 <CardContent className="p-12 text-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-gray-400 mx-auto" />
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mx-auto" />
                 </CardContent>
               </Card>
             ) : auctions.length === 0 ? (
-              <Card className="bg-white shadow-md">
+              <Card className="bg-card">
                 <CardContent className="p-12 text-center">
-                  <div className="p-4 bg-gray-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
-                    <Gavel className="h-8 w-8 text-gray-400" />
+                  <div className="p-4 bg-muted rounded-full w-16 h-16 mx-auto flex items-center justify-center">
+                    <Gavel className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-gray-900">No active bids</h3>
-                  <p className="mt-2 text-gray-600">Join auctions to see your active bids here</p>
+                  <h3 className="mt-6 text-xl font-semibold text-foreground">No active bids</h3>
+                  <p className="mt-2 text-muted-foreground">Join auctions to see your active bids here</p>
                   <Button asChild className="mt-6 bg-primary hover:bg-primary/90 text-white">
                     <Link href="/auctions" prefetch={false}>Browse Auctions</Link>
                   </Button>
                 </CardContent>
               </Card>
             ) : (
-              <div className="rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
-                <div className="grid grid-cols-[2fr_1.5fr_1.2fr_1.5fr_auto] gap-4 px-5 py-3 bg-gray-50 border-b border-gray-200">
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Auction</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">End Date</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Current Bid</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</span>
+              <div className="rounded-lg border border-border overflow-hidden bg-card">
+                <div className="grid grid-cols-[2fr_1.5fr_1.2fr_1.5fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Auction</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">End Date</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Current Bid</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</span>
                 </div>
-                <div className="divide-y divide-gray-100">
+                <div className="divide-y divide-border">
                   {auctions.slice(0, 5).map((auction) => (
                     <div
                       key={auction.id}
-                      className="grid grid-cols-[2fr_1.5fr_1.2fr_1.5fr_auto] gap-4 px-5 py-4 items-center hover:bg-gray-50 transition-colors"
+                      className="grid grid-cols-[2fr_1.5fr_1.2fr_1.5fr_auto] gap-4 px-5 py-4 items-center hover:bg-muted transition-colors"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-primary truncate">{auction.title}</p>
-                        <span className="text-xs text-gray-500 capitalize">{auction.category} · {auction.condition}</span>
+                        <span className="text-xs text-muted-foreground capitalize">{auction.category} · {auction.condition}</span>
                       </div>
-                      <span className="text-sm text-gray-700">
+                      <span className="text-sm text-foreground">
                         {new Date(auction.end_time).toLocaleDateString("en-PH", { month: "long", day: "numeric", year: "numeric" })}
                       </span>
                       <div>
@@ -240,10 +240,10 @@ export function UserDashboard({ fiatSymbol }: Props) {
                           {auction.status === "active" ? "Live" : auction.status === "upcoming" ? "Upcoming" : "Ended"}
                         </Badge>
                       </div>
-                      <span className="text-sm font-semibold text-gray-900">
+                      <span className="text-sm font-semibold text-foreground">
                         {fiatSymbol}{(auction.current_bid || auction.starting_price).toLocaleString("en-PH", { minimumFractionDigits: 2 })}
                       </span>
-                      <Button asChild variant="outline" size="sm" className="border-gray-300 text-gray-700 hover:bg-gray-100 gap-1.5">
+                      <Button asChild variant="outline" size="sm" className="border-border text-foreground hover:bg-muted gap-1.5">
                         <Link href={`/auctions`}>
                           View <Eye className="h-3.5 w-3.5" />
                         </Link>
@@ -258,50 +258,50 @@ export function UserDashboard({ fiatSymbol }: Props) {
           {/* Tournaments tab */}
           <TabsContent value="tournaments" className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">Registered Tournaments</h2>
+              <h2 className="text-xl font-bold text-foreground">Registered Tournaments</h2>
               <Link href="/dashboard/tournaments" prefetch={false}>
                 <Button variant="outline" size="sm" className="border-2">View All <ArrowRight className="ml-2 h-4 w-4" /></Button>
               </Link>
             </div>
             {tournamentsLoading ? (
-              <Card className="bg-white shadow-md">
+              <Card className="bg-card">
                 <CardContent className="p-12 text-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-gray-400 mx-auto" />
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mx-auto" />
                 </CardContent>
               </Card>
             ) : tournaments.length === 0 ? (
-              <Card className="bg-white shadow-md">
+              <Card className="bg-card">
                 <CardContent className="p-12 text-center">
-                  <div className="p-4 bg-gray-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
-                    <Trophy className="h-8 w-8 text-gray-400" />
+                  <div className="p-4 bg-muted rounded-full w-16 h-16 mx-auto flex items-center justify-center">
+                    <Trophy className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-gray-900">No tournaments yet</h3>
-                  <p className="mt-2 text-gray-600">Register for tournaments to see them here</p>
+                  <h3 className="mt-6 text-xl font-semibold text-foreground">No tournaments yet</h3>
+                  <p className="mt-2 text-muted-foreground">Register for tournaments to see them here</p>
                   <Button asChild className="mt-6 bg-primary hover:bg-primary/90 text-white">
                     <Link href="/tournaments" prefetch={false}>Browse Tournaments</Link>
                   </Button>
                 </CardContent>
               </Card>
             ) : (
-              <div className="rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
-                <div className="grid grid-cols-[2fr_1.5fr_1.2fr_1.2fr_auto] gap-4 px-5 py-3 bg-gray-50 border-b border-gray-200">
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Tournament</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Fee</span>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</span>
+              <div className="rounded-lg border border-border overflow-hidden bg-card">
+                <div className="grid grid-cols-[2fr_1.5fr_1.2fr_1.2fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tournament</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Date</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fee</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</span>
                 </div>
-                <div className="divide-y divide-gray-100">
+                <div className="divide-y divide-border">
                   {tournaments.slice(0, 5).map((t) => (
                     <div
                       key={t.id}
-                      className="grid grid-cols-[2fr_1.5fr_1.2fr_1.2fr_auto] gap-4 px-5 py-4 items-center hover:bg-gray-50 transition-colors"
+                      className="grid grid-cols-[2fr_1.5fr_1.2fr_1.2fr_auto] gap-4 px-5 py-4 items-center hover:bg-muted transition-colors"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-primary truncate">{t.name}</p>
-                        {t.location && <span className="text-xs text-gray-500 flex items-center gap-1"><MapPin className="h-3 w-3" />{t.location}</span>}
+                        {t.location && <span className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" />{t.location}</span>}
                       </div>
-                      <span className="text-sm text-gray-700">
+                      <span className="text-sm text-foreground">
                         {new Date(t.tournament_date).toLocaleDateString("en-PH", { month: "long", day: "numeric", year: "numeric" })}
                       </span>
                       <div>
@@ -309,12 +309,12 @@ export function UserDashboard({ fiatSymbol }: Props) {
                           {t.status}
                         </Badge>
                       </div>
-                      <span className="text-sm font-semibold text-gray-900">
+                      <span className="text-sm font-semibold text-foreground">
                         {t.preregistration_fee > 0
                           ? `${fiatSymbol}${t.preregistration_fee.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`
-                          : <span className="text-gray-400 font-normal">Free</span>}
+                          : <span className="text-muted-foreground font-normal">Free</span>}
                       </span>
-                      <Button asChild variant="outline" size="sm" className="border-gray-300 text-gray-700 hover:bg-gray-100 gap-1.5">
+                      <Button asChild variant="outline" size="sm" className="border-border text-foreground hover:bg-muted gap-1.5">
                         <Link href={`/dashboard/tournaments/${t.id}`} prefetch={false}>
                           View <Eye className="h-3.5 w-3.5" />
                         </Link>
@@ -329,9 +329,9 @@ export function UserDashboard({ fiatSymbol }: Props) {
           <TabsContent value="rewards" className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Rewards</h2>
-                <p className="text-sm text-gray-500 mt-0.5">
-                  You have <span className="font-bold text-amber-500">{pointsBalance.toLocaleString()} pts</span> — earn 1 pt for every ₱100 spent.
+                <h2 className="text-xl font-bold text-foreground">Rewards</h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  You have <span className="font-bold text-amber-400">{pointsBalance.toLocaleString()} pts</span> — earn 1 pt for every ₱100 spent.
                 </p>
               </div>
             </div>

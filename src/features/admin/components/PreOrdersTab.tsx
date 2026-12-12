@@ -377,7 +377,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-gray-900">Pre-Orders</h2>
+        <h2 className="text-xl font-bold text-foreground">Pre-Orders</h2>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -405,7 +405,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
 
       {/* Create form */}
       {showCreate && (
-        <Card className="bg-white shadow-sm border-primary/20">
+        <Card className="bg-card border-primary/20">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg text-primary">New Store-Wide Pre-Order</CardTitle>
           </CardHeader>
@@ -462,13 +462,13 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                 <div className="flex items-center gap-2">
                   <Label
                     htmlFor="po-image-file"
-                    className="flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-gray-600 hover:border-primary hover:text-primary transition"
+                    className="flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-muted-foreground hover:border-primary hover:text-primary transition"
                   >
                     {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                     {uploading ? "Uploading…" : "Upload"}
                   </Label>
                   <input id="po-image-file" type="file" accept="image/*" className="hidden" onChange={handleImageUpload} disabled={uploading} />
-                  {form.image_url && <span className="text-xs text-green-600 flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />Uploaded</span>}
+                  {form.image_url && <span className="text-xs text-green-400 flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />Uploaded</span>}
                 </div>
               </div>
             </div>
@@ -488,29 +488,29 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
       {/* Pending approvals */}
       {pending.length > 0 && (
         <div className="space-y-3">
-          <h3 className="font-semibold text-amber-700 flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse inline-block" />
+          <h3 className="font-semibold text-amber-400 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-amber-500/100 animate-pulse inline-block" />
             Pending Approval ({pending.length})
           </h3>
           {pending.map((po) => (
-            <Card key={po.id} className="bg-amber-50 border-amber-200 shadow-sm">
+            <Card key={po.id} className="bg-amber-500/10 border-amber-500/30 shadow-sm">
               <CardContent className="p-4 flex items-center gap-4">
-                <div className="relative h-14 w-14 shrink-0 rounded-lg bg-white border border-amber-200 overflow-hidden flex items-center justify-center">
+                <div className="relative h-14 w-14 shrink-0 rounded-lg bg-card border border-amber-500/30 overflow-hidden flex items-center justify-center">
                   {po.image_url
                     ? <Image src={po.image_url} alt={po.title} fill className="object-contain" />
                     : <Package className="h-6 w-6 text-amber-400" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 truncate">{po.title}</p>
-                  <p className="text-xs text-gray-500">{po.game} · {fiatSymbol}{po.price.toLocaleString()} · Releases {new Date(po.release_date).toLocaleDateString()}</p>
+                  <p className="font-semibold text-foreground truncate">{po.title}</p>
+                  <p className="text-xs text-muted-foreground">{po.game} · {fiatSymbol}{po.price.toLocaleString()} · Releases {new Date(po.release_date).toLocaleDateString()}</p>
                   {(po.seller_business ?? po.seller_name) && (
-                    <p className="text-xs text-gray-400">Submitted by: {po.seller_business ?? po.seller_name}</p>
+                    <p className="text-xs text-muted-foreground">Submitted by: {po.seller_business ?? po.seller_name}</p>
                   )}
                 </div>
                 <div className="flex gap-2 shrink-0">
                   <Button
                     size="sm"
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    className="bg-green-500 hover:bg-green-500/90 text-white"
                     onClick={() => handleApprove(po.id)}
                     disabled={actionId === po.id}
                   >
@@ -520,7 +520,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="border-red-200 text-red-600 hover:bg-red-50"
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10"
                     onClick={() => handleReject(po.id)}
                     disabled={actionId === po.id}
                   >
@@ -536,44 +536,44 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
 
       {/* All pre-orders list */}
       {loading ? (
-        <Card className="bg-white shadow-sm">
+        <Card className="bg-card">
           <CardContent className="p-12 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-gray-400 mx-auto" />
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mx-auto" />
           </CardContent>
         </Card>
       ) : approved.length === 0 ? (
-        <Card className="bg-white shadow-sm">
+        <Card className="bg-card">
           <CardContent className="p-12 text-center">
-            <Package className="h-10 w-10 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">No pre-orders yet. Create the first one above.</p>
+            <Package className="h-10 w-10 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground">No pre-orders yet. Create the first one above.</p>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3">
-          <h3 className="font-semibold text-gray-700">All Pre-Orders ({approved.length})</h3>
+          <h3 className="font-semibold text-foreground">All Pre-Orders ({approved.length})</h3>
           {approved.map((po) => {
             const isExpanded = expandedId === po.id
             return (
-              <Card key={po.id} className="bg-white shadow-sm hover:shadow-md transition-shadow">
+              <Card key={po.id} className="bg-card hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-4">
-                    <div className="relative h-12 w-12 shrink-0 rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
+                    <div className="relative h-12 w-12 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">
                       {po.image_url
                         ? <Image src={po.image_url} alt={po.title} fill className="object-contain" />
-                        : <Package className="h-6 w-6 text-gray-400" />}
+                        : <Package className="h-6 w-6 text-muted-foreground" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-semibold text-gray-900 truncate">{po.title}</p>
+                        <p className="font-semibold text-foreground truncate">{po.title}</p>
                         <Badge variant="outline" className="text-xs">{po.game}</Badge>
                         {po.status === "active"
                           ? <Badge className="bg-green-500 text-white text-xs">Active</Badge>
                           : <Badge variant="secondary" className="text-xs">Closed</Badge>}
                         {po.approval_status === "rejected" && (
-                          <Badge variant="outline" className="text-xs text-red-600 border-red-200">Rejected</Badge>
+                          <Badge variant="outline" className="text-xs text-destructive border-destructive/30">Rejected</Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-4 text-xs text-gray-500 mt-0.5">
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground mt-0.5">
                         <span>{fiatSymbol}{po.price.toLocaleString()}</span>
                         <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{new Date(po.release_date).toLocaleDateString()}</span>
                         <span className="flex items-center gap-1"><Users className="h-3 w-3" />{po.reservation_count ?? 0} reserved{po.max_slots ? ` / ${po.max_slots}` : ""}</span>
@@ -593,7 +593,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                         variant="outline"
                         onClick={() => handleToggleStatus(po)}
                         disabled={actionId === po.id}
-                        className={po.status === "active" ? "text-amber-600 border-amber-200" : "text-green-600 border-green-200"}
+                        className={po.status === "active" ? "text-amber-400 border-amber-500/30" : "text-green-400 border-green-500/30"}
                       >
                         {actionId === po.id
                           ? <Loader2 className="h-3 w-3 animate-spin" />
@@ -606,14 +606,14 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                         variant="outline"
                         onClick={() => handleDelete(po)}
                         disabled={actionId === po.id}
-                        className="text-red-600 border-red-200 hover:bg-red-50"
+                        className="text-destructive border-destructive/30 hover:bg-destructive/10"
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
                       <button
                         type="button"
                         onClick={() => toggleExpand(po)}
-                        className="p-1 rounded hover:bg-gray-100 text-gray-400"
+                        className="p-1 rounded hover:bg-muted text-muted-foreground"
                       >
                         {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                       </button>
@@ -622,7 +622,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
 
                   {/* Inline edit form */}
                   {editingId === po.id && (
-                    <div className="border-t border-border bg-amber-50/50 px-4 py-4 space-y-4">
+                    <div className="border-t border-border bg-amber-500/10 px-4 py-4 space-y-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                           <Label htmlFor={`adm-edit-title-${po.id}`}>Title *</Label>
@@ -704,7 +704,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                           <div className="flex items-center gap-2">
                             <Label
                               htmlFor={`adm-edit-img-${po.id}`}
-                              className="flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-gray-600 hover:border-primary hover:text-primary transition"
+                              className="flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-muted-foreground hover:border-primary hover:text-primary transition"
                             >
                               {editUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                               {editUploading ? "Uploading…" : "Upload"}
@@ -718,7 +718,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                               disabled={editUploading}
                             />
                             {editForm.image_url && (
-                              <span className="text-xs text-green-600 flex items-center gap-1">
+                              <span className="text-xs text-green-400 flex items-center gap-1">
                                 <CheckCircle2 className="h-3 w-3" />Uploaded
                               </span>
                             )}
@@ -756,7 +756,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                     <div className='border-t border-border rounded-b-2xl overflow-hidden'>
                       {/* Description */}
                       {po.description && (
-                        <div className="px-4 py-3 text-sm text-gray-600">
+                        <div className="px-4 py-3 text-sm text-muted-foreground">
                           {po.description}
                         </div>
                       )}
@@ -776,15 +776,15 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                             </p>
                           </div>
                         </div>
-                        <div className='bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex items-center gap-3'>
-                          <div className='p-2 bg-blue-100 rounded-lg shrink-0'>
-                            <CheckCheck className='h-4 w-4 text-blue-600' />
+                        <div className='bg-blue-500/10 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center gap-3'>
+                          <div className='p-2 bg-blue-500/10 rounded-lg shrink-0'>
+                            <CheckCheck className='h-4 w-4 text-blue-400' />
                           </div>
                           <div>
-                            <p className='text-[10px] font-semibold text-blue-500 uppercase tracking-wide'>
+                            <p className='text-[10px] font-semibold text-blue-400 uppercase tracking-wide'>
                               Paid
                             </p>
-                            <p className='text-xl font-black text-blue-700 leading-none mt-0.5'>
+                            <p className='text-xl font-black text-blue-400 leading-none mt-0.5'>
                               {reservationMap[po.id]?.filter((r) => r.paid === 1).length || 0}
                               <span className='text-sm font-medium text-blue-400'>
                                 {' '}
@@ -793,15 +793,15 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                             </p>
                           </div>
                         </div>
-                        <div className='bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center gap-3'>
-                          <div className='p-2 bg-green-100 rounded-lg shrink-0'>
-                            <Clock className='h-4 w-4 text-green-600' />
+                        <div className='bg-green-500/10 border border-green-500/30 rounded-xl px-4 py-3 flex items-center gap-3'>
+                          <div className='p-2 bg-green-500/10 rounded-lg shrink-0'>
+                            <Clock className='h-4 w-4 text-green-400' />
                           </div>
                           <div>
-                            <p className='text-[10px] font-semibold text-green-600 uppercase tracking-wide'>
+                            <p className='text-[10px] font-semibold text-green-400 uppercase tracking-wide'>
                               Collected
                             </p>
-                            <p className='text-lg font-black text-green-700 leading-none mt-0.5 truncate'>
+                            <p className='text-lg font-black text-green-400 leading-none mt-0.5 truncate'>
                               {fiatSymbol}
                               {reservationMap[po.id]
                                 ?.filter((r) => r.paid === 1)
@@ -813,7 +813,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                       </div>
 
                       {/* Reservation list header */}
-                      <div className='px-5 py-3 bg-white border-t border-border flex items-center justify-between'>
+                      <div className='px-5 py-3 bg-card border-t border-border flex items-center justify-between'>
                         <p className='text-xs font-bold text-foreground uppercase tracking-wider'>
                           Reservations
                         </p>
@@ -824,11 +824,11 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
 
                       {/* Reservation rows */}
                       {loadingDetailId === po.id ? (
-                        <div className='py-10 flex justify-center bg-white'>
+                        <div className='py-10 flex justify-center bg-card'>
                           <Loader2 className='h-5 w-5 animate-spin text-primary' />
                         </div>
                       ) : !reservationMap[po.id] || reservationMap[po.id].length === 0 ? (
-                        <div className='py-10 text-center bg-white'>
+                        <div className='py-10 text-center bg-card'>
                           <div className='h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3'>
                             <Users className='h-6 w-6 text-muted-foreground' />
                           </div>
@@ -840,7 +840,7 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                           </p>
                         </div>
                       ) : (
-                        <div className='divide-y divide-border bg-white'>
+                        <div className='divide-y divide-border bg-card'>
                           {reservationMap[po.id].map((r, idx) => {
                             const displayName =
                               r.buyer_name ??
@@ -901,12 +901,12 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                                   <span
                                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border ${
                                       r.allocation_status === 'refunded'
-                                        ? 'bg-gray-50 text-gray-500 border-gray-200'
+                                        ? 'bg-muted text-muted-foreground border-border'
                                         : r.allocation_status === 'shortlisted'
-                                          ? 'bg-red-50 text-red-700 border-red-200'
+                                          ? 'bg-destructive/10 text-destructive border-destructive/30'
                                           : r.paid === 1
-                                            ? 'bg-green-50 text-green-700 border-green-200'
-                                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                                            ? 'bg-green-500/10 text-green-400 border-green-500/30'
+                                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                                     }`}
                                   >
                                     {r.allocation_status === 'refunded' ? (
@@ -941,31 +941,31 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
                                     <DropdownMenuContent align='end'>
                                       {r.paid === 0 && r.allocation_status !== 'refunded' && r.allocation_status !== 'shortlisted' && (
                                         <DropdownMenuItem onClick={() => handleApprovePayment(r.id, po.id)}>
-                                          <CheckCircle2 className='h-4 w-4 mr-2 text-green-600' />
+                                          <CheckCircle2 className='h-4 w-4 mr-2 text-green-400' />
                                           Approve Payment
                                         </DropdownMenuItem>
                                       )}
                                       {r.paid === 1 && (
                                         <DropdownMenuItem onClick={() => handleRejectPayment(r.id, po.id)}>
-                                          <XCircle className='h-4 w-4 mr-2 text-red-600' />
+                                          <XCircle className='h-4 w-4 mr-2 text-destructive' />
                                           Reject & Refund
                                         </DropdownMenuItem>
                                       )}
                                       {r.allocation_status !== 'shortlisted' && (
                                         <DropdownMenuItem onClick={() => handleUpdateAllocationStatus(r.id, po.id, 'shortlisted')}>
-                                          <XCircle className='h-4 w-4 mr-2 text-orange-600' />
+                                          <XCircle className='h-4 w-4 mr-2 text-primary' />
                                           Mark as Cut
                                         </DropdownMenuItem>
                                       )}
                                       {r.allocation_status !== 'refunded' && (
                                         <DropdownMenuItem onClick={() => handleUpdateAllocationStatus(r.id, po.id, 'refunded')}>
-                                          <LockKeyhole className='h-4 w-4 mr-2 text-gray-600' />
+                                          <LockKeyhole className='h-4 w-4 mr-2 text-muted-foreground' />
                                           Mark as Refunded
                                         </DropdownMenuItem>
                                       )}
                                       {r.allocation_status !== 'allocated' && r.paid === 1 && (
                                         <DropdownMenuItem onClick={() => handleUpdateAllocationStatus(r.id, po.id, 'allocated')}>
-                                          <CheckCircle2 className='h-4 w-4 mr-2 text-blue-600' />
+                                          <CheckCircle2 className='h-4 w-4 mr-2 text-blue-400' />
                                           Mark as Allocated
                                         </DropdownMenuItem>
                                       )}

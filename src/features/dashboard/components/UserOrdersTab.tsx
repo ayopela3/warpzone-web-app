@@ -60,9 +60,9 @@ export function UserOrdersTab({ fiatSymbol }: Props) {
 
   if (loading) {
     return (
-      <Card className="bg-white shadow-md">
+      <Card className="bg-card">
         <CardContent className="p-12 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-gray-400 mx-auto" />
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mx-auto" />
         </CardContent>
       </Card>
     )
@@ -70,13 +70,13 @@ export function UserOrdersTab({ fiatSymbol }: Props) {
 
   if (orders.length === 0) {
     return (
-      <Card className="bg-white shadow-md">
+      <Card className="bg-card">
         <CardContent className="p-12 text-center">
-          <div className="p-4 bg-gray-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
-            <ShoppingBag className="h-8 w-8 text-gray-400" />
+          <div className="p-4 bg-muted rounded-full w-16 h-16 mx-auto flex items-center justify-center">
+            <ShoppingBag className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="mt-6 text-xl font-semibold text-gray-900">No orders yet</h3>
-          <p className="mt-2 text-gray-600">Start shopping to see your orders here</p>
+          <h3 className="mt-6 text-xl font-semibold text-foreground">No orders yet</h3>
+          <p className="mt-2 text-muted-foreground">Start shopping to see your orders here</p>
           <Button asChild className="mt-6 bg-primary hover:bg-primary/90 text-white">
             <Link href="/shop" prefetch={false}>Browse Shop</Link>
           </Button>
@@ -98,7 +98,7 @@ export function UserOrdersTab({ fiatSymbol }: Props) {
               asChild
               variant="outline"
               size="sm"
-              className="border-gray-300 text-gray-700 hover:bg-gray-100 gap-1.5"
+              className="border-border text-foreground hover:bg-muted gap-1.5"
             >
               <Link href={`/dashboard/orders/${order.id}`} prefetch={false}>
                 View <Eye className="h-3.5 w-3.5" />

@@ -71,8 +71,8 @@ export function SellerRefundsTab({ fiatSymbol }: Props) {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-xl font-black text-gray-900">Refund Requests</h2>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h2 className="text-xl font-black text-foreground">Refund Requests</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Buyers who were cut from a pre-order allocation and requested a cash refund.
           </p>
         </div>
@@ -88,9 +88,9 @@ export function SellerRefundsTab({ fiatSymbol }: Props) {
 
       {/* Summary card */}
       {pending.length > 0 && (
-        <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-          <Clock className="h-4 w-4 text-amber-600 shrink-0" />
-          <p className="text-sm text-amber-800 font-medium">
+        <div className="flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+          <Clock className="h-4 w-4 text-amber-400 shrink-0" />
+          <p className="text-sm text-amber-400 font-medium">
             {pending.length} pending refund{pending.length > 1 ? "s" : ""} totalling{" "}
             <strong>{fmt(pending.reduce((s, r) => s + r.amount, 0))}</strong>
           </p>
@@ -105,8 +105,8 @@ export function SellerRefundsTab({ fiatSymbol }: Props) {
         <Card>
           <CardContent className="p-12 text-center">
             <CheckCircle2 className="h-10 w-10 text-green-400 mx-auto mb-3" />
-            <p className="font-semibold text-gray-700">No pending refund requests</p>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="font-semibold text-foreground">No pending refund requests</p>
+            <p className="text-sm text-muted-foreground mt-1">
               Cut buyers will appear here if they request a cash refund instead of keeping shop credit.
             </p>
           </CardContent>
@@ -116,25 +116,25 @@ export function SellerRefundsTab({ fiatSymbol }: Props) {
           {/* Pending */}
           {pending.length > 0 && (
             <>
-              <h3 className="font-bold text-gray-800 text-sm uppercase tracking-wider">Awaiting Your Transfer</h3>
+              <h3 className="font-bold text-foreground text-sm uppercase tracking-wider">Awaiting Your Transfer</h3>
               {pending.map((row) => (
-                <Card key={row.id} className="border-l-4 border-l-amber-400">
+                <Card key={row.id} className="border-amber-500/30">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-bold text-gray-900">
+                          <p className="font-bold text-foreground">
                             {row.buyer_name ?? row.buyer_email ?? row.user_email ?? "Unknown buyer"}
                           </p>
-                          <Badge className="text-xs bg-amber-100 text-amber-700 border-amber-200">
+                          <Badge className="text-xs bg-amber-500/10 text-amber-400 border-amber-500/30">
                             <Clock className="h-3 w-3 mr-1" />Pending
                           </Badge>
                         </div>
                         {row.pre_order_title && (
-                          <p className="text-sm text-gray-500 mt-0.5 truncate">{row.pre_order_title}</p>
+                          <p className="text-sm text-muted-foreground mt-0.5 truncate">{row.pre_order_title}</p>
                         )}
-                        <p className="text-2xl font-black text-gray-900 mt-1">{fmt(row.amount)}</p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-2xl font-black text-foreground mt-1">{fmt(row.amount)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
                           Requested {new Date(row.created_at).toLocaleString()}
                         </p>
                       </div>
@@ -159,25 +159,25 @@ export function SellerRefundsTab({ fiatSymbol }: Props) {
           {/* Settled history */}
           {showSettled && settled.length > 0 && (
             <>
-              <h3 className="font-bold text-gray-500 text-sm uppercase tracking-wider pt-2">Settled</h3>
+              <h3 className="font-bold text-muted-foreground text-sm uppercase tracking-wider pt-2">Settled</h3>
               {settled.map((row) => (
-                <Card key={row.id} className="border-green-100 opacity-70">
+                <Card key={row.id} className="border-green-500/30 opacity-70">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-bold text-gray-700">
+                          <p className="font-bold text-foreground">
                             {row.buyer_name ?? row.buyer_email ?? row.user_email ?? "Unknown buyer"}
                           </p>
-                          <Badge className="text-xs bg-green-100 text-green-700 border-green-200">
+                          <Badge className="text-xs bg-green-500/10 text-green-400 border-green-500/30">
                             <CheckCircle2 className="h-3 w-3 mr-1" />Refunded
                           </Badge>
                         </div>
                         {row.pre_order_title && (
-                          <p className="text-sm text-gray-400 mt-0.5 truncate">{row.pre_order_title}</p>
+                          <p className="text-sm text-muted-foreground mt-0.5 truncate">{row.pre_order_title}</p>
                         )}
-                        <p className="text-xl font-black text-gray-600 mt-1">{fmt(row.amount)}</p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xl font-black text-muted-foreground mt-1">{fmt(row.amount)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
                           Settled {new Date(row.created_at).toLocaleString()}
                         </p>
                       </div>

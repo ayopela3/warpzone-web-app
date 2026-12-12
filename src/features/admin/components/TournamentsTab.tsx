@@ -78,23 +78,23 @@ export function TournamentsTab() {
   }
 
   const STATUS_COLORS: Record<string, string> = {
-    upcoming: "bg-amber-50 text-amber-700 border-amber-200",
-    open:     "bg-green-50 text-green-700 border-green-200",
-    past:     "bg-gray-100 text-gray-500 border-gray-200",
+    upcoming: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+    open:     "bg-green-500/10 text-green-400 border-green-500/30",
+    past:     "bg-muted text-muted-foreground border-border",
   }
 
   return (
     <div className="space-y-6">
       {/* Create form */}
-      <Card className="bg-white shadow-lg">
+      <Card className="bg-card">
         <CardHeader>
           <CardTitle>Create Tournament</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
-            {error && <p className="text-sm text-red-600 bg-red-50 p-3 rounded">{error}</p>}
+            {error && <p className="text-sm text-destructive bg-destructive/10 p-3 rounded">{error}</p>}
             {success && (
-              <div className="flex items-center gap-2 text-green-700 bg-green-50 p-3 rounded text-sm">
+              <div className="flex items-center gap-2 text-green-400 bg-green-500/10 p-3 rounded text-sm">
                 <CheckCircle2 className="h-4 w-4" />
                 Tournament created successfully!
               </div>
@@ -146,54 +146,54 @@ export function TournamentsTab() {
 
       {/* Tournaments list table */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">All Tournaments</h3>
+        <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">All Tournaments</h3>
         {listLoading ? (
           <div className="py-10 flex justify-center">
             <Loader2 className="h-7 w-7 animate-spin text-primary" />
           </div>
         ) : tournaments.length === 0 ? (
-          <div className="rounded-lg border border-gray-200 bg-white py-12 text-center shadow-sm">
-            <Trophy className="h-8 w-8 text-gray-300 mx-auto mb-3" />
-            <p className="text-sm text-gray-500">No tournaments yet. Create one above.</p>
+          <div className="rounded-lg border border-border bg-card py-12 text-center shadow-sm">
+            <Trophy className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+            <p className="text-sm text-muted-foreground">No tournaments yet. Create one above.</p>
           </div>
         ) : (
-          <div className="rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
+          <div className="rounded-lg border border-border overflow-hidden bg-card">
             {/* Header */}
-            <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-4 px-5 py-3 bg-gray-50 border-b border-gray-200">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Tournament</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Location</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Players</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Entry Fee</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</span>
+            <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-4 px-5 py-3 bg-muted border-b border-border">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tournament</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Date</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Location</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Players</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Entry Fee</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</span>
             </div>
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-border">
               {tournaments.map((t) => (
-                <div key={t.id} className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-4 px-5 py-3.5 items-center hover:bg-gray-50 transition-colors">
+                <div key={t.id} className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors">
                   {/* Name + format */}
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 truncate">{t.name}</p>
-                    {t.format && <p className="text-xs text-gray-400 truncate">{t.format}</p>}
-                    {t.prize_pool && <p className="text-xs text-gray-400 truncate">Prize: {t.prize_pool}</p>}
+                    <p className="text-sm font-semibold text-foreground truncate">{t.name}</p>
+                    {t.format && <p className="text-xs text-muted-foreground truncate">{t.format}</p>}
+                    {t.prize_pool && <p className="text-xs text-muted-foreground truncate">Prize: {t.prize_pool}</p>}
                   </div>
                   {/* Date */}
-                  <div className="flex items-center gap-1 text-sm text-gray-600">
-                    <Calendar className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     {new Date(t.tournament_date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                   </div>
                   {/* Location */}
-                  <div className="flex items-center gap-1 text-sm text-gray-600 truncate">
-                    <MapPin className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground truncate">
+                    <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span className="truncate">{t.location || "—"}</span>
                   </div>
                   {/* Players */}
-                  <div className="flex items-center gap-1 text-sm text-gray-700">
-                    <Users className="h-3.5 w-3.5 text-gray-400" />
+                  <div className="flex items-center gap-1 text-sm text-foreground">
+                    <Users className="h-3.5 w-3.5 text-muted-foreground" />
                     {t.registered_players}
-                    <span className="text-gray-400">/ {t.player_size}</span>
+                    <span className="text-muted-foreground">/ {t.player_size}</span>
                   </div>
                   {/* Entry fee */}
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-foreground">
                     {t.preregistration_fee > 0 ? `₱${t.preregistration_fee.toLocaleString()}` : "Free"}
                   </span>
                   {/* Status */}

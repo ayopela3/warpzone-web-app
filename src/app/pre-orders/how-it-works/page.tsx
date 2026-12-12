@@ -62,24 +62,23 @@ export default function HowPreOrdersWorkPage() {
             {openSection === "down-payment" && (
               <div className="p-4 space-y-4 border-t border-border">
                 <p className="text-sm text-muted-foreground">
-                  Pay <span className="font-semibold text-primary">10-100%</span> upfront · Balance collected on arrival or 1 week before release ·{" "}
+                  Pay a flat <span className="font-semibold text-primary">30%</span> upfront · Balance collected on arrival or 1 week before release ·{" "}
                   <span className="font-semibold text-primary">Bank Transfer recommended</span> for lowest fees
                 </p>
 
                 <div className="pt-2">
                   <p className="text-sm text-foreground leading-relaxed">
-                    Most pre-orders require a <strong>Down Payment (DP)</strong> to secure your allocation. 
-                    The DP percentage varies per product and is stated on each listing. The remaining 
-                    balance is collected either when stock arrives or up to 1 week before the release 
-                    date — whichever applies will be specified per product. Down payments are non-refundable 
-                    once your order is locked in.
+                    Every pre-order requires a flat <strong>30% Down Payment (DP)</strong> to secure your
+                    allocation. The remaining 70% balance is collected either when stock arrives or up to
+                    1 week before the release date — whichever applies will be specified per product. Down
+                    payments are non-refundable once your order is locked in.
                   </p>
                 </div>
 
                 {/* Example Box */}
                 <div className="bg-muted/50 rounded-lg p-4 space-y-3">
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Example — 50% DP on 2 Boxes
+                    Example — 30% DP on 2 Boxes
                   </p>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
@@ -95,12 +94,12 @@ export default function HowPreOrdersWorkPage() {
                       <span className="font-bold">₱7,000</span>
                     </div>
                     <div className="flex justify-between text-primary font-semibold">
-                      <span>Down Payment (50%)</span>
-                      <span>₱3,500</span>
+                      <span>Down Payment (30%)</span>
+                      <span>₱2,100</span>
                     </div>
                     <div className="flex justify-between text-destructive font-semibold">
                       <span>Remaining Balance</span>
-                      <span>₱3,500</span>
+                      <span>₱4,900</span>
                     </div>
                   </div>
                 </div>
@@ -123,7 +122,7 @@ export default function HowPreOrdersWorkPage() {
               className="w-full p-4 flex items-center gap-3 bg-muted/30 hover:bg-muted/50 transition-colors"
             >
               <div className="p-2 bg-amber-500/10 rounded-lg">
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
+                <AlertTriangle className="h-5 w-5 text-amber-400" />
               </div>
               <div className="flex-1 text-left">
                 <h2 className="font-bold text-foreground text-base">Allocation Policy</h2>
@@ -134,7 +133,7 @@ export default function HowPreOrdersWorkPage() {
               <div className="p-4 space-y-4 border-t border-border">
                 <p className="text-sm text-muted-foreground">
                   Not all pre-orders are subject to allocation · Unfulfilled quantities are{" "}
-                  <span className="font-semibold text-green-600">fully refunded</span> ·{" "}
+                  <span className="font-semibold text-green-400">fully refunded</span> ·{" "}
                   <span className="font-semibold text-destructive">PayPal/CC 5% fee is non-refundable</span>
                 </p>
 
@@ -173,7 +172,7 @@ export default function HowPreOrdersWorkPage() {
                       <span className="text-muted-foreground">You Receive</span>
                       <span className="font-medium">3 boxes</span>
                     </div>
-                    <div className="flex justify-between text-green-600 font-semibold pt-1 border-t border-border">
+                    <div className="flex justify-between text-green-400 font-semibold pt-1 border-t border-border">
                       <span>Refund Issued</span>
                       <span>₱7,000 (2 boxes)</span>
                     </div>
@@ -195,7 +194,7 @@ export default function HowPreOrdersWorkPage() {
                 </div>
 
                 <div className="flex gap-3 p-3 bg-amber-500/5 rounded-lg border border-amber-500/20">
-                  <Info className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                  <Info className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
                   <p className="text-sm text-foreground">
                     <strong>PayPal Buyer Protection:</strong> PayPal covers disputes for 180 days. 
                     For pre-orders exceeding 180 days, allocation cut refunds will be processed 
@@ -230,10 +229,11 @@ export default function HowPreOrdersWorkPage() {
                 <div className="flex gap-3 p-3 bg-destructive/5 rounded-lg border border-destructive/20">
                   <Ban className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
                   <p className="text-sm text-foreground leading-relaxed">
-                    <strong>No Cancellations.</strong> Once your down payment is confirmed, your order 
-                    is locked in. Cancellations are not accepted under any circumstances — your down 
-                    payment amount serves as the cancellation fee if the balance is not paid when due. 
-                    No refund will be issued for the deposit.
+                    <strong>No Cancellations.</strong> Once your down payment is confirmed, your order is
+                    locked in and we do not accept cancellation requests, for any reason. Your down payment
+                    is non-refundable and serves as the cancellation fee — this applies whether you ask to
+                    cancel, or simply don&apos;t pay the remaining balance by its due date. Either way, the
+                    slot is released and the down payment is forfeited.
                   </p>
                 </div>
 

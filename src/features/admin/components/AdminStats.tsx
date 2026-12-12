@@ -10,68 +10,44 @@ type Props = {
   pendingCount: number
 }
 
+const STATS = [
+  { key: "users", label: "Total Users", sub: "Registered users", icon: Users },
+  { key: "products", label: "Products", sub: "Total listings", icon: ShoppingBag },
+  { key: "auctions", label: "Active Auctions", sub: "Live auctions", icon: Gavel },
+  { key: "pending", label: "Pending Approvals", sub: "Awaiting review", icon: Clock },
+] as const
+
 export function AdminStats({ totalUsers, totalProducts, activeAuctions, pendingCount }: Props) {
+  const values: Record<(typeof STATS)[number]["key"], number> = {
+    users: totalUsers,
+    products: totalProducts,
+    auctions: activeAuctions,
+    pending: pendingCount,
+  }
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <Card className="bg-gradient-to-br from-primary to-primary/90 text-white shadow-lg">
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-bold text-white/90">Total Users</p>
-              <p className="text-4xl font-black mt-2">{totalUsers}</p>
-              <p className="text-xs font-medium text-white/80 mt-1">Registered users</p>
-            </div>
-            <div className="p-3 bg-white/20 rounded-xl">
-              <Users className="h-6 w-6 text-white" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="bg-white shadow-lg border-l-4 border-l-blue-500">
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Products</p>
-              <p className="text-4xl font-bold mt-2 text-gray-900">{totalProducts}</p>
-              <p className="text-xs text-gray-500 mt-1">Total listings</p>
-            </div>
-            <div className="p-3 bg-blue-100 rounded-xl">
-              <ShoppingBag className="h-6 w-6 text-blue-600" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="bg-white shadow-lg border-l-4 border-l-purple-500">
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Active Auctions</p>
-              <p className="text-4xl font-bold mt-2 text-gray-900">{activeAuctions}</p>
-              <p className="text-xs text-gray-500 mt-1">Live auctions</p>
-            </div>
-            <div className="p-3 bg-purple-100 rounded-xl">
-              <Gavel className="h-6 w-6 text-purple-600" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow-lg">
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-bold text-white/90">Pending Approvals</p>
-              <p className="text-4xl font-black mt-2">{pendingCount}</p>
-              <p className="text-xs font-medium text-white/80 mt-1">Awaiting review</p>
-            </div>
-            <div className="p-3 bg-white/20 rounded-xl">
-              <Clock className="h-6 w-6 text-white" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {STATS.map(({ key, label, sub, icon: Icon }) => {
+        const isPending = key === "pending"
+        const value = values[key]
+        const flagged = isPending && value > 0
+        return (
+          <Card key={key} className={flagged ? "border-primary/40" : undefined}>
+            <CardContent className="flex items-start justify-between p-6">
+              <div>
+                <p className="label-meta">{label}</p>
+                <p className={`text-4xl font-semibold mt-2 ${flagged ? "text-primary" : "text-foreground"}`}>
+                  {value}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">{sub}</p>
+              </div>
+              <div className="p-3 bg-primary/10 rounded-xl">
+                <Icon className="h-6 w-6 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+        )
+      })}
     </div>
   )
 }

@@ -121,7 +121,7 @@ export function PaymentsTab() {
             <div className="flex-1">
               <Label htmlFor="search">Search</Label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="search"
                   placeholder="Search by order ID, customer, or seller..."
@@ -199,8 +199,8 @@ export function PaymentsTab() {
                 renderExpanded: (payment) => (
                   <div className="px-5 pb-5 space-y-4">
                     {/* Payment details */}
-                    <div className="bg-gray-50 rounded-xl p-4">
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Payment Details</p>
+                    <div className="bg-muted rounded-xl p-4">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Payment Details</p>
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
                           <span className="font-medium">Order ID:</span> {payment.id.slice(0, 8)}...
@@ -221,20 +221,20 @@ export function PaymentsTab() {
                     {/* Items */}
                     {payment.items && payment.items.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Items</p>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Items</p>
                         <div className="space-y-2">
                           {payment.items.map((item) => (
                             <div key={item.id} className="flex items-center gap-3">
-                              <div className="relative h-10 w-10 rounded bg-gray-100 flex items-center justify-center shrink-0 overflow-hidden">
+                              <div className="relative h-10 w-10 rounded bg-muted flex items-center justify-center shrink-0 overflow-hidden">
                                 {item.product_image_url
                                   ? <Image src={item.product_image_url} alt={item.product_name ?? ""} fill className="object-contain" />
-                                  : <Package className="h-5 w-5 text-gray-400" />}
+                                  : <Package className="h-5 w-5 text-muted-foreground" />}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-gray-900 truncate">{item.product_name ?? "Product"}</p>
-                                <p className="text-xs text-gray-500">x{item.quantity} @ ₱{item.price.toLocaleString()}</p>
+                                <p className="text-sm font-medium text-foreground truncate">{item.product_name ?? "Product"}</p>
+                                <p className="text-xs text-muted-foreground">x{item.quantity} @ ₱{item.price.toLocaleString()}</p>
                               </div>
-                              <p className="text-sm font-bold text-gray-900 shrink-0">
+                              <p className="text-sm font-bold text-foreground shrink-0">
                                 ₱{(item.price * item.quantity).toLocaleString()}
                               </p>
                             </div>
@@ -258,7 +258,7 @@ export function PaymentsTab() {
           </DialogHeader>
           {selectedPayment && (
             <div className="space-y-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
+              <div className="bg-muted p-4 rounded-lg">
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="font-medium">Order ID:</span> {selectedPayment.id.slice(0, 8)}...

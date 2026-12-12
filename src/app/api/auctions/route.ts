@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
-import { resolveUser } from "@/lib/auth"
+import { authErrorResponse, requireSeller } from "@/lib/auth"
+import { enforceSellingAllowed, feeErrorResponse } from "@/lib/fees"
+import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -18,14 +21,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
     }
 
-    // Authenticate via cookie (set by signin) or Authorization header
-    const profile = await resolveUser(request, db)
-    if (!profile) {
-      return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 })
+    // requireSeller allows seller OR admin — the earlier `role !== "seller"` check
+    // locked admins out of an endpoint they should be able to use.
+    const profile = await requireSeller(request, db)
+
+    const rateLimitResult = await rateLimit(request, `create-auction:${profile.userId}:${getClientIP(request)}`, {
+      windowMs: 60 * 1000,
+      maxRequests: 10,
+    })
+    if (!rateLimitResult.success) return createRateLimitResponse(rateLimitResult)
+
+    if (profile.role !== "admin") {
+      await enforceSellingAllowed(db, profile.profileId)
     }
-    if (profile.role !== "seller") {
-      return NextResponse.json({ success: false, error: "Only sellers can create auctions" }, { status: 403 })
-    }
+
+    // Same auto-approval perk as product listings (Module 4): a verified
+    // seller's auction goes live immediately, flagged for a post-hoc spot-check
+    // instead of waiting in the admin queue; everyone else waits for review.
+    const sellerProfile = await db
+      .prepare("SELECT verification_status FROM profiles WHERE id = ?")
+      .bind(profile.profileId)
+      .first<{ verification_status: string }>()
+    const isVerifiedSeller = sellerProfile?.verification_status === "verified"
+    const autoApprove = profile.role === "admin" || isVerifiedSeller
+    const approvalStatus = autoApprove ? "approved" : "pending"
+    const needsReview = isVerifiedSeller && profile.role !== "admin" ? 1 : 0
 
     const auctionId = crypto.randomUUID()
 
@@ -33,8 +53,9 @@ export async function POST(request: NextRequest) {
       .prepare(
         `INSERT INTO auctions
            (id, seller_id, title, description, category, condition, rarity, image_url,
-            starting_price, current_bid, min_bid_increment, start_time, end_time, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            starting_price, current_bid, min_bid_increment, start_time, end_time, status,
+            approval_status, needs_review)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         auctionId,
@@ -50,12 +71,19 @@ export async function POST(request: NextRequest) {
         min_bid_increment ?? 1,
         start_time,
         end_time,
-        "upcoming"
+        "upcoming",
+        approvalStatus,
+        needsReview
       )
       .run()
 
-    return NextResponse.json({ success: true, auctionId })
+    return NextResponse.json({ success: true, auctionId, approvalStatus })
   } catch (error) {
+    const authResponse = authErrorResponse(error)
+    if (authResponse) return authResponse
+    const feeResponse = feeErrorResponse(error)
+    if (feeResponse) return feeResponse
+
     console.error("Create auction error:", error)
     return NextResponse.json({ success: false, error: "Failed to create auction" }, { status: 500 })
   }
@@ -93,6 +121,7 @@ export async function GET() {
            pr.business_name
          FROM auctions a
          LEFT JOIN profiles pr ON a.seller_id = pr.id
+         WHERE a.approval_status = 'approved'
          ORDER BY a.start_time ASC`
       )
       .all()

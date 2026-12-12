@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { authErrorResponse, requireSeller, resolveUser } from "@/lib/auth"
+import { enforceSellingAllowed, feeErrorResponse } from "@/lib/fees"
+import { generateSku } from "@/lib/sku"
+import { findDuplicateProducts } from "@/lib/duplicate-detection"
 const VALID_APPROVAL_STATUSES = new Set(["pending", "approved", "rejected"])
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { sku, name, category, setName, rarity, condition, description, imageUrl, sellerId, price, quantity } = body
+    const { name, category, setName, rarity, condition, description, imageUrl, sellerId, price, quantity } = body
+
+    if (!name || !category) {
+      return NextResponse.json({ success: false, error: "Name and category are required" }, { status: 400 })
+    }
 
     const db = await getDb()
     if (!db) {
@@ -16,30 +23,61 @@ export async function POST(request: NextRequest) {
     const user = await requireSeller(request, db)
     const createdBy = user.role === "admin" && sellerId ? sellerId : user.profileId
 
-    // Check if product with SKU already exists
-    const existingProduct = await db
-      .prepare("SELECT id FROM products WHERE sku = ?")
-      .bind(sku)
-      .first()
-
-    if (existingProduct) {
-      return NextResponse.json({ success: false, error: "Product with this SKU already exists" }, { status: 400 })
+    if (user.role !== "admin") {
+      await enforceSellingAllowed(db, user.profileId)
     }
 
-    // Create product with pending approval status
+    // The catalog is shared across sellers (Amazon-style), so a new submission
+    // is checked against what already exists before it is allowed to fork the
+    // catalog. An exact normalized match is blocked outright — the seller
+    // should attach a listing to that product instead. A looser match isn't
+    // blocked, but it's flagged for an admin spot-check.
+    const { exactMatch, similarMatches } = await findDuplicateProducts(db, { name, category, setName })
+    if (exactMatch) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "A matching product already exists in our catalog. List against it instead of creating a duplicate.",
+          duplicate: { id: exactMatch.id, name: exactMatch.name, sku: exactMatch.sku },
+        },
+        { status: 409 }
+      )
+    }
+
+    // Verified sellers skip the admin approval queue — the whole point of
+    // verification — but their new products are flagged for a lightweight
+    // post-hoc spot-check (needs_review) instead of going completely unwatched.
+    const sellerProfile = await db
+      .prepare("SELECT verification_status FROM profiles WHERE id = ?")
+      .bind(createdBy)
+      .first<{ verification_status: string }>()
+    const isVerifiedSeller = sellerProfile?.verification_status === "verified"
+    const autoApprove = user.role === "admin" || isVerifiedSeller
+    const approvalStatus = autoApprove ? "approved" : "pending"
+    const flaggedForReview = (isVerifiedSeller && user.role !== "admin") || similarMatches.length > 0
+    const needsReview = flaggedForReview ? 1 : 0
+    const duplicateOf = similarMatches.length > 0 ? similarMatches[0].id : null
+
+    // The SKU is always server-generated — sellers never type it. This is
+    // what keeps it a reliable catalog key instead of the free-text field
+    // that used to let sellers create collisions or garbage values.
+    const sku = await generateSku(db, { category, setName })
+
     const productId = crypto.randomUUID()
     await db
       .prepare(
-        `INSERT INTO products (id, sku, name, category, set_name, rarity, condition, description, image_url, approval_status, created_by, created_at, updated_at, price, quantity)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, datetime('now'), datetime('now'), ?, ?)`
+        `INSERT INTO products (id, sku, name, category, set_name, rarity, condition, description, image_url, approval_status, needs_review, duplicate_of, created_by, created_at, updated_at, price, quantity)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), ?, ?)`
       )
-      .bind(productId, sku, name, category, setName, rarity, condition || 'NEW', description, imageUrl, createdBy, price || 0, quantity || 1)
+      .bind(productId, sku, name, category, setName, rarity, condition || 'NEW', description, imageUrl, approvalStatus, needsReview, duplicateOf, createdBy, price || 0, quantity || 1)
       .run()
 
-    return NextResponse.json({ success: true, productId })
+    return NextResponse.json({ success: true, productId, sku, approvalStatus })
   } catch (error) {
     const authResponse = authErrorResponse(error)
     if (authResponse) return authResponse
+    const feeResponse = feeErrorResponse(error)
+    if (feeResponse) return feeResponse
 
     console.error("Product creation error:", error)
     return NextResponse.json({ success: false, error: "Failed to create product" }, { status: 500 })
@@ -106,7 +144,11 @@ export async function GET(request: NextRequest) {
                    p.updated_at,
                    COALESCE(pr_profile.full_name, pr_user.full_name) as seller_name,
                    pl.id as listing_id,
-                   pl.seller_id as listing_seller_id
+                   pl.seller_id as listing_seller_id,
+                   EXISTS (
+                     SELECT 1 FROM product_listings pl_exists
+                     WHERE pl_exists.product_id = p.id AND pl_exists.in_stock = 1 AND pl_exists.quantity > 0
+                   ) AS has_listings
                  FROM products p
                  LEFT JOIN profiles pr_profile ON p.created_by = pr_profile.id
                  LEFT JOIN profiles pr_user ON p.created_by = pr_user.user_id
@@ -201,7 +243,12 @@ export async function GET(request: NextRequest) {
       products = await db.prepare(query).all()
     }
 
-    return NextResponse.json({ success: true, products: products.results })
+    const rows = products.results.map((row) => {
+      const { has_listings, ...rest } = row as Record<string, unknown>
+      return { ...rest, hasListings: Boolean(has_listings) }
+    })
+
+    return NextResponse.json({ success: true, products: rows })
   } catch (error) {
     console.error("Product fetch error:", error)
     return NextResponse.json({ success: false, error: "Failed to fetch products" }, { status: 500 })

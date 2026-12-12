@@ -61,16 +61,16 @@ export default function OrderDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     )
   }
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
-        <p className="text-gray-600">{error ?? "Order not found."}</p>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+        <p className="text-muted-foreground">{error ?? "Order not found."}</p>
         <Link href="/dashboard/orders" className="text-primary text-sm hover:underline">
           ← Back to Orders
         </Link>
@@ -92,43 +92,43 @@ export default function OrderDetailPage() {
   const dpAdjustment = order.total < subtotal ? order.total - subtotal : 0
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="border-b bg-white shadow-sm">
+      <div className="border-b bg-card">
         <div className="mx-auto max-w-4xl px-4 py-8 lg:px-8">
           <Link
             href="/dashboard/orders"
-            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Orders
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900">Order Details</h1>
+          <h1 className="text-2xl font-bold text-foreground">Order Details</h1>
         </div>
       </div>
 
       <div className="mx-auto max-w-4xl px-4 py-8 lg:px-8 space-y-6">
         {/* Summary sentence */}
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Order{" "}
           <span className="font-bold text-primary font-mono">#{shortId}</span>
           {" "}was placed on{" "}
-          <span className="font-semibold text-gray-800">{placedOn}</span>
+          <span className="font-semibold text-foreground">{placedOn}</span>
           {" "}and is currently{" "}
-          <span className="font-semibold text-gray-800">{statusLabel}</span>.
+          <span className="font-semibold text-foreground">{statusLabel}</span>.
         </p>
 
         {/* Order details card */}
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-          <div className="px-6 py-5 border-b border-gray-100">
-            <h2 className="text-base font-bold text-gray-900">Order details</h2>
+        <div className="rounded-xl border border-border bg-card overflow-hidden">
+          <div className="px-6 py-5 border-b border-border">
+            <h2 className="text-base font-bold text-foreground">Order details</h2>
           </div>
 
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-border">
             {/* Column headers */}
-            <div className="grid grid-cols-2 px-6 py-3 bg-gray-50">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Product</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</span>
+            <div className="grid grid-cols-2 px-6 py-3 bg-muted">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Product</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total</span>
             </div>
 
             {/* Items */}
@@ -141,7 +141,7 @@ export default function OrderDetailPage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {/* Product thumbnail */}
-                    <div className="relative h-12 w-12 rounded-md bg-gray-100 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="relative h-12 w-12 rounded-md bg-muted flex items-center justify-center shrink-0 overflow-hidden">
                       {item.product_image_url ? (
                         <Image
                           src={item.product_image_url}
@@ -151,21 +151,21 @@ export default function OrderDetailPage() {
                           sizes="48px"
                         />
                       ) : (
-                        <Package className="h-6 w-6 text-gray-400" />
+                        <Package className="h-6 w-6 text-muted-foreground" />
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-sm font-medium text-foreground">
                         {item.product_name ?? "Product"} &times; {item.quantity}
                       </p>
                       {isPreOrder && (
-                        <Badge className="mt-1 text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 border-amber-200 font-semibold uppercase">
+                        <Badge className="mt-1 text-[10px] px-1.5 py-0.5 bg-amber-500/10 text-amber-400 border-amber-500/30 font-semibold uppercase">
                           Pre-Order
                         </Badge>
                       )}
                     </div>
                   </div>
-                  <span className="text-sm font-medium text-gray-900">
+                  <span className="text-sm font-medium text-foreground">
                     {fiatSymbol}{(item.price * item.quantity).toLocaleString("en-PH", { minimumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -174,16 +174,16 @@ export default function OrderDetailPage() {
 
             {/* Subtotal */}
             <div className="grid grid-cols-2 px-6 py-3">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Subtotal:</span>
-              <span className="text-sm text-gray-800">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Subtotal:</span>
+              <span className="text-sm text-foreground">
                 {fiatSymbol}{subtotal.toLocaleString("en-PH", { minimumFractionDigits: 2 })}
               </span>
             </div>
 
             {/* Shipping */}
             <div className="grid grid-cols-2 px-6 py-3">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Shipping:</span>
-              <span className="text-sm text-gray-800 capitalize">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Shipping:</span>
+              <span className="text-sm text-foreground capitalize">
                 {order.fulfillment_type === "pickup"
                   ? "In-store pickup"
                   : "LBC — shipping cost to be confirmed after allocation"}
@@ -193,8 +193,8 @@ export default function OrderDetailPage() {
             {/* Down-payment adjustment (only shown when total ≠ subtotal) */}
             {dpAdjustment !== 0 && (
               <div className="grid grid-cols-2 px-6 py-3">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">DP Adjustment:</span>
-                <span className="text-sm text-gray-800">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">DP Adjustment:</span>
+                <span className="text-sm text-foreground">
                   -{fiatSymbol}{Math.abs(dpAdjustment).toLocaleString("en-PH", { minimumFractionDigits: 2 })}
                 </span>
               </div>
@@ -202,27 +202,27 @@ export default function OrderDetailPage() {
 
             {/* Total */}
             <div className="grid grid-cols-2 px-6 py-3">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total:</span>
-              <span className="text-sm font-bold text-gray-900">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total:</span>
+              <span className="text-sm font-bold text-foreground">
                 {fiatSymbol}{order.total.toLocaleString("en-PH", { minimumFractionDigits: 2 })}
               </span>
             </div>
 
             {/* Payment method */}
             <div className="grid grid-cols-2 px-6 py-4">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Payment Method:</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payment Method:</span>
               <div>
                 <span className="text-sm font-semibold text-primary">Direct bank transfer</span>
                 {order.payment_proof_url && (
                   <div className="mt-3">
-                    <p className="text-xs text-gray-500 mb-1">Payment screenshot:</p>
+                    <p className="text-xs text-muted-foreground mb-1">Payment screenshot:</p>
                     <a href={order.payment_proof_url} target="_blank" rel="noopener noreferrer">
                       <Image
                         src={order.payment_proof_url}
                         alt="Payment proof"
                         width={160}
                         height={220}
-                        className="rounded-lg border border-gray-200 object-contain cursor-zoom-in max-h-40 w-auto"
+                        className="rounded-lg border border-border object-contain cursor-zoom-in max-h-40 w-auto"
                       />
                     </a>
                   </div>
@@ -233,14 +233,14 @@ export default function OrderDetailPage() {
             {/* Order notes */}
             {order.notes && (
               <div className="grid grid-cols-2 px-6 py-4">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Notes:</span>
-                <span className="text-sm text-gray-700">{order.notes}</span>
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Notes:</span>
+                <span className="text-sm text-foreground">{order.notes}</span>
               </div>
             )}
 
             {/* Order status */}
             <div className="grid grid-cols-2 items-center px-6 py-4">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Status:</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status:</span>
               <OrderStatusBadge status={order.status} size="sm" />
             </div>
           </div>
@@ -250,9 +250,9 @@ export default function OrderDetailPage() {
         {(order.buyer_name ?? order.buyer_email) && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Billing address */}
-            <div className="rounded-xl border border-gray-200 bg-white shadow-sm p-6">
-              <h3 className="text-base font-bold text-gray-900 mb-4">Billing address</h3>
-              <address className="not-italic text-sm text-gray-700 space-y-1">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <h3 className="text-base font-bold text-foreground mb-4">Billing address</h3>
+              <address className="not-italic text-sm text-foreground space-y-1">
                 {order.buyer_name && <p>{order.buyer_name}</p>}
                 {order.buyer_email && <p>{order.buyer_email}</p>}
                 {order.buyer_phone && <p>{order.buyer_phone}</p>}
@@ -260,14 +260,14 @@ export default function OrderDetailPage() {
             </div>
 
             {/* Shipping address */}
-            <div className="rounded-xl border border-gray-200 bg-white shadow-sm p-6">
-              <h3 className="text-base font-bold text-gray-900 mb-4">Shipping address</h3>
-              <address className="not-italic text-sm text-gray-700 space-y-1">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <h3 className="text-base font-bold text-foreground mb-4">Shipping address</h3>
+              <address className="not-italic text-sm text-foreground space-y-1">
                 {order.buyer_name && <p>{order.buyer_name}</p>}
                 {order.buyer_email && <p>{order.buyer_email}</p>}
                 {order.buyer_phone && <p>{order.buyer_phone}</p>}
                 {order.fulfillment_type === "pickup" && (
-                  <p className="text-xs text-gray-500 mt-1 italic">In-store pickup selected</p>
+                  <p className="text-xs text-muted-foreground mt-1 italic">In-store pickup selected</p>
                 )}
               </address>
             </div>

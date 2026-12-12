@@ -117,20 +117,20 @@ export default function NewAuctionPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="border-b bg-white shadow-sm">
+    <div className="min-h-screen bg-background">
+      <div className="border-b bg-card">
         <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
-          <Link href="/dashboard" className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-4">
+          <Link href="/dashboard" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Dashboard
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900">Create Auction</h1>
-          <p className="text-gray-600 mt-1">List any item for auction — independent of your shop listings</p>
+          <h1 className="text-3xl font-bold text-foreground">Create Auction</h1>
+          <p className="text-muted-foreground mt-1">List any item for auction — independent of your shop listings</p>
         </div>
       </div>
 
       <div className="mx-auto max-w-3xl px-4 py-8 lg:px-8">
-        <Card className="bg-white shadow-md">
+        <Card className="bg-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Gavel className="h-5 w-5" />
@@ -184,7 +184,7 @@ export default function NewAuctionPage() {
 
               {/* ── Rarity ──────────────────────────────────────────── */}
               <div className="space-y-2">
-                <Label htmlFor="rarity">Rarity <span className="text-gray-400 font-normal">(optional)</span></Label>
+                <Label htmlFor="rarity">Rarity <span className="text-muted-foreground font-normal">(optional)</span></Label>
                 <Input
                   id="rarity"
                   value={formData.rarity}
@@ -207,7 +207,7 @@ export default function NewAuctionPage() {
 
               {/* ── Images ───────────────────────────────────────────── */}
               <div className="space-y-2">
-                <Label>Item Images <span className="text-gray-400 font-normal">(up to 3)</span></Label>
+                <Label>Item Images <span className="text-muted-foreground font-normal">(up to 3)</span></Label>
                 <div className="border-2 border-dashed rounded-lg p-5 text-center">
                   <input
                     id="auction-image"
@@ -223,10 +223,10 @@ export default function NewAuctionPage() {
                     className={`cursor-pointer flex flex-col items-center gap-2 ${imageFiles.length >= 3 || uploadingImages ? "opacity-50 cursor-not-allowed" : ""}`}
                   >
                     {uploadingImages
-                      ? <><Loader2 className="h-8 w-8 text-gray-400 animate-spin" /><span className="text-sm text-gray-500">Uploading…</span></>
-                      : <><ImagePlus className="h-8 w-8 text-gray-400" /><span className="text-sm text-gray-500">{imageFiles.length >= 3 ? "Max 3 images reached" : "Click to upload or drag and drop"}</span></>
+                      ? <><Loader2 className="h-8 w-8 text-muted-foreground animate-spin" /><span className="text-sm text-muted-foreground">Uploading…</span></>
+                      : <><ImagePlus className="h-8 w-8 text-muted-foreground" /><span className="text-sm text-muted-foreground">{imageFiles.length >= 3 ? "Max 3 images reached" : "Click to upload or drag and drop"}</span></>
                     }
-                    <span className="text-xs text-gray-400">PNG, JPG, GIF up to 10MB · {imageFiles.length}/3 uploaded</span>
+                    <span className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB · {imageFiles.length}/3 uploaded</span>
                   </label>
                 </div>
                 {imagePreviews.length > 0 && (
@@ -238,7 +238,7 @@ export default function NewAuctionPage() {
                         <button
                           type="button"
                           onClick={() => handleRemoveImage(i)}
-                          className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -267,17 +267,17 @@ export default function NewAuctionPage() {
                     const fee = Math.round(price * 0.10 * 100) / 100
                     const payout = Math.round((price - fee) * 100) / 100
                     return (
-                      <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs space-y-1">
-                        <p className="text-amber-700 font-medium mb-1">If auction settles at starting bid:</p>
-                        <div className="flex justify-between text-gray-600">
+                      <div className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs space-y-1">
+                        <p className="text-amber-400 font-medium mb-1">If auction settles at starting bid:</p>
+                        <div className="flex justify-between text-muted-foreground">
                           <span>Winning bid</span>
-                          <span className="font-semibold text-gray-800">{price.toLocaleString()}</span>
+                          <span className="font-semibold text-foreground">{price.toLocaleString()}</span>
                         </div>
-                        <div className="flex justify-between text-red-600">
+                        <div className="flex justify-between text-destructive">
                           <span>Platform fee (10%)</span>
                           <span className="font-semibold">− {fee.toLocaleString()}</span>
                         </div>
-                        <div className="flex justify-between border-t border-amber-200 pt-1 text-green-700">
+                        <div className="flex justify-between border-t border-amber-500/30 pt-1 text-green-400">
                           <span className="font-semibold">You receive</span>
                           <span className="font-bold">{payout.toLocaleString()}</span>
                         </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireSeller, authErrorResponse } from "@/lib/auth"
+import { getSalesFeeRate } from "@/lib/fees"
 import type { OrderStatus } from "@/types"
 const ALLOWED_STATUSES: OrderStatus[] = [
   "confirming_payment",
@@ -156,7 +157,7 @@ export async function PUT(
           const isAdmin = await isAdminSeller(fullOrder.seller_id, db)
           
           if (!isAdmin) {
-            const feeRate   = 0.05
+            const feeRate   = await getSalesFeeRate(db)
             const feeAmount = Math.round(fullOrder.total * feeRate * 100) / 100
 
             await db.prepare(`

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Package, Gavel, ShoppingBag, DollarSign,
-  Plus, CheckCircle2, XCircle, Hourglass, Loader2, Edit2, X, Info,
+  Plus, CheckCircle2, XCircle, Hourglass, Loader2, Edit2, X, Info, ShieldCheck,
 } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -24,6 +24,7 @@ import { SellerOrdersTab } from "./SellerOrdersTab"
 import { SellerPreOrdersTab } from "./SellerPreOrdersTab"
 import { SellerRefundsTab } from "./SellerRefundsTab"
 import { SellerFeesTab } from "./SellerFeesTab"
+import { SellerVerificationTab } from "./SellerVerificationTab"
 import type { EditForm } from "./SellerProductEditDialog"
 import type { Product, Auction } from "@/types"
 
@@ -76,6 +77,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
   const [feeRates, setFeeRates] = useState<FeeRates>({ auctionFeeRate: 0.10, preOrderFeeRate: 0.05 })
   const [sellerProfile, setSellerProfile] = useState<{ payment_qr_url: string | null; full_name: string; business_name: string | null } | null>(null)
   const [sellerStats, setSellerStats] = useState<SellerStats>({ pendingOrders: 0, revenue: 0, preOrderReservations: 0 })
+  const [isVerified, setIsVerified] = useState(false)
 
   const fetchProducts = useCallback(async () => {
     const id = localStorage.getItem("warpzone-user-id") || userId
@@ -146,6 +148,18 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
             business_name: d.business_name ?? null,
           })
         }
+      })
+      .catch(() => {})
+  }, [])
+
+  // Fetch verification status for the header badge (independent of the Verification tab mounting)
+  useEffect(() => {
+    const sessionId = localStorage.getItem("warpzone-session-id")
+    if (!sessionId) return
+    fetch("/api/seller/verification", { headers: { Authorization: `Bearer ${sessionId}` } })
+      .then((r) => r.json())
+      .then((d: { success: boolean; verificationStatus?: string }) => {
+        if (d.success) setIsVerified(d.verificationStatus === "verified")
       })
       .catch(() => {})
   }, [])
@@ -249,12 +263,19 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50">
-        <div className="border-b bg-white shadow-sm">
+      <div className="min-h-screen bg-background">
+        <div className="border-b bg-card">
           <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8 flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Seller Dashboard</h1>
-              <p className="text-gray-600 mt-1">Manage your products, auctions, and orders</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-foreground">Seller Dashboard</h1>
+                {isVerified && (
+                  <Badge className="bg-primary/10 text-primary border-primary/20 gap-1">
+                    <ShieldCheck className="h-3.5 w-3.5" />Verified
+                  </Badge>
+                )}
+              </div>
+              <p className="text-muted-foreground mt-1">Manage your products, auctions, and orders</p>
             </div>
             <Button
               className="bg-primary hover:bg-primary/90 text-white"
@@ -272,77 +293,78 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
         </div>
 
         <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card className="bg-primary text-white shadow-lg">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <Card>
               <CardContent className="p-6 flex items-start justify-between">
                 <div>
-                  <p className="text-sm font-bold text-white/90">Products</p>
-                  <p className="text-4xl font-black mt-2">{products.length}</p>
-                  <p className="text-xs text-white/80 mt-1">Total listings</p>
+                  <p className="label-meta">Products</p>
+                  <p className="text-4xl font-semibold mt-2 text-foreground">{products.length}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Total listings</p>
                 </div>
-                <div className="p-3 bg-white/20 rounded-xl"><Package className="h-6 w-6 text-white" /></div>
+                <div className="p-3 bg-primary/10 rounded-xl"><Package className="h-6 w-6 text-primary" /></div>
               </CardContent>
             </Card>
-            <Card className="bg-white shadow-lg border-l-4 border-l-blue-500">
+            <Card>
               <CardContent className="p-6 flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Orders</p>
-                  <p className="text-4xl font-bold mt-2 text-gray-900">{sellerStats.pendingOrders}</p>
-                  <p className="text-xs text-gray-500 mt-1">Pending fulfillment</p>
+                  <p className="label-meta">Orders</p>
+                  <p className="text-4xl font-semibold mt-2 text-foreground">{sellerStats.pendingOrders}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Pending fulfillment</p>
                 </div>
-                <div className="p-3 bg-blue-100 rounded-xl"><ShoppingBag className="h-6 w-6 text-blue-600" /></div>
+                <div className="p-3 bg-primary/10 rounded-xl"><ShoppingBag className="h-6 w-6 text-primary" /></div>
               </CardContent>
             </Card>
-            <Card className="bg-white shadow-lg border-l-4 border-l-emerald-500">
+            <Card>
               <CardContent className="p-6 flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Revenue</p>
-                  <p className="text-4xl font-bold mt-2 text-gray-900">{fiatSymbol}{sellerStats.revenue.toLocaleString()}</p>
-                  <p className="text-xs text-emerald-600 mt-1">Confirmed + ready orders</p>
+                  <p className="label-meta">Revenue</p>
+                  <p className="text-4xl font-semibold mt-2 text-foreground">{fiatSymbol}{sellerStats.revenue.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Confirmed + ready orders</p>
                 </div>
-                <div className="p-3 bg-emerald-100 rounded-xl"><DollarSign className="h-6 w-6 text-emerald-600" /></div>
+                <div className="p-3 bg-primary/10 rounded-xl"><DollarSign className="h-6 w-6 text-primary" /></div>
               </CardContent>
             </Card>
-            <Card className="bg-white shadow-lg border-l-4 border-l-amber-500">
+            <Card>
               <CardContent className="p-6 flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Active Auctions</p>
-                  <p className="text-4xl font-bold mt-2 text-gray-900">
+                  <p className="label-meta">Active Auctions</p>
+                  <p className="text-4xl font-semibold mt-2 text-foreground">
                     {auctions.filter((a) => a.status === "active").length}
                   </p>
-                  <p className="text-xs text-amber-600 mt-1">Currently live</p>
+                  <p className="text-xs text-muted-foreground mt-1">Currently live</p>
                 </div>
-                <div className="p-3 bg-amber-100 rounded-xl"><Gavel className="h-6 w-6 text-amber-600" /></div>
+                <div className="p-3 bg-primary/10 rounded-xl"><Gavel className="h-6 w-6 text-primary" /></div>
               </CardContent>
             </Card>
           </div>
 
           <Tabs defaultValue="products" className="space-y-6">
-            <TabsList className="grid w-full max-w-4xl grid-cols-6 bg-white p-1">
+            <TabsList className="grid w-full max-w-5xl grid-cols-7 bg-card p-1">
               <TabsTrigger value="products" className="data-[state=active]:bg-primary data-[state=active]:text-white">Products</TabsTrigger>
               <TabsTrigger value="auctions" className="data-[state=active]:bg-primary data-[state=active]:text-white">Auctions</TabsTrigger>
               <TabsTrigger value="pre-orders" className="data-[state=active]:bg-primary data-[state=active]:text-white">Pre-Orders</TabsTrigger>
               <TabsTrigger value="orders" className="data-[state=active]:bg-primary data-[state=active]:text-white">Orders</TabsTrigger>
               <TabsTrigger value="refunds" className="data-[state=active]:bg-primary data-[state=active]:text-white">Refunds</TabsTrigger>
               <TabsTrigger value="fees" className="data-[state=active]:bg-primary data-[state=active]:text-white">Fees</TabsTrigger>
+              <TabsTrigger value="verification" className="data-[state=active]:bg-primary data-[state=active]:text-white">Verification</TabsTrigger>
             </TabsList>
 
             <TabsContent value="products" className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-gray-900">Your Products</h2>
+                <h2 className="text-xl font-bold text-foreground">Your Products</h2>
               </div>
               {loading ? (
-                <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-12 text-center">
-                  <Loader2 className="h-8 w-8 text-gray-400 mx-auto mb-4 animate-spin" />
-                  <p className="text-gray-600">Loading products...</p>
+                <div className="rounded-lg border border-border bg-card p-12 text-center">
+                  <Loader2 className="h-8 w-8 text-muted-foreground mx-auto mb-4 animate-spin" />
+                  <p className="text-muted-foreground">Loading products...</p>
                 </div>
               ) : products.length === 0 ? (
-                <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-12 text-center">
-                  <div className="p-4 bg-gray-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
-                    <Package className="h-8 w-8 text-gray-400" />
+                <div className="rounded-lg border border-border bg-card p-12 text-center">
+                  <div className="p-4 bg-muted rounded-full w-16 h-16 mx-auto flex items-center justify-center">
+                    <Package className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-gray-900">No listings yet</h3>
-                  <p className="mt-2 text-gray-600">Add your first listing to start selling on Warpzone</p>
+                  <h3 className="mt-6 text-xl font-semibold text-foreground">No listings yet</h3>
+                  <p className="mt-2 text-muted-foreground">Add your first listing to start selling on Warpzone</p>
                   <Button
                     className="mt-6 bg-primary hover:bg-primary/90 text-white"
                     onClick={() => {
@@ -357,36 +379,36 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
                   </Button>
                 </div>
               ) : (
-                <div className="rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
-                  <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-gray-50 border-b border-gray-200">
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider w-10" />
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Product</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Category</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Price</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Edit</span>
+                <div className="rounded-lg border border-border overflow-hidden bg-card">
+                  <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-10" />
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Product</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Price</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Edit</span>
                   </div>
-                  <div className="divide-y divide-gray-100">
+                  <div className="divide-y divide-border">
                     {products.map((product) => (
                       <div
                         key={product.id}
-                        className={`grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-gray-50 transition-colors ${product.approval_status === "pending" ? "opacity-70" : ""}`}
+                        className={`grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors ${product.approval_status === "pending" ? "opacity-70" : ""}`}
                       >
-                        <div className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-gray-100 flex items-center justify-center">
+                        <div className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-muted flex items-center justify-center">
                           {product.image_url
                             ? <Image src={product.image_url} alt={product.name} fill className="object-contain" />
-                            : <Package className="h-5 w-5 text-gray-400" />}
+                            : <Package className="h-5 w-5 text-muted-foreground" />}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-gray-900 truncate">{product.name}</p>
-                          <p className="text-xs text-gray-400">SKU: {product.sku}</p>
+                          <p className="text-sm font-semibold text-foreground truncate">{product.name}</p>
+                          <p className="text-xs text-muted-foreground">SKU: {product.sku}</p>
                         </div>
-                        <span className="text-sm text-gray-600 capitalize">{product.category}{product.rarity ? ` · ${product.rarity}` : ""}</span>
-                        <span className="text-sm font-semibold text-gray-900">{fiatSymbol}{product.price.toLocaleString()}</span>
+                        <span className="text-sm text-muted-foreground capitalize">{product.category}{product.rarity ? ` · ${product.rarity}` : ""}</span>
+                        <span className="text-sm font-semibold text-foreground">{fiatSymbol}{product.price.toLocaleString()}</span>
                         <div>
-                          {product.approval_status === "pending" && <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-xs flex items-center gap-1"><Hourglass className="h-3 w-3" />Pending</Badge>}
-                          {product.approval_status === "approved" && <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-xs flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />Approved</Badge>}
-                          {product.approval_status === "rejected" && <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 text-xs flex items-center gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>}
+                          {product.approval_status === "pending" && <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-xs flex items-center gap-1"><Hourglass className="h-3 w-3" />Pending</Badge>}
+                          {product.approval_status === "approved" && <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30 text-xs flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />Approved</Badge>}
+                          {product.approval_status === "rejected" && <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs flex items-center gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>}
                         </div>
                         <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => openEdit(product)}>
                           <Edit2 className="h-3.5 w-3.5" />
@@ -399,69 +421,78 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
             </TabsContent>
 
             <TabsContent value="auctions" className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3">
-                <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-                <p className="text-sm text-blue-800">
+              <div className="flex items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3">
+                <Info className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
+                <p className="text-sm text-blue-400">
                   A <span className="font-semibold">{(feeRates.auctionFeeRate * 100).toFixed(0)}% platform fee</span> is deducted from the final winning bid. The buyer pays your full asking price — you receive <span className="font-semibold">{(100 - feeRates.auctionFeeRate * 100).toFixed(0)}%</span>. Fees are recorded when the auction is settled by admin.
+                  {!isVerified && " New auctions wait for a quick admin approval before going live; verified shops skip this step."}
                 </p>
               </div>
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-gray-900">Your Auctions</h2>
+                <h2 className="text-xl font-bold text-foreground">Your Auctions</h2>
                 <Button asChild className="bg-primary hover:bg-primary/90 text-white">
                   <Link href="/seller/auctions/new" prefetch={false}><Plus className="mr-2 h-4 w-4" />Create Auction</Link>
                 </Button>
               </div>
               {auctionsLoading ? (
-                <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-12 text-center">
-                  <Loader2 className="h-8 w-8 text-gray-400 mx-auto mb-4 animate-spin" />
-                  <p className="text-gray-600">Loading auctions...</p>
+                <div className="rounded-lg border border-border bg-card p-12 text-center">
+                  <Loader2 className="h-8 w-8 text-muted-foreground mx-auto mb-4 animate-spin" />
+                  <p className="text-muted-foreground">Loading auctions...</p>
                 </div>
               ) : auctions.length === 0 ? (
-                <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-12 text-center">
-                  <div className="p-4 bg-gray-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
-                    <Gavel className="h-8 w-8 text-gray-400" />
+                <div className="rounded-lg border border-border bg-card p-12 text-center">
+                  <div className="p-4 bg-muted rounded-full w-16 h-16 mx-auto flex items-center justify-center">
+                    <Gavel className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-gray-900">No auctions yet</h3>
-                  <p className="mt-2 text-gray-600">Create your first auction to start bidding wars on your products</p>
+                  <h3 className="mt-6 text-xl font-semibold text-foreground">No auctions yet</h3>
+                  <p className="mt-2 text-muted-foreground">Create your first auction to start bidding wars on your products</p>
                   <Button asChild className="mt-6 bg-primary hover:bg-primary/90 text-white">
                     <Link href="/seller/auctions/new" prefetch={false}><Plus className="mr-2 h-4 w-4" />Create Your First Auction</Link>
                   </Button>
                 </div>
               ) : (
-                <div className="rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
-                  <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-gray-50 border-b border-gray-200">
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider w-10" />
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Auction</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Category</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Starting Bid</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Current Bid</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Ends</span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</span>
+                <div className="rounded-lg border border-border overflow-hidden bg-card">
+                  <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-10" />
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Auction</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Starting Bid</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Current Bid</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Ends</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</span>
                   </div>
-                  <div className="divide-y divide-gray-100">
+                  <div className="divide-y divide-border">
                     {auctions.map((auction) => (
                       <div
                         key={auction.id}
-                        className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-gray-50 transition-colors"
+                        className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors"
                       >
-                        <Link href={`/auctions/${auction.id}`} prefetch={false} className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-amber-50 flex items-center justify-center">
+                        <Link href={`/auctions/${auction.id}`} prefetch={false} className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-amber-500/10 flex items-center justify-center">
                           {auction.image_url
                             ? <Image src={auction.image_url} alt={auction.title} fill className="object-contain" />
                             : <Gavel className="h-5 w-5 text-amber-400" />}
                         </Link>
                         <div className="min-w-0">
-                          <Link href={`/auctions/${auction.id}`} prefetch={false} className="text-sm font-semibold text-gray-900 hover:text-primary transition-colors truncate block">{auction.title}</Link>
-                          <span className="text-xs text-gray-400 capitalize">{auction.condition}</span>
+                          <Link href={`/auctions/${auction.id}`} prefetch={false} className="text-sm font-semibold text-foreground hover:text-primary transition-colors truncate block">{auction.title}</Link>
+                          <span className="text-xs text-muted-foreground capitalize">{auction.condition}</span>
                         </div>
-                        <span className="text-sm text-gray-600 capitalize">{auction.category}</span>
-                        <span className="text-sm font-semibold text-gray-700">{fiatSymbol}{(auction.starting_price ?? 0).toLocaleString()}</span>
+                        <span className="text-sm text-muted-foreground capitalize">{auction.category}</span>
+                        <span className="text-sm font-semibold text-foreground">{fiatSymbol}{(auction.starting_price ?? 0).toLocaleString()}</span>
                         <span className="text-sm font-bold text-primary">{fiatSymbol}{(auction.current_bid ?? auction.starting_price ?? 0).toLocaleString()}</span>
-                        <span className="text-sm text-gray-600">{new Date(auction.end_time).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
+                        <span className="text-sm text-muted-foreground">{new Date(auction.end_time).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
                         <div className="flex items-center gap-1.5">
-                          <Badge variant={auction.status === "active" ? "default" : "secondary"} className="text-xs">
-                            {auction.status === "active" ? "Live" : auction.status === "upcoming" ? "Upcoming" : "Ended"}
-                          </Badge>
-                          {auction.status === "upcoming" && (
+                          {auction.approval_status === "pending" && (
+                            <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-xs flex items-center gap-1"><Hourglass className="h-3 w-3" />Pending</Badge>
+                          )}
+                          {auction.approval_status === "rejected" && (
+                            <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs flex items-center gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>
+                          )}
+                          {(!auction.approval_status || auction.approval_status === "approved") && (
+                            <Badge variant={auction.status === "active" ? "default" : "secondary"} className="text-xs">
+                              {auction.status === "active" ? "Live" : auction.status === "upcoming" ? "Upcoming" : "Ended"}
+                            </Badge>
+                          )}
+                          {auction.status === "upcoming" && auction.approval_status !== "pending" && (
                             <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => openAuctionEdit(auction)}>
                               <Edit2 className="h-3.5 w-3.5" />
                             </Button>
@@ -475,9 +506,9 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
             </TabsContent>
 
             <TabsContent value="pre-orders" className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3">
-                <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-                <p className="text-sm text-blue-800">
+              <div className="flex items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3">
+                <Info className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
+                <p className="text-sm text-blue-400">
                   A <span className="font-semibold">{(feeRates.preOrderFeeRate * 100).toFixed(0)}% platform fee</span> is deducted per paid reservation. The buyer pays your full listed price — you receive <span className="font-semibold">{(100 - feeRates.preOrderFeeRate * 100).toFixed(0)}%</span>. Fees are recorded when you mark a buyer&apos;s slot as paid.
                 </p>
               </div>
@@ -485,7 +516,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
             </TabsContent>
 
             <TabsContent value="orders" className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Incoming Orders</h2>
+              <h2 className="text-xl font-bold text-foreground">Incoming Orders</h2>
               <SellerOrdersTab fiatSymbol={fiatSymbol} />
             </TabsContent>
 
@@ -495,9 +526,13 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
 
             <TabsContent value="fees" className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-gray-900">Platform Fees</h2>
+                <h2 className="text-xl font-bold text-foreground">Platform Fees</h2>
               </div>
               <SellerFeesTab fiatSymbol={fiatSymbol} />
+            </TabsContent>
+
+            <TabsContent value="verification" className="space-y-4">
+              <SellerVerificationTab onStatusChange={(status) => setIsVerified(status === "verified")} />
             </TabsContent>
           </Tabs>
         </div>
@@ -541,7 +576,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
               </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="ea-rarity">Rarity <span className="text-gray-400 font-normal">(optional)</span></Label>
+              <Label htmlFor="ea-rarity">Rarity <span className="text-muted-foreground font-normal">(optional)</span></Label>
               <Input id="ea-rarity" value={auctionEditForm.rarity} onChange={(e) => setAuctionEditForm({ ...auctionEditForm, rarity: e.target.value })} placeholder="e.g., Ultra Rare" />
             </div>
             <div className="space-y-1">

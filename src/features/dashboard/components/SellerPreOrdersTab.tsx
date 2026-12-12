@@ -50,10 +50,10 @@ const INITIAL_FORM = {
 }
 
 const ALLOCATION_LABELS: Record<string, { label: string; color: string }> = {
-  pending:    { label: "Pending",   color: "bg-amber-50 text-amber-700 border-amber-200" },
-  allocated:  { label: "Allocated", color: "bg-green-50 text-green-700 border-green-200" },
-  shortlisted:{ label: "Cut",       color: "bg-red-50 text-red-700 border-red-200" },
-  refunded:   { label: "Refunded",  color: "bg-gray-50 text-gray-500 border-gray-200" },
+  pending:    { label: "Pending",   color: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
+  allocated:  { label: "Allocated", color: "bg-green-500/10 text-green-400 border-green-500/30" },
+  shortlisted:{ label: "Cut",       color: "bg-destructive/10 text-destructive border-destructive/30" },
+  refunded:   { label: "Refunded",  color: "bg-muted text-muted-foreground border-border" },
 }
 
 type Props = { fiatSymbol: string }
@@ -343,9 +343,9 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
   }
 
   const approvalColor = (s: string) => {
-    if (s === "approved") return "bg-green-50 text-green-700 border-green-200"
-    if (s === "rejected") return "bg-red-50 text-red-700 border-red-200"
-    return "bg-amber-50 text-amber-700 border-amber-200"
+    if (s === "approved") return "bg-green-500/10 text-green-400 border-green-500/30"
+    if (s === "rejected") return "bg-destructive/10 text-destructive border-destructive/30"
+    return "bg-amber-500/10 text-amber-400 border-amber-500/30"
   }
 
   // ── List view (with inline accordion) ─────────────────────────────────────
@@ -376,7 +376,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
         </div>
 
         {/* Info notice */}
-        <div className='rounded-2xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-700'>
+        <div className='rounded-2xl bg-blue-500/10 border border-blue-500/30 px-4 py-3 text-sm text-blue-400'>
           <strong>How it works:</strong> Submit a pre-order listing and an admin
           will review it. Once approved, customers can reserve their slots.
           Click any listing to see reservations and mark payments.
@@ -384,7 +384,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
 
         {/* Create form */}
         {showCreate && (
-          <Card className='bg-white shadow-sm border-primary/20'>
+          <Card className='bg-card border-primary/20'>
             <CardHeader className='pb-3'>
               <CardTitle className='text-lg text-primary'>
                 Submit New Pre-Order
@@ -495,7 +495,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                   <div className='flex items-center gap-2'>
                     <Label
                       htmlFor='sel-po-img'
-                      className='flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-gray-600 hover:border-primary hover:text-primary transition'
+                      className='flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-muted-foreground hover:border-primary hover:text-primary transition'
                     >
                       {uploading ? (
                         <Loader2 className='h-4 w-4 animate-spin' />
@@ -513,7 +513,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                       disabled={uploading}
                     />
                     {form.image_url && (
-                      <span className='text-xs text-green-600 flex items-center gap-1'>
+                      <span className='text-xs text-green-400 flex items-center gap-1'>
                         <CheckCircle2 className='h-3 w-3' />
                         Uploaded
                       </span>
@@ -560,23 +560,23 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
             <Loader2 className='h-8 w-8 animate-spin text-primary' />
           </div>
         ) : preOrders.length === 0 ? (
-          <div className='bg-white rounded-lg border border-border py-10 text-center'>
+          <div className='bg-card rounded-lg border border-border py-10 text-center'>
             <Package className='h-10 w-10 text-muted-foreground mx-auto mb-3' />
             <p className='text-sm text-muted-foreground'>No pre-orders submitted yet.</p>
           </div>
         ) : (
-          <div className="rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
+          <div className="rounded-lg border border-border overflow-hidden bg-card">
             {/* Table header */}
-            <div className="grid grid-cols-[3fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-gray-50 border-b border-gray-200">
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pre-Order</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Category</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Price</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Release</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Reservations</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Details</span>
+            <div className="grid grid-cols-[3fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pre-Order</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Price</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Release</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Reservations</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Details</span>
             </div>
 
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-border">
             {preOrders.map((po) => {
               const isOpen = expandedId === po.id
               const isLoadingRow = loadingDetailId === po.id
@@ -585,18 +585,18 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
               const paidCount = rows.filter((r) => r.paid === 1).length
 
               return (
-                <div key={po.id} className="bg-white">
+                <div key={po.id} className="bg-card">
                   {/* Table row */}
-                  <div className={`grid grid-cols-[3fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-4 items-center hover:bg-gray-50 transition-colors ${isOpen ? "bg-gray-50" : ""}`}>
+                  <div className={`grid grid-cols-[3fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-4 items-center hover:bg-muted transition-colors ${isOpen ? "bg-muted" : ""}`}>
                     {/* Title + approval */}
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative h-10 w-10 shrink-0 rounded-md bg-gray-100 overflow-hidden flex items-center justify-center">
+                      <div className="relative h-10 w-10 shrink-0 rounded-md bg-muted overflow-hidden flex items-center justify-center">
                         {po.image_url
                           ? <Image src={po.image_url} alt={po.title} fill className="object-contain" />
-                          : <Package className="h-5 w-5 text-gray-400" />}
+                          : <Package className="h-5 w-5 text-muted-foreground" />}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 truncate">{po.title}</p>
+                        <p className="text-sm font-semibold text-foreground truncate">{po.title}</p>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                           <Badge variant="outline" className={`text-[10px] capitalize ${approvalColor(po.approval_status)}`}>
                             {po.approval_status}
@@ -609,23 +609,23 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                     </div>
 
                     {/* Category */}
-                    <span className="text-sm text-gray-600 truncate">{po.game}</span>
+                    <span className="text-sm text-muted-foreground truncate">{po.game}</span>
 
                     {/* Price */}
-                    <span className="text-sm font-semibold text-gray-900">
+                    <span className="text-sm font-semibold text-foreground">
                       {fiatSymbol}{po.price.toLocaleString()}
                     </span>
 
                     {/* Release date */}
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       {new Date(po.release_date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                     </span>
 
                     {/* Reservations */}
-                    <span className="text-sm text-gray-700 flex items-center gap-1">
-                      <Users className="h-3.5 w-3.5 text-gray-400" />
+                    <span className="text-sm text-foreground flex items-center gap-1">
+                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
                       {po.reservation_count ?? 0}
-                      {po.max_slots ? <span className="text-gray-400">/{po.max_slots}</span> : ""}
+                      {po.max_slots ? <span className="text-muted-foreground">/{po.max_slots}</span> : ""}
                     </span>
 
                     {/* Actions */}
@@ -633,7 +633,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                       <button
                         type="button"
                         onClick={() => editingId === po.id ? setEditingId(null) : handleStartEdit(po)}
-                        className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
+                        className="inline-flex items-center gap-1.5 border border-border text-foreground hover:bg-muted rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
                         aria-label="Edit pre-order"
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -642,7 +642,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                       <button
                         type="button"
                         onClick={() => toggleExpand(po)}
-                        className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
+                        className="inline-flex items-center gap-1.5 border border-border text-foreground hover:bg-muted rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
                         aria-label="Toggle reservations"
                       >
                         Details {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -652,7 +652,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
 
                   {/* ── Inline edit form ── */}
                   {editingId === po.id && (
-                    <div className="border-t border-border bg-amber-50/50 px-5 py-4 space-y-4">
+                    <div className="border-t border-border bg-amber-500/10 px-5 py-4 space-y-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                           <Label htmlFor={`edit-title-${po.id}`}>Title *</Label>
@@ -730,7 +730,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                           <div className="flex items-center gap-2">
                             <Label
                               htmlFor={`edit-img-${po.id}`}
-                              className="flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-gray-600 hover:border-primary hover:text-primary transition"
+                              className="flex items-center gap-2 cursor-pointer px-3 py-2 border rounded-md text-sm text-muted-foreground hover:border-primary hover:text-primary transition"
                             >
                               {editUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                               {editUploading ? "Uploading…" : "Upload"}
@@ -744,7 +744,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                               disabled={editUploading}
                             />
                             {editForm.image_url && (
-                              <span className="text-xs text-green-600 flex items-center gap-1">
+                              <span className="text-xs text-green-400 flex items-center gap-1">
                                 <CheckCircle2 className="h-3 w-3" />Uploaded
                               </span>
                             )}
@@ -796,15 +796,15 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                             </p>
                           </div>
                         </div>
-                        <div className='bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex items-center gap-3'>
-                          <div className='p-2 bg-blue-100 rounded-lg shrink-0'>
-                            <CheckCheck className='h-4 w-4 text-blue-600' />
+                        <div className='bg-blue-500/10 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center gap-3'>
+                          <div className='p-2 bg-blue-500/10 rounded-lg shrink-0'>
+                            <CheckCheck className='h-4 w-4 text-blue-400' />
                           </div>
                           <div>
-                            <p className='text-[10px] font-semibold text-blue-500 uppercase tracking-wide'>
+                            <p className='text-[10px] font-semibold text-blue-400 uppercase tracking-wide'>
                               Paid
                             </p>
-                            <p className='text-xl font-black text-blue-700 leading-none mt-0.5'>
+                            <p className='text-xl font-black text-blue-400 leading-none mt-0.5'>
                               {paidCount}
                               <span className='text-sm font-medium text-blue-400'>
                                 {" "}
@@ -813,15 +813,15 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                             </p>
                           </div>
                         </div>
-                        <div className='bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center gap-3'>
-                          <div className='p-2 bg-green-100 rounded-lg shrink-0'>
-                            <Clock className='h-4 w-4 text-green-600' />
+                        <div className='bg-green-500/10 border border-green-500/30 rounded-xl px-4 py-3 flex items-center gap-3'>
+                          <div className='p-2 bg-green-500/10 rounded-lg shrink-0'>
+                            <Clock className='h-4 w-4 text-green-400' />
                           </div>
                           <div>
-                            <p className='text-[10px] font-semibold text-green-600 uppercase tracking-wide'>
+                            <p className='text-[10px] font-semibold text-green-400 uppercase tracking-wide'>
                               Collected
                             </p>
-                            <p className='text-lg font-black text-green-700 leading-none mt-0.5 truncate'>
+                            <p className='text-lg font-black text-green-400 leading-none mt-0.5 truncate'>
                               {fiatSymbol}
                               {rows
                                 .filter((r) => r.paid === 1)
@@ -833,7 +833,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                       </div>
 
                       {/* Reservation list header */}
-                      <div className='px-5 py-3 bg-white border-t border-border flex items-center justify-between'>
+                      <div className='px-5 py-3 bg-card border-t border-border flex items-center justify-between'>
                         <p className='text-xs font-bold text-foreground uppercase tracking-wider'>
                           Reservations
                         </p>
@@ -844,11 +844,11 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
 
                       {/* Reservation rows */}
                       {isLoadingRow ? (
-                        <div className='py-10 flex justify-center bg-white'>
+                        <div className='py-10 flex justify-center bg-card'>
                           <Loader2 className='h-5 w-5 animate-spin text-primary' />
                         </div>
                       ) : rows.length === 0 ? (
-                        <div className='py-10 text-center bg-white'>
+                        <div className='py-10 text-center bg-card'>
                           <div className='h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3'>
                             <Users className='h-6 w-6 text-muted-foreground' />
                           </div>
@@ -861,7 +861,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                           </p>
                         </div>
                       ) : (
-                        <div className='divide-y divide-border bg-white'>
+                        <div className='divide-y divide-border bg-card'>
                           {rows.map((r, idx) => {
                             const displayName =
                               r.buyer_name ??
@@ -923,8 +923,8 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                                   <span
                                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border ${
                                       r.paid === 1
-                                        ? "bg-green-50 text-green-700 border-green-200"
-                                        : "bg-amber-50 text-amber-700 border-amber-200"
+                                        ? "bg-green-500/10 text-green-400 border-green-500/30"
+                                        : "bg-amber-500/10 text-amber-400 border-amber-500/30"
                                     }`}
                                   >
                                     {r.paid === 1 ? (
@@ -955,7 +955,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                                       <SelectItem value='pending'>Pending</SelectItem>
                                       <SelectItem value='allocated'>Allocated</SelectItem>
                                       <SelectItem value='shortlisted'>
-                                        <span className='flex items-center gap-1 text-red-600'>
+                                        <span className='flex items-center gap-1 text-destructive'>
                                           <AlertTriangle className='h-3 w-3' />Cut
                                         </span>
                                       </SelectItem>
@@ -987,7 +987,7 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                                     <Button
                                       size='sm'
                                       variant='ghost'
-                                      className='h-7 w-7 p-0 text-muted-foreground hover:text-orange-500 hover:bg-orange-50'
+                                      className='h-7 w-7 p-0 text-muted-foreground hover:text-primary hover:bg-orange-50'
                                       title='Report this buyer'
                                       onClick={() =>
                                         setReportTarget({
