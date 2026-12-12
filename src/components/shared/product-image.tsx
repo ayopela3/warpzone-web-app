@@ -19,7 +19,7 @@ export function ProductImage({ src, alt, wrapperClassName, iconClassName, classN
     return (
       <div className={cn("flex flex-col items-center justify-center gap-2", wrapperClassName ?? className)}>
         <ShoppingBag className={cn("text-muted-foreground/40", iconClassName)} />
-        <span className="text-[11px] font-medium text-muted-foreground/60">Photo coming soon</span>
+        <span className="text-[11px] font-medium text-muted-foreground">Photo coming soon</span>
       </div>
     )
   }

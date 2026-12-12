@@ -3,37 +3,59 @@
 import { useState, useMemo, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import Image from "next/image"
 import { ShoppingBag } from "lucide-react"
+import { toast } from "sonner"
 import { useApp } from "@/components/shared/app-provider"
 import { ProductCard } from "@/features/shop/components/ProductCard"
 import { ProductFilters } from "@/features/shop/components/ProductFilters"
+import { fallbackIconFor } from "@/components/shared/category-icon"
 import { productsApi } from "@/lib/api-client"
 import type { Product } from "@/types"
 import type { SortOption } from "@/features/shop/components/ProductFilters"
 
 type ApiCategory = { id: string; slug: string; label: string; image_url?: string | null }
 
+// Caps the grid's column count to how many results there actually are, so a
+// sparse result set never leaves a single card pinned in a mostly-empty track.
+function gridColsClass(count: number) {
+  if (count <= 2) return "grid-cols-2"
+  if (count === 3) return "grid-cols-2 sm:grid-cols-3"
+  if (count === 4) return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+  return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+}
+
 function ShopPageInner() {
-  const { addToCart, fiatSymbol } = useApp()
+  const { addToCart, cartItems, fiatSymbol } = useApp()
   const searchParams = useSearchParams()
   const [search, setSearch] = useState(searchParams.get("search") ?? "")
   const [category, setCategory] = useState(searchParams.get("category") ?? "all")
   const [sortBy, setSortBy] = useState<SortOption>("relevance")
   const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(false)
+  // Starts true: the fetch effect only flips it after mount, so a false
+  // initial value briefly rendered the empty-results state on first paint,
+  // before any data had a chance to arrive (most visible on a slow mobile load).
+  const [loading, setLoading] = useState(true)
   const [apiCategories, setApiCategories] = useState<ApiCategory[]>([])
 
-  /** Slug → label lookup built from API categories */
-  const categoryLabel = useMemo(() => {
-    const map = new Map(apiCategories.map((c) => [c.slug, c]))
-    return (slug: string) => map.get(slug)?.label ?? slug
+  /** Case-insensitive slug → category lookup (category slugs aren't consistently
+      cased at the data layer, so a conventionally-typed URL must still resolve). */
+  const categoryBySlug = useMemo(() => {
+    const map = new Map(apiCategories.map((c) => [c.slug.toLowerCase(), c]))
+    return (slug: string) => map.get(slug.toLowerCase())
   }, [apiCategories])
 
-  /** Slug → image_url lookup */
-  const categoryImage = useMemo(() => {
-    const map = new Map(apiCategories.map((c) => [c.slug, c.image_url]))
-    return (slug: string) => map.get(slug) ?? null
-  }, [apiCategories])
+  const categoryLabel = (slug: string) => categoryBySlug(slug)?.label ?? slug
+  const categoryIcon = (slug: string) => fallbackIconFor(slug)
+
+  /** An active category slug that matches nothing once categories have loaded
+      is unknown — fall back to "All Products" instead of showing a raw slug
+      and a silently-empty grid that looks broken. */
+  const categoryIsUnknown = category !== "all" && apiCategories.length > 0 && !categoryBySlug(category)
+
+  useEffect(() => {
+    if (categoryIsUnknown) setCategory("all")
+  }, [categoryIsUnknown])
 
   useEffect(() => {
     fetch("/api/categories")
@@ -75,14 +97,15 @@ function ShopPageInner() {
       result = result.filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
     }
     if (category !== "all") {
-      const label = categoryLabel(category)
-      result = result.filter((p) => p.category.toLowerCase() === label.toLowerCase() || p.category.toLowerCase() === category.toLowerCase())
+      const label = (categoryBySlug(category)?.label ?? category).toLowerCase()
+      const slugLower = category.toLowerCase()
+      result = result.filter((p) => p.category.toLowerCase() === label || p.category.toLowerCase() === slugLower)
     }
     if (sortBy === "newest")     result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     if (sortBy === "price_asc")  result.sort((a, b) => a.price - b.price)
     if (sortBy === "price_desc") result.sort((a, b) => b.price - a.price)
     return result
-  }, [search, category, sortBy, products, categoryLabel])
+  }, [search, category, sortBy, products, categoryBySlug])
 
   const activeFiltersCount = [category !== "all", search.trim() !== ""].filter(Boolean).length
   const clearFilters = () => { setSearch(""); setCategory("all"); setSortBy("relevance") }
@@ -91,32 +114,33 @@ function ShopPageInner() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* ── Page header ── */}
-      <div
-        className="relative overflow-hidden border-b border-border"
-        style={{
-          backgroundImage: category !== "all" && categoryImage(category)
-            ? `url(${categoryImage(category)})`
-            : undefined,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        {/* Dark overlay for readability when banner image is present */}
-        {category !== "all" && categoryImage(category) && (
-          <div className="absolute inset-0 bg-black/40" />
-        )}
-        <div className="relative mx-auto max-w-7xl px-4 pt-6 pb-5 lg:px-8 lg:pt-8 lg:pb-6">
+      {/* ── Page header — a flat panel, not a photographic hero: the token
+          system elsewhere on the site deliberately avoids this kind of
+          banner treatment, and a licensed logo crop doesn't hold up blown
+          up full-bleed across every category. ── */}
+      <div className="border-b border-border bg-muted">
+        <div className="mx-auto max-w-7xl px-4 pt-6 pb-5 lg:px-8 lg:pt-8 lg:pb-6">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className={`label-meta mb-2 ${category !== "all" && categoryImage(category) ? "text-white/80" : "text-foreground"}`}>
-                {category === "all" ? "All Categories" : categoryLabel(category)}
-              </p>
-              <h1 className={`font-display text-3xl sm:text-4xl ${category !== "all" && categoryImage(category) ? "text-white" : "text-foreground"}`}>
-                {activeCategory}
-              </h1>
+            <div className="flex min-w-0 items-center gap-3">
+              {category !== "all" && (
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-card">
+                  {categoryBySlug(category)?.image_url ? (
+                    <Image src={categoryBySlug(category)!.image_url!} alt="" width={28} height={28} className="max-h-6 w-auto object-contain" />
+                  ) : (
+                    (() => { const Icon = categoryIcon(category); return <Icon className="h-5 w-5 text-muted-foreground" /> })()
+                  )}
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="label-meta mb-1 text-muted-foreground">
+                  {category === "all" ? "All Categories" : categoryLabel(category)}
+                </p>
+                <h1 className="font-display text-3xl text-foreground sm:text-4xl">
+                  {activeCategory}
+                </h1>
+              </div>
             </div>
-            <p className={`label-meta mt-1 shrink-0 ${category !== "all" && categoryImage(category) ? "text-white/70" : "text-muted-foreground"}`}>
+            <p className="label-meta mt-1 shrink-0 text-muted-foreground">
               {filtered.length} product{filtered.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -154,7 +178,7 @@ function ShopPageInner() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">
             <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-muted-foreground/45" />
-            <h3 className="font-display text-lg text-foreground">No products found</h3>
+            <h2 className="font-display text-lg text-foreground">No products found</h2>
             {search.trim() ? (
               <>
                 <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
@@ -191,16 +215,26 @@ function ShopPageInner() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {filtered.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                fiatSymbol={fiatSymbol}
-                onAddToCart={(p, qty) => addToCart({ id: p.id, name: p.name, price: p.price, category: p.category, listing_id: p.listing_id ?? undefined, seller_id: p.listing_seller_id ?? p.created_by ?? undefined, maxQuantity: p.quantity }, qty, p.quantity)}
-              />
-            ))}
-          </div>
+          <>
+            <h2 className="sr-only">Products</h2>
+            <div className={`grid gap-4 ${gridColsClass(filtered.length)}`}>
+              {filtered.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  fiatSymbol={fiatSymbol}
+                  onAddToCart={(p, qty) => {
+                    const alreadyInCart = cartItems.find((item) => item.id === p.id)?.quantity ?? 0
+                    const willAdd = Math.max(0, Math.min(qty, p.quantity - alreadyInCart))
+                    addToCart({ id: p.id, name: p.name, price: p.price, category: p.category, listing_id: p.listing_id ?? undefined, seller_id: p.listing_seller_id ?? p.created_by ?? undefined, maxQuantity: p.quantity }, qty, p.quantity)
+                    if (willAdd === 0) toast.error(`${p.name} — max stock already in cart`)
+                    else if (willAdd < qty) toast.success(`${p.name} ×${willAdd} added to cart (only ${p.quantity} in stock)`)
+                    else toast.success(`${p.name} ×${qty} added to cart`)
+                  }}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

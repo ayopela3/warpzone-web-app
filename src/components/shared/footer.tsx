@@ -121,12 +121,9 @@ export function Footer() {
           <FooterColumn title="Support" links={footerNavigation.support} />
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 border-t border-border pt-7">
           <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} The Warpzone. All rights reserved.
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Every listing condition-checked in-store before it ships.
           </p>
         </div>
       </div>
