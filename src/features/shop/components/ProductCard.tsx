@@ -35,7 +35,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
       {/* ── Image panel — aspect-matched to a trading card, so the
              product fills its frame consistently instead of floating
              mid-size in a slab of grey ── */}
-      <Link href={`/shop/${product.id}`} prefetch={false} className="block relative">
+      <Link href={`/shop/${product.id}`} prefetch={false} className="focus-ring block relative">
         <div className="relative aspect-[4/5] overflow-hidden bg-muted">
           <ProductImage
             src={product.image_url}
@@ -87,12 +87,12 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
                grid keeps them stacked so "Add to Cart" never clips ── */}
         <div className="mt-auto flex flex-col gap-2 sm:flex-row">
           {!outOfStock && (
-            <div className="flex h-10 w-fit shrink-0 items-center overflow-hidden rounded border border-border">
+            <div className="flex h-11 w-fit shrink-0 items-center overflow-hidden rounded border border-border">
               <button
                 type="button"
                 onClick={decrement}
                 disabled={qty <= 1}
-                className="flex h-full w-8 items-center justify-center border-r border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+                className="flex h-full w-11 items-center justify-center border-r border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                 aria-label="Decrease quantity"
               >
                 <Minus className="h-3.5 w-3.5" />
@@ -102,7 +102,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
                 type="button"
                 onClick={increment}
                 disabled={qty >= maxQty}
-                className="flex h-full w-8 items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+                className="flex h-full w-11 items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                 aria-label="Increase quantity"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -113,14 +113,14 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
           {outOfStock ? (
             <Button
               variant="outline"
-              className="h-10 w-full cursor-not-allowed text-sm text-muted-foreground"
+              className="h-11 w-full cursor-not-allowed text-sm text-muted-foreground"
               disabled
             >
               Sold Out
             </Button>
           ) : (
             <Button
-              className="h-10 w-full text-sm sm:flex-1"
+              className="h-11 w-full text-sm sm:flex-1"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()

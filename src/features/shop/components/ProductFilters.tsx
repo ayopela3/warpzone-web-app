@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import { Input } from "@/components/ui/input"
-import { ArrowUpDown, LayoutGrid, Search } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, Search } from "lucide-react"
+import { fallbackIconFor } from "@/components/shared/category-icon"
 
 type ApiCategory = {
   id: string
@@ -43,16 +44,23 @@ export function ProductFilters({ search, category, sortBy, onSearchChange, onCat
     else onSortChange("price_asc")
   }
 
-  const priceLabel =
-    sortBy === "price_asc"  ? "Price: Low → High" :
-    sortBy === "price_desc" ? "Price: High → Low" :
-    "Price"
+  // A fixed label (never reflows neighboring pills) plus a direction icon
+  // that changes instead of growing text — visually distinct (rounded-md,
+  // not the pill shape) so it reads as a sort control, not another filter.
+  const SortIcon = sortBy === "price_asc" ? ArrowUp : sortBy === "price_desc" ? ArrowDown : ArrowUpDown
 
   const tabClass = (active: boolean) =>
     `card-interactive inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors ${
       active
         ? "border-foreground bg-foreground text-background"
         : "border-border bg-card text-foreground"
+    }`
+
+  const sortTabClass = (active: boolean) =>
+    `card-interactive inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-dashed px-4 text-sm font-semibold transition-colors ${
+      active
+        ? "border-primary text-primary"
+        : "border-border text-foreground"
     }`
 
   return (
@@ -90,32 +98,40 @@ export function ProductFilters({ search, category, sortBy, onSearchChange, onCat
             type="button"
             onClick={cycleSortPrice}
             aria-pressed={sortBy === "price_asc" || sortBy === "price_desc"}
-            className={tabClass(sortBy === "price_asc" || sortBy === "price_desc")}
+            aria-label={
+              sortBy === "price_asc" ? "Sorted by price, low to high" :
+              sortBy === "price_desc" ? "Sorted by price, high to low" :
+              "Sort by price"
+            }
+            className={sortTabClass(sortBy === "price_asc" || sortBy === "price_desc")}
           >
-            <ArrowUpDown className="h-4 w-4 shrink-0 opacity-70" />
-            {priceLabel}
+            Price
+            <SortIcon className="h-4 w-4 shrink-0" />
           </button>
 
           <span className="my-auto h-6 w-px shrink-0 bg-border" aria-hidden="true" />
 
-          {apiCategories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => onCategoryChange(cat.slug)}
-              aria-pressed={category === cat.slug}
-              className={tabClass(category === cat.slug)}
-            >
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                {cat.image_url ? (
-                  <Image src={cat.image_url} alt="" width={16} height={16} className="max-h-4 w-auto object-contain" />
-                ) : (
-                  <span className="text-sm leading-none">{cat.emoji ?? "🏷️"}</span>
-                )}
-              </span>
-              {cat.label}
-            </button>
-          ))}
+          {apiCategories.map((cat) => {
+            const FallbackIcon = fallbackIconFor(cat.slug)
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => onCategoryChange(cat.slug)}
+                aria-pressed={category === cat.slug}
+                className={tabClass(category === cat.slug)}
+              >
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                  {cat.image_url ? (
+                    <Image src={cat.image_url} alt="" width={16} height={16} className="max-h-4 w-auto object-contain" />
+                  ) : (
+                    <FallbackIcon className="h-3.5 w-3.5" />
+                  )}
+                </span>
+                {cat.label}
+              </button>
+            )
+          })}
         </div>
 
         {/* Fade hinting the row scrolls — purely decorative */}

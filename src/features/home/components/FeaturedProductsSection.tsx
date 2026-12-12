@@ -105,6 +105,15 @@ function ProductTile({
   )
 }
 
+// Caps the grid's column count to how many products there actually are, so a
+// short result set never leaves unexplained empty columns on wide screens.
+function gridColsClass(count: number) {
+  if (count <= 2) return "grid-cols-2"
+  if (count === 3) return "grid-cols-2 sm:grid-cols-3"
+  if (count === 4) return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+  return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+}
+
 export function FeaturedProductsSection({ products, isSeller, fiatSymbol, onAddToCart }: Props) {
   if (isSeller || products.length === 0) return null
 
@@ -120,7 +129,7 @@ export function FeaturedProductsSection({ products, isSeller, fiatSymbol, onAddT
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className={`grid gap-4 ${gridColsClass(products.length)}`}>
           {products.map((product) => (
             <ProductTile
               key={product.id}

@@ -26,10 +26,17 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
   const [dragDelta, setDragDelta] = useState(0)
   const [dragging, setDragging]   = useState(false)
   const [hovering, setHovering]   = useState(false)
+  const [focused, setFocused]     = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [autoPlay, setAutoPlay]   = useState(true)
 
   const goTo = (index: number) => { if (total === 0) return; onDotClick((index + total) % total) }
+
+  const handleCarouselKeyDown = (e: React.KeyboardEvent) => {
+    if (total < 2) return
+    if (e.key === "ArrowRight") { e.preventDefault(); goTo(activeFeaturedIndex + 1) }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(activeFeaturedIndex - 1) }
+  }
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -41,10 +48,10 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
   }, [])
 
   useEffect(() => {
-    if (!autoPlay || reducedMotion || dragging || hovering || total < 2) return
+    if (!autoPlay || reducedMotion || dragging || hovering || focused || total < 2) return
     const id = setInterval(() => onDotClick((activeFeaturedIndex + 1) % total), AUTO_ADVANCE_MS)
     return () => clearInterval(id)
-  }, [autoPlay, reducedMotion, dragging, hovering, total, activeFeaturedIndex, onDotClick])
+  }, [autoPlay, reducedMotion, dragging, hovering, focused, total, activeFeaturedIndex, onDotClick])
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStartX.current = e.clientX
@@ -144,6 +151,9 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
               style={{ "--enter-delay": "120ms" } as React.CSSProperties}
               onMouseEnter={() => setHovering(true)}
               onMouseLeave={() => setHovering(false)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onKeyDown={handleCarouselKeyDown}
             >
 
               {/* Card */}
@@ -181,7 +191,7 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                 {/* Product info */}
                 <div className="border-t border-border bg-card px-5 py-4">
                   <p className="text-xs font-semibold text-primary-hover">This week&rsquo;s find</p>
-                  <h3 className="mt-1 line-clamp-2 font-display text-lg font-semibold leading-tight text-foreground">{active?.name}</h3>
+                  <h2 className="mt-1 line-clamp-2 font-display text-lg font-semibold leading-tight text-foreground">{active?.name}</h2>
                   <p className="price mt-2 text-2xl text-foreground">
                     {fiatSymbol}{(active?.price ?? 0).toLocaleString()}
                   </p>
@@ -203,7 +213,7 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
                       <button
                         key={p.id}
                         type="button"
-                        aria-label={`Product ${i + 1}`}
+                        aria-label={`Show ${p.name || `product ${i + 1}`}`}
                         onClick={() => onDotClick(i)}
                         style={{
                           height: "6px",

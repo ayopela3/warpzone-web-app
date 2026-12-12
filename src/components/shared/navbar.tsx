@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Menu, X, ShoppingCart, Search, User, Store } from "lucide-react"
 import { Input } from "@/components/ui/input"
@@ -23,6 +23,10 @@ const navigation = [
 
 export function Navbar() {
   const router = useRouter()
+  const pathname = usePathname()
+  // The shop page has its own primary search in ProductFilters — showing
+  // this one too is a redundant, ambiguous duplicate right next to it.
+  const onShopPage = pathname?.startsWith("/shop")
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -89,7 +93,7 @@ export function Navbar() {
         </div>
 
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-3">
-          {showShoppingFeatures && (
+          {showShoppingFeatures && !onShopPage && (
             <form
               onSubmit={(e) => {
                 e.preventDefault()

@@ -38,7 +38,7 @@ export function TrustStrip() {
                 <Icon className="h-5 w-5 text-primary" />
               </div>
               <p className="mt-4 font-display text-base font-semibold text-foreground">{title}</p>
-              <p className="mt-1.5 max-w-[220px] text-sm leading-relaxed text-muted-foreground">{body}</p>
+              <p className="mt-1.5 max-w-[220px] text-sm leading-relaxed text-muted-foreground text-pretty">{body}</p>
             </div>
           ))}
         </div>
