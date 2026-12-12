@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Trophy, Gavel, Pause, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ProductImage } from "@/components/shared/product-image"
+import { GalaxyBackground } from "./GalaxyBackground"
 import type { Product } from "@/types"
 
 type Props = {
@@ -77,9 +78,14 @@ export function HeroSection({ isSeller, featuredProducts, activeFeaturedIndex, f
 
   return (
     <section
-      className="relative border-b border-border bg-background text-foreground"
+      className="relative overflow-hidden border-b border-border bg-background text-foreground"
     >
-      <div className="relative mx-auto max-w-7xl px-4 lg:px-8">
+      <GalaxyBackground className="pointer-events-none absolute inset-0" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "linear-gradient(90deg, var(--background) 0%, var(--background) 18%, transparent 55%)" }}
+      />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8">
         <div className={`grid items-center gap-10 py-14 ${!isSeller && total > 0 ? "lg:grid-cols-[1.35fr_400px] lg:py-16" : ""}`}>
 
           {/* ── Left: copy ── */}
