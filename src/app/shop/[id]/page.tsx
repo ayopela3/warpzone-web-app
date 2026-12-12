@@ -22,6 +22,7 @@ type Product = {
   created_by: string | null
   listing_id: string | null
   listing_seller_id: string | null
+  seller_name: string | null
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -66,9 +67,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         p.created_at,
         p.created_by,
         pl.id as listing_id,
-        pl.seller_id as listing_seller_id
+        pl.seller_id as listing_seller_id,
+        COALESCE(seller_profile.business_name, seller_profile.full_name) as seller_name
       FROM products p
       LEFT JOIN product_listings pl ON pl.product_id = p.id AND pl.in_stock = 1
+      LEFT JOIN profiles seller_profile ON seller_profile.id = COALESCE(pl.seller_id, p.created_by)
       WHERE p.id = ? AND p.approval_status = 'approved' AND p.is_active = 1
       ORDER BY pl.price ASC
       LIMIT 1
@@ -127,6 +130,16 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               <span className="label-meta mt-3 inline-flex w-fit items-center bg-primary px-2.5 py-1 text-primary-foreground">
                 {product.rarity}
               </span>
+            )}
+
+            {(product.listing_seller_id ?? product.created_by) && product.seller_name && (
+              <Link
+                href={`/sellers/${product.listing_seller_id ?? product.created_by}`}
+                prefetch={false}
+                className="mt-3 w-fit text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline"
+              >
+                Sold by {product.seller_name}
+              </Link>
             )}
 
             {/* Description */}

@@ -140,6 +140,8 @@ export type Auction = {
   start_time: string
   end_time: string
   status: AuctionStatus
+  /** Present on seller/admin-scoped responses; absent on the public listing. */
+  approval_status?: "pending" | "approved" | "rejected"
   /** Joined from profiles */
   seller_name: string | null
   business_name: string | null

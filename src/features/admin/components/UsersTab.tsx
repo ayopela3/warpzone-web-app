@@ -28,9 +28,9 @@ import { adminApi } from "@/lib/api-client"
 import type { AdminUser } from "@/types"
 
 const ROLE_COLORS: Record<string, string> = {
-  admin: "bg-purple-50 text-purple-700 border-purple-200",
-  seller: "bg-blue-50 text-blue-700 border-blue-200",
-  "regular-user": "bg-gray-50 text-gray-600 border-gray-200",
+  admin: "bg-purple-500/10 text-purple-400 border-purple-500/30",
+  seller: "bg-blue-500/10 text-blue-400 border-blue-500/30",
+  "regular-user": "bg-muted text-muted-foreground border-border",
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -204,8 +204,8 @@ export function UsersTab() {
       {/* Header + stats */}
       <div className='flex items-center justify-between flex-wrap gap-3'>
         <div>
-          <h2 className='text-xl font-bold text-gray-900'>User Management</h2>
-          <p className='text-sm text-gray-500 mt-0.5'>
+          <h2 className='text-xl font-bold text-foreground'>User Management</h2>
+          <p className='text-sm text-muted-foreground mt-0.5'>
             {users.length} total · {sellerCount} sellers · {bannedCount} banned
           </p>
         </div>
@@ -228,23 +228,23 @@ export function UsersTab() {
           <Loader2 className='h-8 w-8 animate-spin text-primary' />
         </div>
       ) : filtered.length === 0 ? (
-        <div className='rounded-lg border border-gray-200 bg-white py-16 text-center shadow-sm'>
+        <div className='rounded-lg border border-border bg-card py-16 text-center shadow-sm'>
           <Users className='h-10 w-10 text-muted-foreground mx-auto mb-3' />
           <p className='text-sm text-muted-foreground'>No users found</p>
         </div>
       ) : (
-        <div className='rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm'>
+        <div className='rounded-lg border border-border overflow-hidden bg-card'>
           {/* Header */}
-          <div className='grid grid-cols-[auto_1.5fr_1.5fr_0.7fr_0.6fr_auto] gap-4 px-5 py-3 bg-gray-50 border-b border-gray-200'>
+          <div className='grid grid-cols-[auto_1.5fr_1.5fr_0.7fr_0.6fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border'>
             <span className='w-9' />
-            <span className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>User</span>
-            <span className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>Email</span>
-            <span className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>Role</span>
-            <span className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>Points</span>
-            <span className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>Actions</span>
+            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wider'>User</span>
+            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wider'>Email</span>
+            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wider'>Role</span>
+            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wider'>Points</span>
+            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wider'>Actions</span>
           </div>
 
-          <div className='divide-y divide-gray-100'>
+          <div className='divide-y divide-border'>
             {filtered.map((user) => {
               const initials = (user.full_name ?? user.email)
                 .split(" ")
@@ -258,13 +258,13 @@ export function UsersTab() {
               return (
                 <div
                   key={user.user_id}
-                  className={`grid grid-cols-[auto_1.5fr_1.5fr_0.7fr_0.6fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-gray-50 transition-colors ${isBanned ? "bg-red-50/40" : ""}`}
+                  className={`grid grid-cols-[auto_1.5fr_1.5fr_0.7fr_0.6fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors ${isBanned ? "bg-destructive/10/40" : ""}`}
                 >
                   {/* Avatar */}
                   <div
                     className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 font-bold text-sm ${
                       isBanned
-                        ? "bg-red-100 text-red-600 border border-red-200"
+                        ? "bg-destructive/10 text-destructive border border-destructive/30"
                         : "bg-primary/10 text-primary border border-primary/20"
                     }`}
                   >
@@ -274,24 +274,24 @@ export function UsersTab() {
                   {/* Name + joined */}
                   <div className='min-w-0'>
                     <div className='flex items-center gap-1.5 flex-wrap'>
-                      <p className='text-sm font-semibold text-gray-900 truncate'>{user.full_name ?? "—"}</p>
+                      <p className='text-sm font-semibold text-foreground truncate'>{user.full_name ?? "—"}</p>
                       {isBanned && (
-                        <Badge variant='outline' className='text-[10px] bg-red-50 text-red-700 border-red-200'>Banned</Badge>
+                        <Badge variant='outline' className='text-[10px] bg-destructive/10 text-destructive border-destructive/30'>Banned</Badge>
                       )}
                     </div>
                     {user.business_name && (
-                      <p className='text-xs text-gray-400 truncate'>{user.business_name}</p>
+                      <p className='text-xs text-muted-foreground truncate'>{user.business_name}</p>
                     )}
-                    <p className='text-[11px] text-gray-400'>
+                    <p className='text-[11px] text-muted-foreground'>
                       Joined {new Date(user.created_at).toLocaleDateString()}
                     </p>
                     {isBanned && user.ban_reason && (
-                      <p className='text-xs text-red-500 truncate'>Reason: {user.ban_reason}</p>
+                      <p className='text-xs text-destructive truncate'>Reason: {user.ban_reason}</p>
                     )}
                   </div>
 
                   {/* Email */}
-                  <p className='text-sm text-gray-600 truncate'>{user.email}</p>
+                  <p className='text-sm text-muted-foreground truncate'>{user.email}</p>
 
                   {/* Role badge */}
                   <Badge
@@ -304,8 +304,8 @@ export function UsersTab() {
 
                   {/* Points */}
                   <div className='flex items-center gap-1'>
-                    <Star className='h-3.5 w-3.5 text-amber-500 fill-amber-500' />
-                    <span className='text-sm font-medium text-amber-700'>{userPoints[user.user_id] ?? 0}</span>
+                    <Star className='h-3.5 w-3.5 text-amber-400 fill-amber-500' />
+                    <span className='text-sm font-medium text-amber-400'>{userPoints[user.user_id] ?? 0}</span>
                   </div>
 
                   {/* Actions */}
@@ -314,7 +314,7 @@ export function UsersTab() {
                       <Button
                         size='sm'
                         variant='outline'
-                        className='h-8 text-xs border-amber-200 text-amber-700 hover:bg-amber-50 gap-1'
+                        className='h-8 text-xs border-amber-500/30 text-amber-400 hover:bg-amber-500/10 gap-1'
                         onClick={() => openPointsDialog(user)}
                       >
                         <Star className='h-3 w-3' />
@@ -326,7 +326,7 @@ export function UsersTab() {
                         <Button
                           size='sm'
                           variant='outline'
-                          className='h-8 text-xs border-green-200 text-green-700 hover:bg-green-50 gap-1'
+                          className='h-8 text-xs border-green-500/30 text-green-400 hover:bg-green-500/10 gap-1'
                           onClick={() => handleUnban(user)}
                         >
                           <ShieldCheck className='h-3 w-3' />
@@ -336,7 +336,7 @@ export function UsersTab() {
                         <Button
                           size='sm'
                           variant='outline'
-                          className='h-8 text-xs border-red-200 text-red-600 hover:bg-red-50 gap-1'
+                          className='h-8 text-xs border-destructive/30 text-destructive hover:bg-destructive/10 gap-1'
                           onClick={() => openBanDialog(user)}
                         >
                           <ShieldOff className='h-3 w-3' />
@@ -361,7 +361,7 @@ export function UsersTab() {
       >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle className='flex items-center gap-2 text-red-600'>
+            <DialogTitle className='flex items-center gap-2 text-destructive'>
               <ShieldOff className='h-5 w-5' />
               Ban User
             </DialogTitle>
@@ -394,7 +394,7 @@ export function UsersTab() {
               Cancel
             </Button>
             <Button
-              className='bg-red-600 hover:bg-red-700 text-white'
+              className='bg-destructive hover:bg-destructive/90 text-white'
               onClick={handleBan}
               disabled={submitting}
             >
@@ -417,17 +417,17 @@ export function UsersTab() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-amber-600">
+            <DialogTitle className="flex items-center gap-2 text-amber-400">
               <Star className="h-5 w-5" />
               Adjust Points
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-              <p className="text-sm font-medium text-amber-800">
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+              <p className="text-sm font-medium text-amber-400">
                 {pointsUser?.full_name ?? pointsUser?.email}
               </p>
-              <p className="text-xs text-amber-600 mt-0.5">
+              <p className="text-xs text-amber-400 mt-0.5">
                 Current balance: <span className="font-bold">{userPoints[pointsUser?.user_id ?? ""] ?? 0} pts</span>
               </p>
             </div>
@@ -481,10 +481,10 @@ export function UsersTab() {
             </div>
             
             {pointsAmount && !isNaN(parseInt(pointsAmount, 10)) && parseInt(pointsAmount, 10) !== 0 && (
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                <p className="text-sm text-gray-600">
+              <div className="bg-muted border border-border rounded-lg p-3">
+                <p className="text-sm text-muted-foreground">
                   New balance will be: 
-                  <span className="font-bold text-gray-900 ml-1">
+                  <span className="font-bold text-foreground ml-1">
                     {(userPoints[pointsUser?.user_id ?? ""] ?? 0) + parseInt(pointsAmount, 10)} pts
                   </span>
                 </p>

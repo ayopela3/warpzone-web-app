@@ -207,25 +207,25 @@ export default function SettingsPage() {
 
   if (loadingProfile) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="border-b bg-white shadow-sm">
+    <div className="min-h-screen bg-background">
+      <div className="border-b bg-card">
         <div className="mx-auto max-w-3xl px-4 py-8 lg:px-8">
-          <h1 className="text-3xl font-bold text-gray-900">Account Settings</h1>
-          <p className="text-gray-600 mt-1">Manage your personal details and security preferences.</p>
+          <h1 className="text-3xl font-bold text-foreground">Account Settings</h1>
+          <p className="text-muted-foreground mt-1">Manage your personal details and security preferences.</p>
         </div>
       </div>
 
       <div className="mx-auto max-w-3xl px-4 py-8 lg:px-8 space-y-8">
 
         {/* Account Info (read-only) */}
-        <Card className="bg-white shadow-sm">
+        <Card className="bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <User className="h-5 w-5 text-primary" />
@@ -235,17 +235,17 @@ export default function SettingsPage() {
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between py-2">
               <div>
-                <p className="text-sm text-gray-500">Email address</p>
-                <p className="font-medium text-gray-900">{email}</p>
+                <p className="text-sm text-muted-foreground">Email address</p>
+                <p className="font-medium text-foreground">{email}</p>
               </div>
             </div>
-            <div className="border-t border-gray-100" />
+            <div className="border-t border-border" />
             <div className="flex items-center justify-between py-2">
               <div>
-                <p className="text-sm text-gray-500">Account role</p>
-                <p className="font-medium text-gray-900">{ROLE_LABELS[userRole ?? "regular-user"] ?? userRole}</p>
+                <p className="text-sm text-muted-foreground">Account role</p>
+                <p className="font-medium text-foreground">{ROLE_LABELS[userRole ?? "regular-user"] ?? userRole}</p>
               </div>
-              <Badge variant="outline" className="flex items-center gap-1 bg-green-50 text-green-700 border-green-200">
+              <Badge variant="outline" className="flex items-center gap-1 bg-green-500/10 text-green-400 border-green-500/30">
                 <CheckCircle2 className="h-3 w-3" />Active
               </Badge>
             </div>
@@ -253,7 +253,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* Profile Details */}
-        <Card className="bg-white shadow-sm">
+        <Card className="bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <MapPin className="h-5 w-5 text-primary" />
@@ -268,7 +268,7 @@ export default function SettingsPage() {
               <div className="md:col-span-2 space-y-1">
                 <Label htmlFor="full_name">Full Name *</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="full_name"
                     className="pl-9"
@@ -282,7 +282,7 @@ export default function SettingsPage() {
               <div className="space-y-1">
                 <Label htmlFor="phone_number">Phone Number</Label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="phone_number"
                     className="pl-9"
@@ -297,7 +297,7 @@ export default function SettingsPage() {
                 <div className="space-y-1">
                   <Label htmlFor="business_name">Business Name</Label>
                   <div className="relative">
-                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="business_name"
                       className="pl-9"
@@ -310,8 +310,8 @@ export default function SettingsPage() {
               )}
             </div>
 
-            <div className="border-t border-gray-100" />
-            <p className="text-sm font-medium text-gray-700">Address</p>
+            <div className="border-t border-border" />
+            <p className="text-sm font-medium text-foreground">Address</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2 space-y-1">
@@ -350,7 +350,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* Change Password */}
-        <Card className="bg-white shadow-sm">
+        <Card className="bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <Lock className="h-5 w-5 text-primary" />
@@ -403,7 +403,7 @@ export default function SettingsPage() {
 
         {/* Payment QR — seller / admin only */}
         {isSeller && SHOW_SELLER_QR_UPLOAD && (
-          <Card className="bg-white shadow-sm">
+          <Card className="bg-card">
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
                 <QrCode className="h-5 w-5 text-primary" />
@@ -416,21 +416,21 @@ export default function SettingsPage() {
             <CardContent className="space-y-4">
               {qrUrl ? (
                 <div className="flex flex-col items-center gap-4">
-                  <div className="border-4 border-primary/20 rounded-2xl p-3 bg-white shadow">
+                  <div className="border-4 border-primary/20 rounded-2xl p-3 bg-card">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={qrUrl} alt="Payment QR" className="h-48 w-48 object-contain rounded-lg" />
                   </div>
                   <div className="flex gap-2">
                     <Label
                       htmlFor="qr-replace"
-                      className="flex items-center gap-2 cursor-pointer px-4 py-2 rounded-md border-2 border-dashed border-gray-300 hover:border-primary text-sm text-gray-600 hover:text-primary transition"
+                      className="flex items-center gap-2 cursor-pointer px-4 py-2 rounded-md border-2 border-dashed border-border hover:border-primary text-sm text-muted-foreground hover:text-primary transition"
                     >
                       {qrUploading
                         ? <><Loader2 className="h-4 w-4 animate-spin" />Uploading…</>
                         : <><Upload className="h-4 w-4" />Replace QR</>}
                     </Label>
                     <input id="qr-replace" type="file" accept="image/*" className="hidden" onChange={handleQrUpload} disabled={qrUploading} />
-                    <Button variant="outline" size="sm" onClick={handleQrRemove} className="text-red-600 border-red-200 hover:bg-red-50">
+                    <Button variant="outline" size="sm" onClick={handleQrRemove} className="text-destructive border-destructive/30 hover:bg-destructive/10">
                       <Trash2 className="h-4 w-4 mr-1" />Remove
                     </Button>
                   </div>
@@ -438,14 +438,14 @@ export default function SettingsPage() {
               ) : (
                 <Label
                   htmlFor="qr-upload"
-                  className="flex flex-col items-center justify-center gap-3 p-8 rounded-xl border-2 border-dashed border-gray-300 hover:border-primary cursor-pointer transition text-center"
+                  className="flex flex-col items-center justify-center gap-3 p-8 rounded-xl border-2 border-dashed border-border hover:border-primary cursor-pointer transition text-center"
                 >
                   {qrUploading
                     ? <Loader2 className="h-8 w-8 text-primary animate-spin" />
-                    : <QrCode className="h-8 w-8 text-gray-400" />}
+                    : <QrCode className="h-8 w-8 text-muted-foreground" />}
                   <div>
-                    <p className="font-medium text-gray-700">{qrUploading ? "Uploading…" : "Upload your payment QR"}</p>
-                    <p className="text-sm text-gray-400 mt-1">PNG, JPG up to 10MB</p>
+                    <p className="font-medium text-foreground">{qrUploading ? "Uploading…" : "Upload your payment QR"}</p>
+                    <p className="text-sm text-muted-foreground mt-1">PNG, JPG up to 10MB</p>
                   </div>
                   <input id="qr-upload" type="file" accept="image/*" className="hidden" onChange={handleQrUpload} disabled={qrUploading} />
                 </Label>

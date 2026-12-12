@@ -72,10 +72,10 @@ export function ProductsTab({ products, loading, fiatSymbol, onToggleFeatured, o
 
   if (loading) {
     return (
-      <Card className="bg-white shadow-lg">
+      <Card className="bg-card">
         <CardContent className="p-12 text-center">
-          <Loader2 className="h-8 w-8 text-gray-400 mx-auto animate-spin" />
-          <p className="mt-4 text-sm text-gray-600">Loading products...</p>
+          <Loader2 className="h-8 w-8 text-muted-foreground mx-auto animate-spin" />
+          <p className="mt-4 text-sm text-muted-foreground">Loading products...</p>
         </CardContent>
       </Card>
     )
@@ -83,7 +83,7 @@ export function ProductsTab({ products, loading, fiatSymbol, onToggleFeatured, o
 
   return (
     <>
-      <Card className="bg-white shadow-lg">
+      <Card className="bg-card">
         <CardHeader>
           <div className="flex items-center justify-between flex-wrap gap-2">
             <CardTitle>Manage Products</CardTitle>
@@ -99,31 +99,31 @@ export function ProductsTab({ products, loading, fiatSymbol, onToggleFeatured, o
         <CardContent>
           {sorted.length === 0 ? (
             <div className="p-12 text-center">
-              <Package className="h-8 w-8 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900">No products found</h3>
+              <Package className="h-8 w-8 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-foreground">No products found</h3>
             </div>
           ) : view === "grid" ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {sorted.map((product) => (
-                <Card key={product.id} className="border border-gray-200 shadow-sm">
+                <Card key={product.id} className="border border-border shadow-sm">
                   <CardContent className="p-0">
                     <div className="relative">
                       {product.image_url
                         ? <img src={product.image_url} alt={product.name} className="w-full h-48 object-cover" />
-                        : <div className="w-full h-48 bg-gray-100 flex items-center justify-center"><Package className="h-16 w-16 text-gray-400" /></div>
+                        : <div className="w-full h-48 bg-muted flex items-center justify-center"><Package className="h-16 w-16 text-muted-foreground" /></div>
                       }
                       <div className="absolute top-3 right-3 flex gap-1 flex-wrap justify-end">
                         <Badge variant={APPROVAL_VARIANT[product.approval_status] ?? "secondary"} className="capitalize shadow-sm">{product.approval_status}</Badge>
-                        {product.featured === 1 && <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 shadow-sm">Featured</Badge>}
-                        {product.is_active === 0 && <Badge variant="outline" className="bg-gray-100 text-gray-600 shadow-sm">Disabled</Badge>}
+                        {product.featured === 1 && <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-sm">Featured</Badge>}
+                        {product.is_active === 0 && <Badge variant="outline" className="bg-muted text-muted-foreground shadow-sm">Disabled</Badge>}
                       </div>
                     </div>
                     <div className="p-4 space-y-2">
-                      <h3 className="font-bold text-gray-900 line-clamp-1">{product.name}</h3>
+                      <h3 className="font-bold text-foreground line-clamp-1">{product.name}</h3>
                       <div className="text-sm space-y-1">
-                        <div className="flex justify-between"><span className="text-gray-500">Price</span><span className="font-semibold">{fiatSymbol}{product.price.toLocaleString()}</span></div>
-                        <div className="flex justify-between"><span className="text-gray-500">Qty</span><span>{product.quantity}</span></div>
-                        <div className="flex justify-between"><span className="text-gray-500">Seller</span><span className="truncate ml-2">{product.seller_name ?? "Unknown"}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">Price</span><span className="font-semibold">{fiatSymbol}{product.price.toLocaleString()}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">Qty</span><span>{product.quantity}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">Seller</span><span className="truncate ml-2">{product.seller_name ?? "Unknown"}</span></div>
                       </div>
                       <div className="flex gap-2 pt-2">
                         <Button size="sm" variant="outline" className="flex-1" onClick={() => handleEdit(product)}><Edit2 className="h-3 w-3 mr-1" />Edit</Button>
@@ -132,9 +132,9 @@ export function ProductsTab({ products, loading, fiatSymbol, onToggleFeatured, o
                       <div className="flex items-center justify-between pt-1">
                         <div className="flex items-center gap-2 text-sm">
                           <Switch checked={product.is_active === 1} onCheckedChange={() => onToggleActive(product.id, product.is_active)} />
-                          <span className="text-gray-600">{product.is_active === 1 ? "Active" : "Disabled"}</span>
+                          <span className="text-muted-foreground">{product.is_active === 1 ? "Active" : "Disabled"}</span>
                         </div>
-                        <Button size="sm" variant="ghost" className="text-red-500 hover:text-red-700" onClick={() => onDelete(product.id)}><Trash2 className="h-4 w-4" /></Button>
+                        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => onDelete(product.id)}><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </div>
                   </CardContent>
@@ -147,17 +147,17 @@ export function ProductsTab({ products, loading, fiatSymbol, onToggleFeatured, o
                 <div key={product.id} className="flex items-center gap-4 border rounded-lg p-4">
                   {product.image_url
                     ? <img src={product.image_url} alt={product.name} className="w-16 h-16 object-cover rounded" />
-                    : <div className="w-16 h-16 bg-gray-100 rounded flex items-center justify-center"><Package className="h-8 w-8 text-gray-400" /></div>
+                    : <div className="w-16 h-16 bg-muted rounded flex items-center justify-center"><Package className="h-8 w-8 text-muted-foreground" /></div>
                   }
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold truncate">{product.name}</p>
-                    <p className="text-sm text-gray-500">{product.sku} · {product.category} · {fiatSymbol}{product.price.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">{product.sku} · {product.category} · {fiatSymbol}{product.price.toLocaleString()}</p>
                     <Badge variant={APPROVAL_VARIANT[product.approval_status] ?? "secondary"} className="capitalize text-xs mt-1">{product.approval_status}</Badge>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Switch checked={product.is_active === 1} onCheckedChange={() => onToggleActive(product.id, product.is_active)} />
                     <Button size="sm" variant="outline" onClick={() => handleEdit(product)}><Edit2 className="h-3 w-3" /></Button>
-                    <Button size="sm" variant="ghost" className="text-red-500" onClick={() => onDelete(product.id)}><Trash2 className="h-3 w-3" /></Button>
+                    <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onDelete(product.id)}><Trash2 className="h-3 w-3" /></Button>
                   </div>
                 </div>
               ))}
@@ -171,7 +171,7 @@ export function ProductsTab({ products, loading, fiatSymbol, onToggleFeatured, o
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Edit Product</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            {saveError && <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{saveError}</p>}
+            {saveError && <p className="text-sm text-destructive bg-destructive/10 p-2 rounded">{saveError}</p>}
             {(["sku", "name", "category", "rarity", "price", "quantity"] as (keyof EditForm)[]).map((field) => (
               <div key={field} className="space-y-1">
                 <Label className="capitalize">{field}</Label>

@@ -85,13 +85,13 @@ interface Props {
 function ImageThumb({ src, alt }: { src: string | null; alt: string }) {
   if (!src) {
     return (
-      <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-        <ImageOff className="h-5 w-5 text-gray-400" />
+      <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
+        <ImageOff className="h-5 w-5 text-muted-foreground" />
       </div>
     )
   }
   return (
-    <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 shrink-0 relative">
+    <div className="w-12 h-12 rounded-lg overflow-hidden bg-muted shrink-0 relative">
       <Image src={src} alt={alt} fill className="object-cover" unoptimized />
     </div>
   )
@@ -329,7 +329,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
         </DialogHeader>
 
         {/* Toolbar */}
-        <div className="px-6 py-3 border-b bg-gray-50 flex flex-col gap-3">
+        <div className="px-6 py-3 border-b bg-muted flex flex-col gap-3">
           {/* Source selector */}
           <div className="flex flex-wrap items-center gap-3">
             <Select value={source} onValueChange={(v) => setSource(v as SourceType)}>
@@ -385,7 +385,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
 
           {items.length > 0 && (
             <>
-              <div className="h-4 w-px bg-gray-200" />
+              <div className="h-4 w-px bg-muted" />
               <Button size="sm" variant="ghost" onClick={selectAll} className="h-8 text-xs gap-1">
                 <CheckSquare className="h-3.5 w-3.5" /> Select all
               </Button>
@@ -420,7 +420,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                 <span className="text-xs text-muted-foreground">or</span>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-xs text-amber-600 font-medium">
+                <p className="text-xs text-amber-400 font-medium">
                   Cookie not working? Use username/password instead, or copy ALL cookies from DevTools → Application → Cookies → wholesale.courtside.com.ph
                 </p>
                 <div className="flex items-start gap-2">
@@ -466,10 +466,10 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                     className={[
                       "rounded-xl border p-3 transition-colors",
                       item.already_exists
-                        ? "border-gray-200 bg-gray-50 opacity-60"
+                        ? "border-border bg-muted opacity-60"
                         : isSelected
                           ? "border-primary/40 bg-primary/5"
-                          : "border-gray-200 bg-white",
+                          : "border-border bg-card",
                     ].join(" ")}
                   >
                     <div className="flex items-start gap-3">
@@ -483,7 +483,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                       >
                         {isSelected
                           ? <CheckSquare className="h-5 w-5 text-primary" />
-                          : <Square className="h-5 w-5 text-gray-400" />}
+                          : <Square className="h-5 w-5 text-muted-foreground" />}
                       </button>
 
                       {/* Thumb */}
@@ -498,7 +498,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                             className="h-7 text-sm font-semibold"
                           />
                         ) : (
-                          <p className="text-sm font-semibold text-gray-900 truncate">
+                          <p className="text-sm font-semibold text-foreground truncate">
                             {overlay.title}
                           </p>
                         )}
@@ -510,7 +510,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                             <Badge variant="outline" className="text-xs">{item.categories[0]}</Badge>
                           ) : null}
                           {item.already_exists && (
-                            <Badge variant="secondary" className="text-xs text-amber-700 bg-amber-50 border-amber-200 gap-1">
+                            <Badge variant="secondary" className="text-xs text-amber-400 bg-amber-500/10 border-amber-500/30 gap-1">
                               <AlertCircle className="h-3 w-3" /> Already imported
                             </Badge>
                           )}
@@ -519,7 +519,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                         {/* Editable fields row */}
                         <div className="flex flex-wrap gap-2 pt-0.5">
                           {/* Price */}
-                          <label className="flex items-center gap-1 text-xs text-gray-500">
+                          <label className="flex items-center gap-1 text-xs text-muted-foreground">
                             <span>{fiatSymbol}</span>
                             <Input
                               type="number"
@@ -532,7 +532,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                           </label>
 
                           {/* Release date */}
-                          <label className="flex items-center gap-1 text-xs text-gray-500">
+                          <label className="flex items-center gap-1 text-xs text-muted-foreground">
                             <span>Release</span>
                             <Input
                               type="date"
@@ -543,7 +543,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                           </label>
 
                           {/* Cutoff date */}
-                          <label className="flex items-center gap-1 text-xs text-gray-500">
+                          <label className="flex items-center gap-1 text-xs text-muted-foreground">
                             <span>Cutoff</span>
                             <Input
                               type="date"
@@ -561,7 +561,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
                         href={item.source_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="shrink-0 text-gray-400 hover:text-primary transition-colors mt-0.5"
+                        className="shrink-0 text-muted-foreground hover:text-primary transition-colors mt-0.5"
                         title="View on Ludus"
                       >
                         <ExternalLink className="h-4 w-4" />
@@ -575,7 +575,7 @@ export function ImportPreOrdersDialog({ open, onClose, fiatSymbol, onImported }:
         </div>
 
         {/* Footer */}
-        <DialogFooter className="px-6 py-4 border-t bg-gray-50 shrink-0">
+        <DialogFooter className="px-6 py-4 border-t bg-muted shrink-0">
           <Button variant="outline" onClick={onClose} disabled={importing}>
             Cancel
           </Button>

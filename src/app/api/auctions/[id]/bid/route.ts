@@ -50,7 +50,7 @@ export async function POST(
     // Fetch auction with computed real-time status and end_time for snipe check
     const auction = await db
       .prepare(
-        `SELECT id, seller_id, current_bid, min_bid_increment, starting_price, end_time,
+        `SELECT id, seller_id, current_bid, min_bid_increment, starting_price, end_time, approval_status,
            CASE
              WHEN datetime('now') < start_time THEN 'upcoming'
              WHEN datetime('now') > end_time   THEN 'ended'
@@ -66,10 +66,11 @@ export async function POST(
         min_bid_increment: number
         starting_price: number
         end_time: string
+        approval_status: string
         computed_status: string
       }>()
 
-    if (!auction) {
+    if (!auction || auction.approval_status !== "approved") {
       return NextResponse.json({ success: false, error: "Auction not found" }, { status: 404 })
     }
 

@@ -34,9 +34,9 @@ const REASON_LABELS: Record<string, string> = {
 }
 
 const REASON_COLORS: Record<string, string> = {
-  joy_bidding: "bg-orange-50 text-orange-700 border-orange-200",
-  non_payment: "bg-red-50 text-red-700 border-red-200",
-  other: "bg-gray-50 text-gray-600 border-gray-200",
+  joy_bidding: "bg-orange-50 text-primary border-orange-200",
+  non_payment: "bg-destructive/10 text-destructive border-destructive/30",
+  other: "bg-muted text-muted-foreground border-border",
 }
 
 const STATUS_ICON: Record<ReportStatus, React.ReactNode> = {
@@ -106,8 +106,8 @@ export function ReportsTab() {
   return (
     <div className='space-y-5'>
       <div>
-        <h2 className='text-xl font-bold text-gray-900'>User Reports</h2>
-        <p className='text-sm text-gray-500 mt-0.5'>
+        <h2 className='text-xl font-bold text-foreground'>User Reports</h2>
+        <p className='text-sm text-muted-foreground mt-0.5'>
           Seller-submitted flags for joy bidding and non-payment
         </p>
       </div>
@@ -129,7 +129,7 @@ export function ReportsTab() {
           <Loader2 className='h-8 w-8 animate-spin text-primary' />
         </div>
       ) : reports.length === 0 ? (
-        <Card className='bg-white shadow-sm'>
+        <Card className='bg-card'>
           <CardContent className='py-16 text-center'>
             <Flag className='h-10 w-10 text-muted-foreground mx-auto mb-3' />
             <p className='text-sm text-muted-foreground'>
@@ -144,7 +144,7 @@ export function ReportsTab() {
             return (
               <Card
                 key={report.id}
-                className='bg-white shadow-sm border-border'
+                className='bg-card border-border'
               >
                 <CardContent className='p-5 space-y-3'>
                   {/* Header row */}
@@ -164,7 +164,7 @@ export function ReportsTab() {
                       {isBanned && (
                         <Badge
                           variant='outline'
-                          className='text-xs bg-red-50 text-red-700 border-red-200'
+                          className='text-xs bg-destructive/10 text-destructive border-destructive/30'
                         >
                           User already banned
                         </Badge>
@@ -188,8 +188,8 @@ export function ReportsTab() {
                         {report.reporter_email ?? "—"}
                       </p>
                     </div>
-                    <div className='bg-red-50 border border-red-100 rounded-xl p-3'>
-                      <p className='text-[10px] font-semibold text-red-400 uppercase tracking-wide mb-1'>
+                    <div className='bg-destructive/10 border border-destructive/30 rounded-xl p-3'>
+                      <p className='text-[10px] font-semibold text-destructive uppercase tracking-wide mb-1'>
                         Reported User (Buyer)
                       </p>
                       <p className='text-sm font-semibold text-foreground'>
@@ -203,8 +203,8 @@ export function ReportsTab() {
 
                   {/* Details */}
                   {report.details && (
-                    <div className='bg-amber-50 border border-amber-100 rounded-xl px-4 py-3'>
-                      <p className='text-[10px] font-semibold text-amber-600 uppercase tracking-wide mb-1'>
+                    <div className='bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3'>
+                      <p className='text-[10px] font-semibold text-amber-400 uppercase tracking-wide mb-1'>
                         Seller&apos;s Note
                       </p>
                       <p className='text-sm text-foreground'>
@@ -238,7 +238,7 @@ export function ReportsTab() {
                       <Button
                         size='sm'
                         variant='outline'
-                        className='gap-1.5 border-gray-200 text-gray-600 hover:bg-gray-50'
+                        className='gap-1.5 border-border text-muted-foreground hover:bg-muted'
                         onClick={() => openResolve(report, "dismiss")}
                       >
                         <X className='h-3.5 w-3.5' />
@@ -246,7 +246,7 @@ export function ReportsTab() {
                       </Button>
                       <Button
                         size='sm'
-                        className='gap-1.5 bg-red-600 hover:bg-red-700 text-white'
+                        className='gap-1.5 bg-destructive hover:bg-destructive/90 text-white'
                         disabled={isBanned}
                         onClick={() => openResolve(report, "ban")}
                       >
@@ -272,7 +272,7 @@ export function ReportsTab() {
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
             <DialogTitle
-              className={`flex items-center gap-2 ${resolving?.action === "ban" ? "text-red-600" : "text-gray-700"}`}
+              className={`flex items-center gap-2 ${resolving?.action === "ban" ? "text-destructive" : "text-foreground"}`}
             >
               {resolving?.action === "ban" ? (
                 <>
@@ -338,7 +338,7 @@ export function ReportsTab() {
             <Button
               className={
                 resolving?.action === "ban"
-                  ? "bg-red-600 hover:bg-red-700 text-white"
+                  ? "bg-destructive hover:bg-destructive/90 text-white"
                   : ""
               }
               onClick={handleResolve}

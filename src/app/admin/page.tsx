@@ -6,6 +6,7 @@ import { useApp } from "@/components/shared/app-provider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AdminStats } from "@/features/admin/components/AdminStats"
 import { ApprovalsTab } from "@/features/admin/components/ApprovalsTab"
+import { AuctionApprovalsTab } from "@/features/admin/components/AuctionApprovalsTab"
 import { ProductsTab } from "@/features/admin/components/ProductsTab"
 import { TournamentsTab } from "@/features/admin/components/TournamentsTab"
 import { PreOrdersTab } from "@/features/admin/components/PreOrdersTab"
@@ -122,11 +123,11 @@ export default function AdminDashboard() {
   if (!isAuthenticated || userRole !== "admin") return null
 
   return (
-    <div className='min-h-screen bg-gray-50 p-6'>
+    <div className='min-h-screen bg-background p-6'>
       <div className='max-w-7xl mx-auto'>
         <div className='mb-8'>
-          <h1 className='text-3xl font-black text-gray-900'>Admin Dashboard</h1>
-          <p className='text-gray-500 mt-1'>
+          <h1 className='text-3xl font-black text-foreground'>Admin Dashboard</h1>
+          <p className='text-muted-foreground mt-1'>
             Manage products, auctions, tournaments and settings
           </p>
         </div>
@@ -157,13 +158,13 @@ export default function AdminDashboard() {
           <TabsContent value='orders'>
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Orders & Payments</h2>
-                <p className="text-gray-600">Manage customer orders, payments, and product approvals</p>
+                <h2 className="text-2xl font-bold text-foreground mb-2">Orders & Payments</h2>
+                <p className="text-muted-foreground">Manage customer orders, payments, and product approvals</p>
               </div>
               
               {/* Product Approvals Section */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Product Approvals</h3>
+                <h3 className="text-lg font-semibold text-foreground mb-4">Product Approvals</h3>
                 <ApprovalsTab
                   products={pendingProducts}
                   loading={approvalsLoading}
@@ -173,9 +174,15 @@ export default function AdminDashboard() {
                 />
               </div>
               
+              {/* Auction Approvals Section */}
+              <div>
+                <h3 className="text-lg font-semibold text-foreground mb-4">Auction Approvals</h3>
+                <AuctionApprovalsTab />
+              </div>
+
               {/* Payments Section */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Management</h3>
+                <h3 className="text-lg font-semibold text-foreground mb-4">Payment Management</h3>
                 <PaymentsTab />
               </div>
             </div>

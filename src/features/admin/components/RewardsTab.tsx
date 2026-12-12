@@ -61,9 +61,9 @@ const authHeaders = () => ({
 })
 
 const STATUS_BADGE: Record<string, React.ReactNode> = {
-  pending:   <Badge className="text-xs bg-amber-50 text-amber-700 border-amber-200"><Clock className="h-3 w-3 mr-1" />Pending</Badge>,
-  fulfilled: <Badge className="text-xs bg-green-50 text-green-700 border-green-200"><CheckCircle2 className="h-3 w-3 mr-1" />Fulfilled</Badge>,
-  cancelled: <Badge className="text-xs bg-red-50 text-red-700 border-red-200"><XCircle className="h-3 w-3 mr-1" />Cancelled</Badge>,
+  pending:   <Badge className="text-xs bg-amber-500/10 text-amber-400 border-amber-500/30"><Clock className="h-3 w-3 mr-1" />Pending</Badge>,
+  fulfilled: <Badge className="text-xs bg-green-500/10 text-green-400 border-green-500/30"><CheckCircle2 className="h-3 w-3 mr-1" />Fulfilled</Badge>,
+  cancelled: <Badge className="text-xs bg-destructive/10 text-destructive border-destructive/30"><XCircle className="h-3 w-3 mr-1" />Cancelled</Badge>,
 }
 
 export function RewardsTab() {
@@ -263,8 +263,8 @@ export function RewardsTab() {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-xl font-black text-gray-900">Rewards Programme</h2>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h2 className="text-xl font-black text-foreground">Rewards Programme</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Manage redeemable reward items and fulfil user redemption requests.
             Point value is admin-only — users only see point costs.
           </p>
@@ -284,7 +284,7 @@ export function RewardsTab() {
           >
             <Star className="h-3.5 w-3.5 mr-1.5" /> Claims
             {pendingCount > 0 && (
-              <span className="ml-1.5 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
+              <span className="ml-1.5 bg-destructive text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
                 {pendingCount}
               </span>
             )}
@@ -312,7 +312,7 @@ export function RewardsTab() {
 
           {/* Create / Edit form */}
           {showCreate && (
-            <Card className="border-primary/30 bg-white shadow-sm">
+            <Card className="border-primary/30 bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base text-primary">
                   {editItem ? "Edit Reward Item" : "New Reward Item"}
@@ -347,12 +347,12 @@ export function RewardsTab() {
                   <Label>Image</Label>
                   <div className="flex items-center gap-3">
                     {form.image_url && (
-                      <div className="relative h-12 w-12 rounded border bg-gray-50 overflow-hidden shrink-0">
+                      <div className="relative h-12 w-12 rounded border bg-muted overflow-hidden shrink-0">
                         <Image src={form.image_url} alt="preview" fill className="object-contain p-1" />
                       </div>
                     )}
                     <label className="cursor-pointer">
-                      <span className="text-xs px-3 py-1.5 rounded border border-gray-300 hover:border-primary text-gray-600 hover:text-primary transition">
+                      <span className="text-xs px-3 py-1.5 rounded border border-border hover:border-primary text-muted-foreground hover:text-primary transition">
                         {uploading ? "Uploading…" : "Upload Image"}
                       </span>
                       <input type="file" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
@@ -374,29 +374,29 @@ export function RewardsTab() {
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
           ) : items.length === 0 ? (
-            <Card><CardContent className="p-12 text-center text-gray-400">No reward items yet. Add one above.</CardContent></Card>
+            <Card><CardContent className="p-12 text-center text-muted-foreground">No reward items yet. Add one above.</CardContent></Card>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {items.map((item) => (
                 <Card key={item.id} className={`overflow-hidden ${!item.is_active ? "opacity-60" : ""}`}>
-                  <div className="relative h-36 bg-gray-50 flex items-center justify-center border-b">
+                  <div className="relative h-36 bg-muted flex items-center justify-center border-b">
                     {item.image_url
                       ? <Image src={item.image_url} alt={item.name} fill className="object-contain p-3" />
-                      : <Package className="h-10 w-10 text-gray-300" />}
+                      : <Package className="h-10 w-10 text-muted-foreground" />}
                     <div className="absolute top-2 left-2">
                       {item.is_active
-                        ? <Badge className="text-xs bg-green-100 text-green-700 border-green-200">Active</Badge>
-                        : <Badge className="text-xs bg-gray-100 text-gray-500 border-gray-200">Hidden</Badge>}
+                        ? <Badge className="text-xs bg-green-500/10 text-green-400 border-green-500/30">Active</Badge>
+                        : <Badge className="text-xs bg-muted text-muted-foreground border-border">Hidden</Badge>}
                     </div>
                   </div>
                   <CardContent className="p-3 space-y-2">
-                    <p className="font-bold text-gray-900 truncate">{item.name}</p>
+                    <p className="font-bold text-foreground truncate">{item.name}</p>
                     <div className="flex items-center gap-1.5">
                       <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
-                      <span className="font-black text-amber-600">{item.points_cost.toLocaleString()}</span>
-                      <span className="text-xs text-gray-400">pts</span>
+                      <span className="font-black text-amber-400">{item.points_cost.toLocaleString()}</span>
+                      <span className="text-xs text-muted-foreground">pts</span>
                       {item.stock !== null && (
-                        <span className="ml-auto text-xs text-gray-400">Stock: {item.stock}</span>
+                        <span className="ml-auto text-xs text-muted-foreground">Stock: {item.stock}</span>
                       )}
                     </div>
                     <div className="flex gap-1.5 pt-1">
@@ -408,7 +408,7 @@ export function RewardsTab() {
                       </Button>
                       <Button
                         size="sm" variant="outline"
-                        className="h-7 text-xs gap-1 text-red-600 hover:text-red-700 hover:border-red-300"
+                        className="h-7 text-xs gap-1 text-destructive hover:text-destructive hover:border-destructive/30"
                         disabled={deletingId === item.id}
                         onClick={() => handleDelete(item.id)}
                       >
@@ -426,14 +426,14 @@ export function RewardsTab() {
       {/* ── Adjust Points view ── */}
       {view === "adjust" && (
         <div className="space-y-6">
-          <Card className="bg-white shadow-sm">
+          <Card className="bg-card">
             <CardHeader className="pb-3">
               <CardTitle className="text-base text-primary flex items-center gap-2">
                 <UserPlus className="h-4 w-4" /> Manually Adjust User Points
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Award or deduct points directly. Use positive numbers to give points, negative numbers to deduct.
                 Deductions are blocked if they would make the balance go below zero.
               </p>
@@ -461,7 +461,7 @@ export function RewardsTab() {
                     value={adjustPoints}
                     onChange={(e) => setAdjustPoints(e.target.value)}
                   />
-                  <p className="text-xs text-gray-400">Positive = award &nbsp;·&nbsp; Negative = deduct</p>
+                  <p className="text-xs text-muted-foreground">Positive = award &nbsp;·&nbsp; Negative = deduct</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Note (shown in user&apos;s history)</Label>
@@ -485,7 +485,7 @@ export function RewardsTab() {
 
           {/* Per-user balances */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">User Point Balances</h3>
+            <h3 className="text-sm font-semibold text-foreground mb-3">User Point Balances</h3>
             {loading ? (
               <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
             ) : (
@@ -494,15 +494,15 @@ export function RewardsTab() {
                   .filter((u) => (u.points_balance ?? 0) > 0)
                   .sort((a, b) => (b.points_balance ?? 0) - (a.points_balance ?? 0))
                   .map((u) => (
-                    <div key={u.user_id} className="flex items-center gap-3 bg-white rounded-lg border px-4 py-2.5">
+                    <div key={u.user_id} className="flex items-center gap-3 bg-card rounded-lg border px-4 py-2.5">
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 truncate">{u.full_name ?? "—"}</p>
-                        <p className="text-xs text-gray-400">{u.email}</p>
+                        <p className="text-sm font-semibold text-foreground truncate">{u.full_name ?? "—"}</p>
+                        <p className="text-xs text-muted-foreground">{u.email}</p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
-                        <span className="font-black text-amber-600">{(u.points_balance ?? 0).toLocaleString()}</span>
-                        <span className="text-xs text-gray-400">pts</span>
+                        <span className="font-black text-amber-400">{(u.points_balance ?? 0).toLocaleString()}</span>
+                        <span className="text-xs text-muted-foreground">pts</span>
                       </div>
                       <Button
                         size="sm" variant="outline"
@@ -514,7 +514,7 @@ export function RewardsTab() {
                     </div>
                   ))}
                 {users.every((u) => !u.points_balance) && (
-                  <p className="text-sm text-gray-400">No users have earned points yet.</p>
+                  <p className="text-sm text-muted-foreground">No users have earned points yet.</p>
                 )}
               </div>
             )}
@@ -534,7 +534,7 @@ export function RewardsTab() {
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition capitalize ${
                   redemptionFilter === f
                     ? "bg-primary text-white border-primary"
-                    : "bg-white text-gray-600 border-gray-200 hover:border-primary hover:text-primary"
+                    : "bg-card text-muted-foreground border-border hover:border-primary hover:text-primary"
                 }`}
               >
                 {f}{f === "pending" && pendingCount > 0 ? ` (${pendingCount})` : ""}
@@ -545,31 +545,31 @@ export function RewardsTab() {
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
           ) : visibleRedemptions.length === 0 ? (
-            <Card><CardContent className="p-12 text-center text-gray-400">No {redemptionFilter === "all" ? "" : redemptionFilter} redemptions.</CardContent></Card>
+            <Card><CardContent className="p-12 text-center text-muted-foreground">No {redemptionFilter === "all" ? "" : redemptionFilter} redemptions.</CardContent></Card>
           ) : (
             <div className="space-y-3">
               {visibleRedemptions.map((r) => (
-                <Card key={r.id} className="bg-white">
+                <Card key={r.id} className="bg-card">
                   <CardContent className="p-4 flex items-center gap-4">
                     {/* Item image */}
-                    <div className="relative h-12 w-12 bg-gray-100 rounded shrink-0 overflow-hidden border">
+                    <div className="relative h-12 w-12 bg-muted rounded shrink-0 overflow-hidden border">
                       {r.item_image_url
                         ? <Image src={r.item_image_url} alt={r.item_name} fill className="object-contain p-1" />
-                        : <Gift className="h-5 w-5 text-gray-300 m-auto absolute inset-0" />}
+                        : <Gift className="h-5 w-5 text-muted-foreground m-auto absolute inset-0" />}
                     </div>
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-bold text-gray-900">{r.item_name}</p>
+                        <p className="font-bold text-foreground">{r.item_name}</p>
                         {STATUS_BADGE[r.status]}
                       </div>
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {r.user_name ?? "Unknown"} ({r.user_email}) ·
                         <Star className="h-3 w-3 text-amber-400 fill-amber-400 inline mx-0.5" />
                         {r.points_spent} pts · {new Date(r.created_at).toLocaleDateString()}
                       </p>
-                      {r.note && <p className="text-xs text-blue-600 mt-0.5">{r.note}</p>}
+                      {r.note && <p className="text-xs text-blue-400 mt-0.5">{r.note}</p>}
                     </div>
 
                     {/* Actions */}
@@ -577,7 +577,7 @@ export function RewardsTab() {
                       <div className="flex gap-2 shrink-0">
                         <Button
                           size="sm"
-                          className="h-8 text-xs bg-green-600 hover:bg-green-700 text-white gap-1"
+                          className="h-8 text-xs bg-green-500 hover:bg-green-500/90 text-white gap-1"
                           disabled={actionId === r.id}
                           onClick={() => handleRedemption(r.id, "fulfil")}
                         >
@@ -586,7 +586,7 @@ export function RewardsTab() {
                         </Button>
                         <Button
                           size="sm" variant="outline"
-                          className="h-8 text-xs text-red-600 border-red-200 hover:bg-red-50 gap-1"
+                          className="h-8 text-xs text-destructive border-destructive/30 hover:bg-destructive/10 gap-1"
                           disabled={actionId === r.id}
                           onClick={() => handleRedemption(r.id, "cancel", "Cancelled by admin")}
                         >

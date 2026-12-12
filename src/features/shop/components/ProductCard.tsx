@@ -17,6 +17,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
   const outOfStock = product.quantity === 0
   const [qty, setQty] = useState(1)
   const maxQty = product.quantity
+  const sellerId = product.listing_seller_id ?? product.created_by
 
   const decrement = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -68,6 +69,16 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
               {product.name}
             </h3>
           </Link>
+          {sellerId && product.seller_name && (
+            <Link
+              href={`/sellers/${sellerId}`}
+              prefetch={false}
+              onClick={(e) => e.stopPropagation()}
+              className="mt-1 block truncate text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
+            >
+              Sold by {product.seller_name}
+            </Link>
+          )}
         </div>
 
         {/* Price */}

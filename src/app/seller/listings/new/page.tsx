@@ -43,18 +43,19 @@ export default function NewListingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState("")
   const [submitSuccess, setSubmitSuccess] = useState(false)
+  const [duplicateMatch, setDuplicateMatch] = useState<{ id: string; name: string; sku: string } | null>(null)
 
   // Listing form state (step 2)
   const [listingForm, setListingForm] = useState({
     price: "",
     condition: "NEW",
     quantity: "1",
+    sellerReference: "",
   })
 
   // Product form state
   const [productForm, setProductForm] = useState({
     name: "",
-    sku: "",
     category: "",
     price: "",
     quantity: "",
@@ -134,6 +135,7 @@ export default function NewListingPage() {
           condition:  listingForm.condition,
           price:      parseFloat(listingForm.price),
           quantity:   parseInt(listingForm.quantity, 10),
+          sellerReference: listingForm.sellerReference.trim() || undefined,
         }),
       })
       const data = await res.json() as { success: boolean; error?: string }
@@ -144,7 +146,7 @@ export default function NewListingPage() {
         setStep("search")
         setSearchQuery("")
         setSelectedProduct(null)
-        setListingForm({ price: "", condition: "NEW", quantity: "1" })
+        setListingForm({ price: "", condition: "NEW", quantity: "1", sellerReference: "" })
         setCatalogProducts([])
       }, 2500)
     } catch (err) {
@@ -218,6 +220,7 @@ export default function NewListingPage() {
     e.preventDefault()
     setIsSubmitting(true)
     setSubmitError("")
+    setDuplicateMatch(null)
 
     try {
       // Validate at least one image is uploaded
@@ -225,19 +228,16 @@ export default function NewListingPage() {
         throw new Error("Please upload at least one product image")
       }
 
-      // Validate SKU is provided
-      if (!productForm.sku.trim()) {
-        throw new Error("SKU is required")
-      }
-
       // Use the first uploaded image as the main image
       const imageUrl = imageUrls[0]
 
       const response = await fetch("/api/products", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("warpzone-session-id") ?? ""}`,
+        },
         body: JSON.stringify({
-          sku: productForm.sku.trim(),
           name: productForm.name,
           category: productForm.category,
           setName: "",
@@ -253,6 +253,11 @@ export default function NewListingPage() {
 
       const data = await response.json()
 
+      if (response.status === 409 && data.duplicate) {
+        setDuplicateMatch(data.duplicate)
+        throw new Error(data.error || "A matching product already exists in our catalog.")
+      }
+
       if (!response.ok || !data.success) {
         throw new Error(data.error || "Failed to submit product")
       }
@@ -265,7 +270,6 @@ export default function NewListingPage() {
         setSearchQuery("")
         setProductForm({
           name: "",
-          sku: "",
           category: "",
           price: "",
           quantity: "",
@@ -427,22 +431,22 @@ export default function NewListingPage() {
 
             {/* Listing Form */}
             {submitSuccess && (
-              <Card className="border-green-200 bg-green-50/50">
+              <Card className="border-green-500/30 bg-green-500/10">
                 <CardContent className="p-4 flex items-center gap-3">
-                  <Check className="h-5 w-5 text-green-600" />
+                  <Check className="h-5 w-5 text-green-400" />
                   <div>
-                    <h3 className="font-semibold text-green-800">Listing Created!</h3>
-                    <p className="text-sm text-green-700">Your listing is now live in the shop.</p>
+                    <h3 className="font-semibold text-green-400">Listing Created!</h3>
+                    <p className="text-sm text-green-400">Your listing is now live in the shop.</p>
                   </div>
                 </CardContent>
               </Card>
             )}
 
             {submitError && (
-              <Card className="border-red-200 bg-red-50/50">
+              <Card className="border-destructive/30 bg-destructive/10/50">
                 <CardContent className="p-4 flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
-                  <p className="text-sm text-red-700">{submitError}</p>
+                  <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
+                  <p className="text-sm text-destructive">{submitError}</p>
                 </CardContent>
               </Card>
             )}
@@ -459,23 +463,23 @@ export default function NewListingPage() {
                       id="listing-price" type="number" step="0.01" placeholder="299.99"
                       value={listingForm.price}
                       onChange={(e) => setListingForm({ ...listingForm, price: e.target.value })}
-                      className="placeholder:text-gray-400"
+                      className="placeholder:text-muted-foreground"
                     />
                     {listingForm.price && parseFloat(listingForm.price) > 0 && (() => {
                       const price = parseFloat(listingForm.price)
                       const fee = Math.round(price * 0.05 * 100) / 100
                       const payout = Math.round((price - fee) * 100) / 100
                       return (
-                        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs space-y-1">
-                          <div className="flex justify-between text-gray-600">
+                        <div className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs space-y-1">
+                          <div className="flex justify-between text-muted-foreground">
                             <span>Buyer pays</span>
-                            <span className="font-semibold text-gray-800">{price.toLocaleString()}</span>
+                            <span className="font-semibold text-foreground">{price.toLocaleString()}</span>
                           </div>
-                          <div className="flex justify-between text-red-600">
+                          <div className="flex justify-between text-destructive">
                             <span>Platform fee (5%)</span>
                             <span className="font-semibold">− {fee.toLocaleString()}</span>
                           </div>
-                          <div className="flex justify-between border-t border-amber-200 pt-1 text-green-700">
+                          <div className="flex justify-between border-t border-amber-500/30 pt-1 text-green-400">
                             <span className="font-semibold">You receive</span>
                             <span className="font-bold">{payout.toLocaleString()}</span>
                           </div>
@@ -489,7 +493,7 @@ export default function NewListingPage() {
                       id="listing-qty" type="number" min="1" placeholder="1"
                       value={listingForm.quantity}
                       onChange={(e) => setListingForm({ ...listingForm, quantity: e.target.value })}
-                      className="placeholder:text-gray-400"
+                      className="placeholder:text-muted-foreground"
                     />
                   </div>
                 </div>
@@ -504,6 +508,20 @@ export default function NewListingPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="listing-reference">Your Reference (optional)</Label>
+                  <Input
+                    id="listing-reference"
+                    placeholder="e.g., your own bin or inventory label"
+                    value={listingForm.sellerReference}
+                    onChange={(e) => setListingForm({ ...listingForm, sellerReference: e.target.value })}
+                    className="placeholder:text-muted-foreground"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    For your own tracking only — never shown to buyers or used to match catalog products.
+                  </p>
                 </div>
 
                 <div className="pt-4 border-t">
@@ -522,13 +540,13 @@ export default function NewListingPage() {
         {/* Step 3: Create New Product (Admin Approval Required) */}
         {step === "create-product" && (
           <div className="space-y-6">
-            <Card className="border-amber-200 bg-amber-50/50">
+            <Card className="border-amber-500/30 bg-amber-500/10">
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
+                  <AlertCircle className="h-5 w-5 text-amber-400 mt-0.5" />
                   <div>
-                    <h3 className="font-semibold text-amber-800">Admin Approval Required</h3>
-                    <p className="text-sm text-amber-700">
+                    <h3 className="font-semibold text-amber-400">Admin Approval Required</h3>
+                    <p className="text-sm text-amber-400">
                       This product does not exist in our catalog. You are creating a new product entry that will require admin review before it goes live. This typically takes 24-48 hours.
                     </p>
                   </div>
@@ -537,13 +555,13 @@ export default function NewListingPage() {
             </Card>
 
             {submitSuccess && (
-              <Card className="border-green-200 bg-green-50/50">
+              <Card className="border-green-500/30 bg-green-500/10">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3">
-                    <Check className="h-5 w-5 text-green-600" />
+                    <Check className="h-5 w-5 text-green-400" />
                     <div>
-                      <h3 className="font-semibold text-green-800">Product Submitted Successfully</h3>
-                      <p className="text-sm text-green-700">
+                      <h3 className="font-semibold text-green-400">Product Submitted Successfully</h3>
+                      <p className="text-sm text-green-400">
                         Your product has been submitted for approval. You will be redirected to the search page shortly.
                       </p>
                     </div>
@@ -552,14 +570,43 @@ export default function NewListingPage() {
               </Card>
             )}
 
-            {submitError && (
-              <Card className="border-red-200 bg-red-50/50">
+            {submitError && !duplicateMatch && (
+              <Card className="border-destructive/30 bg-destructive/10/50">
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                    <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
                     <div>
-                      <h3 className="font-semibold text-red-800">Submission Failed</h3>
-                      <p className="text-sm text-red-700">{submitError}</p>
+                      <h3 className="font-semibold text-destructive">Submission Failed</h3>
+                      <p className="text-sm text-destructive">{submitError}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {duplicateMatch && (
+              <Card className="border-amber-500/30 bg-amber-500/10">
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="h-5 w-5 text-amber-400 mt-0.5" />
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-amber-400">This product already exists</h3>
+                      <p className="text-sm text-amber-400 mt-1">
+                        &ldquo;{duplicateMatch.name}&rdquo; ({duplicateMatch.sku}) is already in our catalog. List your stock against it instead of creating a duplicate entry.
+                      </p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-3"
+                        onClick={() => {
+                          setDuplicateMatch(null)
+                          setSubmitError("")
+                          setSearchQuery(duplicateMatch.name)
+                          setStep("search")
+                        }}
+                      >
+                        View matching product
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
@@ -569,6 +616,9 @@ export default function NewListingPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Product Information</CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  A unique SKU is generated automatically once this is submitted.
+                </p>
               </CardHeader>
               <form onSubmit={handleProductSubmit}>
                 <CardContent className="p-6 space-y-6">
@@ -579,19 +629,7 @@ export default function NewListingPage() {
                       placeholder="e.g., Charizard VMAX Booster Pack"
                       value={productForm.name}
                       onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
-                      className="placeholder:text-gray-400"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="sku">SKU *</Label>
-                    <Input
-                      id="sku"
-                      placeholder="e.g., PKM-CHAR-001"
-                      value={productForm.sku}
-                      onChange={(e) => setProductForm({ ...productForm, sku: e.target.value })}
-                      className="placeholder:text-gray-400 font-mono"
+                      className="placeholder:text-muted-foreground"
                       required
                     />
                   </div>
@@ -617,7 +655,7 @@ export default function NewListingPage() {
                       placeholder="e.g., Ultra Rare, Limited Edition"
                       value={productForm.rarity}
                       onChange={(e) => setProductForm({ ...productForm, rarity: e.target.value })}
-                      className="placeholder:text-gray-400"
+                      className="placeholder:text-muted-foreground"
                     />
                   </div>
 
@@ -647,7 +685,7 @@ export default function NewListingPage() {
                         placeholder="299.99"
                         value={productForm.price}
                         onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
-                        className="placeholder:text-gray-400"
+                        className="placeholder:text-muted-foreground"
                         required
                       />
                     </div>
@@ -659,7 +697,7 @@ export default function NewListingPage() {
                         placeholder="1"
                         value={productForm.quantity}
                         onChange={(e) => setProductForm({ ...productForm, quantity: e.target.value })}
-                        className="placeholder:text-gray-400"
+                        className="placeholder:text-muted-foreground"
                         required
                       />
                     </div>
@@ -669,7 +707,7 @@ export default function NewListingPage() {
                     <Label htmlFor="description">Description *</Label>
                     <textarea
                       id="description"
-                      className="w-full min-h-[100px] p-3 border rounded-md text-sm placeholder:text-gray-400"
+                      className="w-full min-h-[100px] p-3 border rounded-md text-sm placeholder:text-muted-foreground"
                       placeholder="Describe the product details, condition, contents, etc."
                       value={productForm.description}
                       onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
@@ -732,7 +770,7 @@ export default function NewListingPage() {
                             <button
                               type="button"
                               onClick={() => handleRemoveImage(index)}
-                              className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="absolute top-1 right-1 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

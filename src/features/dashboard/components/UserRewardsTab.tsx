@@ -43,9 +43,9 @@ const authHeaders = () => ({
 })
 
 const STATUS_ICON: Record<string, React.ReactNode> = {
-  pending:   <Clock className="h-3.5 w-3.5 text-amber-500" />,
-  fulfilled: <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />,
-  cancelled: <XCircle className="h-3.5 w-3.5 text-red-500" />,
+  pending:   <Clock className="h-3.5 w-3.5 text-amber-400" />,
+  fulfilled: <CheckCircle2 className="h-3.5 w-3.5 text-green-400" />,
+  cancelled: <XCircle className="h-3.5 w-3.5 text-destructive" />,
 }
 
 type Props = { balance: number; onBalanceChange: () => void }
@@ -139,9 +139,9 @@ export function UserRewardsTab({ balance, onBalanceChange }: Props) {
           {items.length === 0 ? (
             <Card>
               <CardContent className="p-12 text-center">
-                <Gift className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-                <p className="font-semibold text-gray-600">No rewards available yet</p>
-                <p className="text-sm text-gray-400">Check back soon!</p>
+                <Gift className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+                <p className="font-semibold text-muted-foreground">No rewards available yet</p>
+                <p className="text-sm text-muted-foreground">Check back soon!</p>
               </CardContent>
             </Card>
           ) : (
@@ -151,35 +151,35 @@ export function UserRewardsTab({ balance, onBalanceChange }: Props) {
                 return (
                   <Card key={item.id} className={`overflow-hidden transition-shadow hover:shadow-md ${!canClaim ? "opacity-70" : ""}`}>
                     {/* Image */}
-                    <div className="relative h-40 bg-gray-100 flex items-center justify-center">
+                    <div className="relative h-40 bg-muted flex items-center justify-center">
                       {item.image_url ? (
                         <Image src={item.image_url} alt={item.name} fill className="object-contain p-3" />
                       ) : (
-                        <Package className="h-12 w-12 text-gray-300" />
+                        <Package className="h-12 w-12 text-muted-foreground" />
                       )}
                       {item.stock !== null && item.stock <= 5 && item.stock > 0 && (
-                        <Badge className="absolute top-2 right-2 text-xs bg-amber-100 text-amber-700 border-amber-200">
+                        <Badge className="absolute top-2 right-2 text-xs bg-amber-500/10 text-amber-400 border-amber-500/30">
                           Only {item.stock} left!
                         </Badge>
                       )}
                       {item.stock === 0 && (
-                        <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                          <p className="font-bold text-gray-400">Out of Stock</p>
+                        <div className="absolute inset-0 bg-card/70 flex items-center justify-center">
+                          <p className="font-bold text-muted-foreground">Out of Stock</p>
                         </div>
                       )}
                     </div>
                     <CardContent className="p-4 space-y-3">
                       <div>
-                        <p className="font-bold text-gray-900">{item.name}</p>
+                        <p className="font-bold text-foreground">{item.name}</p>
                         {item.description && (
-                          <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{item.description}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.description}</p>
                         )}
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
                           <Star className="h-4 w-4 text-amber-400 fill-amber-400" />
-                          <span className="font-black text-amber-600 text-lg">{item.points_cost.toLocaleString()}</span>
-                          <span className="text-xs text-gray-400">pts</span>
+                          <span className="font-black text-amber-400 text-lg">{item.points_cost.toLocaleString()}</span>
+                          <span className="text-xs text-muted-foreground">pts</span>
                         </div>
                         <Button
                           size="sm"
@@ -193,7 +193,7 @@ export function UserRewardsTab({ balance, onBalanceChange }: Props) {
                         </Button>
                       </div>
                       {balance < item.points_cost && item.stock !== 0 && (
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-muted-foreground">
                           You need {(item.points_cost - balance).toLocaleString()} more pts
                         </p>
                       )}
@@ -210,29 +210,29 @@ export function UserRewardsTab({ balance, onBalanceChange }: Props) {
         <div className="space-y-4">
           {/* Redemption claims */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-2">Redemption Requests</h3>
+            <h3 className="text-sm font-semibold text-foreground mb-2">Redemption Requests</h3>
             {redemptions.length === 0 ? (
-              <p className="text-sm text-gray-400">No claims yet.</p>
+              <p className="text-sm text-muted-foreground">No claims yet.</p>
             ) : (
               <div className="space-y-2">
                 {redemptions.map((r) => (
-                  <Card key={r.id} className="bg-white">
+                  <Card key={r.id} className="bg-card">
                     <CardContent className="p-3 flex items-center gap-3">
-                      <div className="relative h-10 w-10 bg-gray-100 rounded shrink-0 overflow-hidden">
+                      <div className="relative h-10 w-10 bg-muted rounded shrink-0 overflow-hidden">
                         {r.item_image_url
                           ? <Image src={r.item_image_url} alt={r.item_name} fill className="object-contain p-1" />
-                          : <Gift className="h-5 w-5 text-gray-300 m-auto absolute inset-0" />}
+                          : <Gift className="h-5 w-5 text-muted-foreground m-auto absolute inset-0" />}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-900 text-sm truncate">{r.item_name}</p>
-                        <p className="text-xs text-gray-400">
+                        <p className="font-semibold text-foreground text-sm truncate">{r.item_name}</p>
+                        <p className="text-xs text-muted-foreground">
                           {new Date(r.created_at).toLocaleDateString()} · {r.points_spent} pts
                         </p>
-                        {r.note && <p className="text-xs text-blue-600 mt-0.5">{r.note}</p>}
+                        {r.note && <p className="text-xs text-blue-400 mt-0.5">{r.note}</p>}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         {STATUS_ICON[r.status]}
-                        <span className="text-xs capitalize font-medium text-gray-600">{r.status}</span>
+                        <span className="text-xs capitalize font-medium text-muted-foreground">{r.status}</span>
                       </div>
                     </CardContent>
                   </Card>
@@ -243,21 +243,21 @@ export function UserRewardsTab({ balance, onBalanceChange }: Props) {
 
           {/* Points history */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-2">Points History</h3>
+            <h3 className="text-sm font-semibold text-foreground mb-2">Points History</h3>
             {history.length === 0 ? (
-              <p className="text-sm text-gray-400">No points activity yet.</p>
+              <p className="text-sm text-muted-foreground">No points activity yet.</p>
             ) : (
               <div className="space-y-1.5">
                 {history.map((entry) => (
-                  <div key={entry.id} className="flex items-center gap-3 bg-white rounded-lg border px-3 py-2">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${entry.points > 0 ? "bg-green-100" : "bg-red-100"}`}>
-                      <Star className={`h-3.5 w-3.5 ${entry.points > 0 ? "text-green-600" : "text-red-500"}`} />
+                  <div key={entry.id} className="flex items-center gap-3 bg-card rounded-lg border px-3 py-2">
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${entry.points > 0 ? "bg-green-500/10" : "bg-destructive/10"}`}>
+                      <Star className={`h-3.5 w-3.5 ${entry.points > 0 ? "text-green-400" : "text-destructive"}`} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-700 truncate">{entry.note ?? entry.type}</p>
-                      <p className="text-xs text-gray-400">{new Date(entry.created_at).toLocaleDateString()}</p>
+                      <p className="text-sm text-foreground truncate">{entry.note ?? entry.type}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleDateString()}</p>
                     </div>
-                    <span className={`font-black text-sm shrink-0 ${entry.points > 0 ? "text-green-600" : "text-red-500"}`}>
+                    <span className={`font-black text-sm shrink-0 ${entry.points > 0 ? "text-green-400" : "text-destructive"}`}>
                       {entry.points > 0 ? "+" : ""}{entry.points.toLocaleString()} pts
                     </span>
                   </div>

@@ -14,6 +14,9 @@ type ServiceFeeRow = {
   fee_amount: number
   status: string
   paid_at: string | null
+  payment_reference: string | null
+  payment_proof_url: string | null
+  submitted_at: string | null
   created_at: string
 }
 
@@ -53,9 +56,11 @@ export async function GET(request: NextRequest) {
         pr.full_name     AS seller_name,
         pr.business_name AS seller_business,
         SUM(CASE WHEN sf.status = 'unpaid' THEN sf.fee_amount ELSE 0 END) AS total_unpaid,
+        SUM(CASE WHEN sf.status = 'pending_review' THEN sf.fee_amount ELSE 0 END) AS total_pending_review,
         SUM(CASE WHEN sf.status = 'paid'   THEN sf.fee_amount ELSE 0 END) AS total_paid,
         SUM(sf.fee_amount) AS total_all,
-        COUNT(CASE WHEN sf.status = 'unpaid' THEN 1 END) AS unpaid_count
+        COUNT(CASE WHEN sf.status = 'unpaid' THEN 1 END) AS unpaid_count,
+        COUNT(CASE WHEN sf.status = 'pending_review' THEN 1 END) AS pending_review_count
       FROM service_fees sf
       LEFT JOIN profiles pr ON sf.seller_id = pr.id
       GROUP BY sf.seller_id
@@ -65,9 +70,11 @@ export async function GET(request: NextRequest) {
       seller_name: string
       seller_business: string | null
       total_unpaid: number
+      total_pending_review: number
       total_paid: number
       total_all: number
       unpaid_count: number
+      pending_review_count: number
     }>()
 
     return NextResponse.json({

@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { resolveUser } from "@/lib/auth"
 /**
  * GET /api/auctions/:id
  * Returns a single auction with computed real-time status and recent bid history.
+ * An auction still awaiting (or denied) approval is visible only to its own
+ * seller or an admin — everyone else gets the same 404 as a nonexistent id,
+ * so a guessed or shared link can't be used to browse unapproved listings.
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -20,6 +24,7 @@ export async function GET(
           `SELECT
              a.id, a.seller_id, a.title, a.description, a.category, a.condition, a.rarity, a.image_url,
              a.starting_price, a.current_bid, a.min_bid_increment, a.start_time, a.end_time,
+             a.approval_status,
              CASE
                WHEN datetime('now') < a.start_time THEN 'upcoming'
                WHEN datetime('now') > a.end_time   THEN 'ended'
@@ -32,7 +37,7 @@ export async function GET(
            WHERE a.id = ?`
         )
         .bind(auctionId)
-        .first(),
+        .first<{ seller_id: string; approval_status: string } & Record<string, unknown>>(),
 
       db
         .prepare(
@@ -48,6 +53,15 @@ export async function GET(
 
     if (!auction) {
       return NextResponse.json({ success: false, error: "Auction not found" }, { status: 404 })
+    }
+
+    if (auction.approval_status !== "approved") {
+      const user = await resolveUser(request, db)
+      const isOwner = user?.profileId === auction.seller_id
+      const isAdmin = user?.role === "admin"
+      if (!isOwner && !isAdmin) {
+        return NextResponse.json({ success: false, error: "Auction not found" }, { status: 404 })
+      }
     }
 
     return NextResponse.json({
