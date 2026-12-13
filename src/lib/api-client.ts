@@ -45,7 +45,7 @@ export const productsApi = {
   featured: () =>
     apiFetch<{ success: boolean; products: Product[] }>("/api/products/featured"),
 
-  update: (id: string, body: Partial<Product> & { userRole?: string; sellerId?: string }) =>
+  update: (id: string, body: Partial<Product> & { userRole?: string; sellerId?: string; imageUrl?: string }) =>
     apiFetch<{ success: boolean; error?: string }>(`/api/products/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
