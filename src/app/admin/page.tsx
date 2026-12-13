@@ -140,19 +140,19 @@ export default function AdminDashboard() {
         />
 
         <Tabs defaultValue='orders' className='space-y-6'>
-          <TabsList className='grid grid-cols-12 w-full max-w-7xl'>
-            <TabsTrigger value='orders'>Orders</TabsTrigger>
-            <TabsTrigger value='products'>Products</TabsTrigger>
-            <TabsTrigger value='pre-orders'>Pre-Orders</TabsTrigger>
-            <TabsTrigger value='sellers'>Sellers</TabsTrigger>
-            <TabsTrigger value='users'>Users</TabsTrigger>
-            <TabsTrigger value='tournaments'>Tournaments</TabsTrigger>
-            <TabsTrigger value='cashouts'>Cashouts</TabsTrigger>
-            <TabsTrigger value='categories'>Categories</TabsTrigger>
-            <TabsTrigger value='rewards'>Rewards</TabsTrigger>
-            <TabsTrigger value='reports'>Reports</TabsTrigger>
-            <TabsTrigger value='fees'>Fees</TabsTrigger>
-            <TabsTrigger value='settings'>Settings</TabsTrigger>
+          <TabsList className='flex w-full max-w-7xl h-auto flex-nowrap justify-start gap-1 overflow-x-auto overflow-y-hidden lg:grid lg:grid-cols-12'>
+            <TabsTrigger value='orders' className='shrink-0'>Orders</TabsTrigger>
+            <TabsTrigger value='products' className='shrink-0'>Products</TabsTrigger>
+            <TabsTrigger value='pre-orders' className='shrink-0'>Pre-Orders</TabsTrigger>
+            <TabsTrigger value='sellers' className='shrink-0'>Sellers</TabsTrigger>
+            <TabsTrigger value='users' className='shrink-0'>Users</TabsTrigger>
+            <TabsTrigger value='tournaments' className='shrink-0'>Tournaments</TabsTrigger>
+            <TabsTrigger value='cashouts' className='shrink-0'>Cashouts</TabsTrigger>
+            <TabsTrigger value='categories' className='shrink-0'>Categories</TabsTrigger>
+            <TabsTrigger value='rewards' className='shrink-0'>Rewards</TabsTrigger>
+            <TabsTrigger value='reports' className='shrink-0'>Reports</TabsTrigger>
+            <TabsTrigger value='fees' className='shrink-0'>Fees</TabsTrigger>
+            <TabsTrigger value='settings' className='shrink-0'>Settings</TabsTrigger>
           </TabsList>
 
           <TabsContent value='orders'>
