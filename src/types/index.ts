@@ -67,6 +67,27 @@ export type OrderStatus =
 
 export type FulfillmentType = "pickup" | "shipping"
 
+export type PromoDiscountType = "percentage" | "fixed"
+
+export type PromoCode = {
+  id: string
+  seller_id: string
+  code: string
+  description: string | null
+  discount_type: PromoDiscountType
+  discount_value: number
+  max_discount_amount: number | null
+  min_order_amount: number
+  usage_limit: number | null
+  used_count: number
+  per_user_limit: number
+  starts_at: string | null
+  expires_at: string | null
+  is_active: number
+  created_at: string
+  updated_at: string
+}
+
 export type ProductCondition =
   | "NEW"
   | "LIKE NEW"
@@ -369,6 +390,10 @@ export type Order = {
   fulfillment_type: FulfillmentType
   notes: string | null
   payment_proof_url: string | null
+  /** Promo code applied to this order, if any */
+  promo_code_id: string | null
+  /** Amount knocked off by promo_code_id */
+  discount_amount: number
   created_at: string
   updated_at: string
   /** Joined from profiles (buyer) */
@@ -379,6 +404,8 @@ export type Order = {
   seller_name?: string | null
   seller_business?: string | null
   seller_payment_qr_url?: string | null
+  /** Joined from promo_codes when promo_code_id is set */
+  promo_code?: string | null
   /** Items in this order */
   items?: OrderItem[]
 }

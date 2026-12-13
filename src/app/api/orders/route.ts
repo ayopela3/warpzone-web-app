@@ -26,6 +26,19 @@ type DecrementedStockItem = {
   quantity: number
 }
 
+type PromoRow = {
+  id: string
+  discount_type: "percentage" | "fixed"
+  discount_value: number
+  max_discount_amount: number | null
+  min_order_amount: number
+  usage_limit: number | null
+  used_count: number
+  per_user_limit: number
+  starts_at: string | null
+  expires_at: string | null
+}
+
 class OrderValidationError extends Error {
   status: number
 
@@ -42,11 +55,12 @@ class OrderValidationError extends Error {
 export async function POST(request: NextRequest) {
   let orderId: string | null = null
   const decrementedStockItems: DecrementedStockItem[] = []
+  let claimedPromoCodeId: string | null = null
   let db: NonNullable<Awaited<ReturnType<typeof getDb>>> | null = null
   let needsCleanup = false
 
   const cleanupPartialOrder = async () => {
-    if (!db || (!orderId && decrementedStockItems.length === 0)) return
+    if (!db || (!orderId && decrementedStockItems.length === 0 && !claimedPromoCodeId)) return
 
     for (const item of decrementedStockItems.slice().reverse()) {
       await db
@@ -63,6 +77,15 @@ export async function POST(request: NextRequest) {
     }
 
     decrementedStockItems.length = 0
+
+    // Release an atomically-claimed promo redemption slot if the order didn't make it to completion.
+    if (claimedPromoCodeId) {
+      await db
+        .prepare("UPDATE promo_codes SET used_count = used_count - 1, updated_at = datetime('now') WHERE id = ? AND used_count > 0")
+        .bind(claimedPromoCodeId)
+        .run()
+      claimedPromoCodeId = null
+    }
 
     if (orderId) {
       await db.prepare("DELETE FROM order_items WHERE order_id = ?").bind(orderId).run()
@@ -92,9 +115,10 @@ export async function POST(request: NextRequest) {
       fulfillment_type: "pickup" | "shipping"
       notes?: string
       payment_proof_url?: string
+      promo_code?: string
     }
 
-    const { items, fulfillment_type, notes, payment_proof_url } = body
+    const { items, fulfillment_type, notes, payment_proof_url, promo_code } = body
 
     if (!items?.length) {
       return NextResponse.json({ success: false, error: "Order must have at least one item" }, { status: 400 })
@@ -307,13 +331,79 @@ export async function POST(request: NextRequest) {
       throw new OrderValidationError("Order seller mismatch")
     }
 
-    if (body.total !== undefined && Math.abs(Number(body.total) - computedTotal) > 0.01) {
-      throw new OrderValidationError("Order total mismatch")
-    }
-
     const sellerExists = await db.prepare("SELECT 1 FROM profiles WHERE id = ?").bind(sellerId).first()
     if (!sellerExists) {
       return NextResponse.json({ success: false, error: "Invalid seller_id", details: `Seller ${sellerId} not found in profiles` }, { status: 400 })
+    }
+
+    // -------------------------------------------------------------------
+    // Promo code (store-specific voucher) — scoped to this order's seller.
+    // The usage-limit / per-user-limit check and the increment happen in one
+    // atomic UPDATE (same guarded-write pattern used for stock/bids/slots
+    // elsewhere in this file), so two concurrent checkouts racing for the
+    // last use of a limited code can't both succeed.
+    // -------------------------------------------------------------------
+    let discountAmount = 0
+    let appliedPromoCodeId: string | null = null
+
+    if (promo_code) {
+      const code = promo_code.trim().toUpperCase()
+      const promo = await db
+        .prepare(
+          `SELECT id, discount_type, discount_value, max_discount_amount, min_order_amount,
+                  usage_limit, used_count, per_user_limit, starts_at, expires_at
+           FROM promo_codes
+           WHERE seller_id = ? AND code = ? AND is_active = 1`
+        )
+        .bind(sellerId, code)
+        .first<PromoRow>()
+
+      if (!promo) {
+        throw new OrderValidationError("Invalid promo code")
+      }
+
+      const now = new Date()
+      if (promo.starts_at && new Date(promo.starts_at) > now) {
+        throw new OrderValidationError("This promo code is not active yet")
+      }
+      if (promo.expires_at && new Date(promo.expires_at) < now) {
+        throw new OrderValidationError("This promo code has expired")
+      }
+      if (computedTotal < promo.min_order_amount) {
+        throw new OrderValidationError(`Minimum order of ${promo.min_order_amount} required for this code`)
+      }
+
+      const claim = await db
+        .prepare(
+          `UPDATE promo_codes
+           SET used_count = used_count + 1, updated_at = datetime('now')
+           WHERE id = ?
+             AND is_active = 1
+             AND (usage_limit IS NULL OR used_count < usage_limit)
+             AND (per_user_limit = 0 OR
+                  (SELECT COUNT(*) FROM promo_code_redemptions WHERE promo_code_id = ? AND user_id = ?) < per_user_limit)`
+        )
+        .bind(promo.id, promo.id, session.userId)
+        .run()
+
+      if (claim.meta.changes !== 1) {
+        throw new OrderValidationError("Promo code is no longer available", 409)
+      }
+
+      claimedPromoCodeId = promo.id
+      appliedPromoCodeId = promo.id
+
+      const rawDiscount = promo.discount_type === "percentage"
+        ? computedTotal * (promo.discount_value / 100)
+        : promo.discount_value
+      const cappedDiscount = promo.max_discount_amount != null ? Math.min(rawDiscount, promo.max_discount_amount) : rawDiscount
+      discountAmount = Math.min(Math.max(cappedDiscount, 0), computedTotal)
+    }
+
+    const finalTotal = computedTotal - discountAmount
+
+    if (body.total !== undefined && Math.abs(Number(body.total) - finalTotal) > 0.01) {
+      throw new OrderValidationError("Order total mismatch")
     }
 
     orderId = crypto.randomUUID()
@@ -325,14 +415,24 @@ export async function POST(request: NextRequest) {
     try {
       await db
         .prepare(
-          `INSERT INTO orders (id, user_id, seller_id, status, total, fulfillment_type, notes, payment_proof_url, created_at, updated_at)
-           VALUES (?, ?, ?, 'payment_submitted', ?, ?, ?, ?, datetime('now'), datetime('now'))`
+          `INSERT INTO orders (id, user_id, seller_id, status, total, fulfillment_type, notes, payment_proof_url, promo_code_id, discount_amount, created_at, updated_at)
+           VALUES (?, ?, ?, 'payment_submitted', ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
         )
-        .bind(orderId, session.userId, sellerId, computedTotal, fulfillment_type, notes ?? null, payment_proof_url)
+        .bind(orderId, session.userId, sellerId, finalTotal, fulfillment_type, notes ?? null, payment_proof_url, appliedPromoCodeId, discountAmount)
         .run()
     } catch (e) {
       console.error(`[Order Create] Failed to insert order. userId: ${session.userId}, sellerId: ${sellerId}`)
       throw new Error(`Order insert failed: ${e instanceof Error ? e.message : String(e)}`)
+    }
+
+    if (appliedPromoCodeId) {
+      await db
+        .prepare(
+          `INSERT INTO promo_code_redemptions (id, promo_code_id, order_id, user_id, seller_id, discount_amount, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
+        )
+        .bind(crypto.randomUUID(), appliedPromoCodeId, orderId, session.userId, sellerId, discountAmount)
+        .run()
     }
 
     for (let i = 0; i < validatedItems.length; i++) {
@@ -396,7 +496,7 @@ export async function POST(request: NextRequest) {
     }
 
     needsCleanup = false
-    return NextResponse.json({ success: true, orderId })
+    return NextResponse.json({ success: true, orderId, discountAmount, total: finalTotal })
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
     console.error("[Order Create] Error:", errorMessage)
@@ -438,9 +538,11 @@ export async function GET(request: NextRequest) {
            o.*,
            sp.full_name  AS seller_name,
            sp.business_name AS seller_business,
-           sp.payment_qr_url AS seller_payment_qr_url
+           sp.payment_qr_url AS seller_payment_qr_url,
+           pc.code AS promo_code
          FROM orders o
          LEFT JOIN profiles sp ON o.seller_id = sp.id
+         LEFT JOIN promo_codes pc ON o.promo_code_id = pc.id
          WHERE o.user_id = ?
          ORDER BY o.created_at DESC
          LIMIT ? OFFSET ?`

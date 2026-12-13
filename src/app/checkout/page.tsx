@@ -6,13 +6,14 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
 import {
   ShoppingCart, Truck, Store, CheckCircle2, ArrowRight, ArrowLeft,
-  Loader2, QrCode, Package, AlertCircle, Upload, ImageIcon,
+  Loader2, QrCode, Package, AlertCircle, Upload, ImageIcon, Ticket, X,
 } from "lucide-react"
 import { toast } from "sonner"
 import { useApp } from "@/components/shared/app-provider"
-import { ordersApi } from "@/lib/api-client"
+import { ordersApi, promoCodesApi } from "@/lib/api-client"
 import type { FulfillmentType, CartItem } from "@/types"
 
 type Step = "review" | "payment" | "confirmed"
@@ -44,6 +45,12 @@ export default function CheckoutPage() {
   const [placedOrderIds, setPlacedOrderIds] = useState<string[]>([])
   const [proofUrl, setProofUrl] = useState<string | null>(null)
   const [uploadingProof, setUploadingProof] = useState(false)
+
+  /** Resolved seller profile id for the active group — needed to scope the promo code */
+  const [activeGroupSellerId, setActiveGroupSellerId] = useState<string | null>(null)
+  const [promoCodeInput, setPromoCodeInput] = useState("")
+  const [promoApplying, setPromoApplying] = useState(false)
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; discountAmount: number; finalTotal: number } | null>(null)
 
   /** IDs of items the user has selected for this checkout */
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(cartItems.map((i) => i.id)))
@@ -121,6 +128,9 @@ export default function CheckoutPage() {
   const fetchQrForGroup = async () => {
     setPlatformQr(null)
     setLoadingQr(true)
+    setActiveGroupSellerId(null)
+    setPromoCodeInput("")
+    setAppliedPromo(null)
     try {
       // Get seller ID from active group
       const sellerId = await resolveGroupSellerId(activeGroup)
@@ -128,7 +138,8 @@ export default function CheckoutPage() {
         toast.error("Could not identify seller for this order.")
         return
       }
-      
+      setActiveGroupSellerId(sellerId)
+
       let qrUrl: string | null = null
       let sellerName: string = "Seller"
       
@@ -168,6 +179,40 @@ export default function CheckoutPage() {
     } finally {
       setLoadingQr(false)
     }
+  }
+
+  const handleApplyPromo = async () => {
+    const code = promoCodeInput.trim()
+    if (!code) { toast.error("Enter a promo code"); return }
+    if (!activeGroupSellerId) { toast.error("Could not identify seller for this order."); return }
+
+    setPromoApplying(true)
+    try {
+      const result = await promoCodesApi.validate({
+        code,
+        seller_id: activeGroupSellerId,
+        subtotal: activeGroupTotal,
+      })
+      if (!result.success || !result.promoCode || result.discountAmount === undefined || result.finalTotal === undefined) {
+        throw new Error(result.error ?? "Invalid promo code")
+      }
+      setAppliedPromo({
+        code: result.promoCode.code,
+        discountAmount: result.discountAmount,
+        finalTotal: result.finalTotal,
+      })
+      toast.success(`Promo code ${result.promoCode.code} applied!`)
+    } catch (err) {
+      setAppliedPromo(null)
+      toast.error(err instanceof Error ? err.message : "Invalid promo code")
+    } finally {
+      setPromoApplying(false)
+    }
+  }
+
+  const handleRemovePromo = () => {
+    setAppliedPromo(null)
+    setPromoCodeInput("")
   }
 
   const handleProceedToPayment = async () => {
@@ -242,10 +287,11 @@ export default function CheckoutPage() {
       const result = await ordersApi.create({
         items: itemsWithListingIds,
         seller_id: sellerId,
-        total: activeGroupTotal,
+        total: appliedPromo ? appliedPromo.finalTotal : activeGroupTotal,
         fulfillment_type: fulfillment,
         notes: notes.trim() || undefined,
         payment_proof_url: proofUrl, // Include proof in creation
+        promo_code: appliedPromo?.code,
       })
 
       if (!result.success) throw new Error(result.error ?? "Failed to place order")
@@ -523,6 +569,47 @@ export default function CheckoutPage() {
               </CardContent>
             </Card>
 
+            {/* Promo code */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Ticket className="h-4 w-4 text-primary" />
+                  Promo Code
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {appliedPromo ? (
+                  <div className="flex items-center justify-between rounded-md border border-green-500/30 bg-green-500/10 px-4 py-3">
+                    <div>
+                      <p className="text-sm font-bold text-green-400 font-mono">{appliedPromo.code}</p>
+                      <p className="text-xs text-green-400">
+                        You saved {fiatSymbol}{appliedPromo.discountAmount.toLocaleString()}
+                      </p>
+                    </div>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-green-400 hover:text-green-400" onClick={handleRemovePromo}>
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Enter voucher code"
+                      value={promoCodeInput}
+                      onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+                      className="font-mono"
+                      disabled={promoApplying}
+                    />
+                    <Button onClick={handleApplyPromo} disabled={promoApplying || !promoCodeInput.trim()} variant="outline">
+                      {promoApplying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
+                    </Button>
+                  </div>
+                )}
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Codes are specific to this seller — each seller group needs its own code.
+                </p>
+              </CardContent>
+            </Card>
+
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-lg">
@@ -556,9 +643,20 @@ export default function CheckoutPage() {
                     </p>
                     <div className="w-full rounded-md border border-border bg-muted p-4">
                       <p className="label-meta text-muted-foreground">Amount to pay</p>
-                      <p className="price mt-2 text-3xl text-foreground">
-                        {fiatSymbol}{activeGroupTotal.toLocaleString()}
-                      </p>
+                      {appliedPromo ? (
+                        <>
+                          <p className="text-sm text-muted-foreground line-through mt-2">
+                            {fiatSymbol}{activeGroupTotal.toLocaleString()}
+                          </p>
+                          <p className="price text-3xl text-foreground">
+                            {fiatSymbol}{appliedPromo.finalTotal.toLocaleString()}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="price mt-2 text-3xl text-foreground">
+                          {fiatSymbol}{activeGroupTotal.toLocaleString()}
+                        </p>
+                      )}
                     </div>
                   </div>
                 ) : (

@@ -24,6 +24,7 @@ import { SellerOrdersTab } from "./SellerOrdersTab"
 import { SellerPreOrdersTab } from "./SellerPreOrdersTab"
 import { SellerRefundsTab } from "./SellerRefundsTab"
 import { SellerFeesTab } from "./SellerFeesTab"
+import { SellerPromoCodesTab } from "./SellerPromoCodesTab"
 import { SellerVerificationTab } from "./SellerVerificationTab"
 import type { EditForm } from "./SellerProductEditDialog"
 import type { Product, Auction } from "@/types"
@@ -340,11 +341,12 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
 
           <Tabs defaultValue="products" className="space-y-6">
             <div className="max-w-5xl overflow-x-auto">
-              <TabsList className="flex w-max min-w-full md:grid md:grid-cols-7 bg-card p-1">
+              <TabsList className="flex w-max min-w-full md:grid md:grid-cols-8 bg-card p-1">
                 <TabsTrigger value="products" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Products</TabsTrigger>
                 <TabsTrigger value="auctions" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Auctions</TabsTrigger>
                 <TabsTrigger value="pre-orders" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Pre-Orders</TabsTrigger>
                 <TabsTrigger value="orders" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Orders</TabsTrigger>
+                <TabsTrigger value="promo-codes" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Promo Codes</TabsTrigger>
                 <TabsTrigger value="refunds" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Refunds</TabsTrigger>
                 <TabsTrigger value="fees" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Fees</TabsTrigger>
                 <TabsTrigger value="verification" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Verification</TabsTrigger>
@@ -528,6 +530,10 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
             <TabsContent value="orders" className="space-y-4">
               <h2 className="text-xl font-bold text-foreground">Incoming Orders</h2>
               <SellerOrdersTab fiatSymbol={fiatSymbol} />
+            </TabsContent>
+
+            <TabsContent value="promo-codes" className="space-y-4">
+              <SellerPromoCodesTab fiatSymbol={fiatSymbol} />
             </TabsContent>
 
             <TabsContent value="refunds" className="space-y-4">
