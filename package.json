@@ -9,6 +9,7 @@
     "build": "next build",
     "build:cf": "opennextjs-cloudflare build",
     "init-local-db": "bash scripts/init-local-db.sh",
+    "migrate-remote-db": "bash scripts/migrate-remote-db.sh",
     "deploy": "npm run build:cf && opennextjs-cloudflare deploy",
     "db:backup": "node ./scripts/backup-db.mjs remote",
     "db:backup:local": "node ./scripts/backup-db.mjs local",

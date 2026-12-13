@@ -1,0 +1,65 @@
+name: Deploy to production
+
+# Runs whenever main changes — including a merged pull request, which is
+# just a push to main under the hood. Migrates the remote D1 database
+# first, then deploys the Worker, so a bad lint/build never reaches
+# production and the schema is always in place before the new code runs.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Migrate + Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Snapshot the production DB before touching its schema. Uploaded as a
+      # build artifact (not committed — backups/ is gitignored) so there's
+      # something to restore from if a migration goes wrong.
+      - name: Backup remote database
+        run: npm run db:backup
+
+      - name: Upload database backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-backup-${{ github.sha }}
+          path: backups/*.sql
+          retention-days: 30
+
+      # Applies schema.sql + every prisma/migrations/* entry with --remote.
+      # Safe to re-run: already-applied migrations are detected and skipped
+      # (see scripts/migrate-remote-db.sh). Relies on every migration in
+      # this repo being written re-runnably, per .claude/skills/d1-migration.
+      - name: Migrate remote database
+        run: npm run migrate-remote-db
+
+      - name: Deploy
+        run: npm run deploy
