@@ -64,6 +64,35 @@ CREATE TABLE IF NOT EXISTS product_listings (
   FOREIGN KEY (seller_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
+-- Store-specific promo codes / vouchers (see prisma/migrations/20261213_promo_codes
+-- for the full rationale). A code belongs to exactly one seller; orders are
+-- already single-seller, so a code only ever discounts that seller's order.
+-- discount_type: 'percentage' | 'fixed'
+-- usage_limit: NULL = unlimited total redemptions
+-- per_user_limit: 0 = unlimited per buyer
+CREATE TABLE IF NOT EXISTS promo_codes (
+  id TEXT PRIMARY KEY,
+  seller_id TEXT NOT NULL,
+  code TEXT NOT NULL,
+  description TEXT,
+  discount_type TEXT NOT NULL DEFAULT 'percentage',
+  discount_value REAL NOT NULL,
+  max_discount_amount REAL,
+  min_order_amount REAL NOT NULL DEFAULT 0,
+  usage_limit INTEGER,
+  used_count INTEGER NOT NULL DEFAULT 0,
+  per_user_limit INTEGER NOT NULL DEFAULT 1,
+  starts_at TEXT,
+  expires_at TEXT,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (seller_id) REFERENCES profiles(id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_promo_codes_seller_code ON promo_codes(seller_id, code);
+CREATE INDEX IF NOT EXISTS idx_promo_codes_seller ON promo_codes(seller_id);
+
 -- Orders table
 -- status lifecycle: pending_payment → confirming_payment → confirmed → shortlisted → out_of_stock → cancelled → ready_for_pickup
 CREATE TABLE IF NOT EXISTS orders (
@@ -71,14 +100,17 @@ CREATE TABLE IF NOT EXISTS orders (
   user_id TEXT NOT NULL,
   seller_id TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending_payment',
-  total REAL NOT NULL,
+  total REAL NOT NULL,                               -- final amount charged, after any promo discount
   fulfillment_type TEXT NOT NULL DEFAULT 'pickup',   -- 'pickup' | 'shipping'
   notes TEXT,
   payment_proof_url TEXT,                            -- buyer can optionally attach proof
+  promo_code_id TEXT,                                -- promo code applied to this order, if any
+  discount_amount REAL NOT NULL DEFAULT 0,           -- amount knocked off by promo_code_id
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (seller_id) REFERENCES profiles(id) ON DELETE CASCADE
+  FOREIGN KEY (seller_id) REFERENCES profiles(id) ON DELETE CASCADE,
+  FOREIGN KEY (promo_code_id) REFERENCES promo_codes(id) ON DELETE SET NULL
 );
 
 -- Order items table
@@ -99,6 +131,25 @@ CREATE TABLE IF NOT EXISTS order_items (
   FOREIGN KEY (seller_id)    REFERENCES profiles(id)          ON DELETE CASCADE,
   FOREIGN KEY (pre_order_id) REFERENCES pre_orders(id)        ON DELETE SET NULL
 );
+
+-- One row per order a promo code was actually applied to — enforces
+-- per_user_limit atomically alongside promo_codes.usage_limit (see the
+-- guarded UPDATE in src/app/api/orders/route.ts).
+CREATE TABLE IF NOT EXISTS promo_code_redemptions (
+  id TEXT PRIMARY KEY,
+  promo_code_id TEXT NOT NULL,
+  order_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  seller_id TEXT NOT NULL,
+  discount_amount REAL NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (promo_code_id) REFERENCES promo_codes(id) ON DELETE CASCADE,
+  FOREIGN KEY (order_id)      REFERENCES orders(id)      ON DELETE CASCADE,
+  FOREIGN KEY (user_id)       REFERENCES users(id)       ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_promo_redemptions_order ON promo_code_redemptions(order_id);
+CREATE INDEX IF NOT EXISTS idx_promo_redemptions_promo_user ON promo_code_redemptions(promo_code_id, user_id);
 
 -- Sessions table
 CREATE TABLE IF NOT EXISTS sessions (

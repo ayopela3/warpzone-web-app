@@ -3,7 +3,7 @@
  * All fetch calls in pages/components go through here — one place to change URLs.
  */
 
-import type { AdminUser, Auction, Order, OrderStatus, PokemonCardSearchResult, PokemonPriceSnapshot, PreOrder, PreOrderReservation, PreOrderReservationDetail, Product, Tournament, UserReport } from "@/types"
+import type { AdminUser, Auction, Order, OrderStatus, PokemonCardSearchResult, PokemonPriceSnapshot, PreOrder, PreOrderReservation, PreOrderReservationDetail, Product, PromoCode, PromoDiscountType, Tournament, UserReport } from "@/types"
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -369,8 +369,10 @@ export const ordersApi = {
     fulfillment_type: "pickup" | "shipping"
     notes?: string
     payment_proof_url?: string
+    /** Store-specific voucher code to redeem against this seller's order */
+    promo_code?: string
   }) =>
-    apiFetch<{ success: boolean; orderId?: string; error?: string }>("/api/orders", {
+    apiFetch<{ success: boolean; orderId?: string; discountAmount?: number; total?: number; error?: string }>("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -398,6 +400,65 @@ export const ordersApi = {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "mark_paid" }),
+    }),
+}
+
+// ---------------------------------------------------------------------------
+// Promo codes — store-specific vouchers
+// ---------------------------------------------------------------------------
+
+export type PromoCodeFormInput = {
+  code: string
+  description?: string | null
+  discount_type: PromoDiscountType
+  discount_value: number
+  max_discount_amount?: number | null
+  min_order_amount?: number
+  usage_limit?: number | null
+  per_user_limit?: number
+  starts_at?: string | null
+  expires_at?: string | null
+}
+
+export const promoCodesApi = {
+  /** Seller: list the seller's own promo codes */
+  list: () =>
+    authFetch<{ success: boolean; promoCodes: PromoCode[]; error?: string }>("/api/seller/promo-codes"),
+
+  /** Seller: create a new promo code */
+  create: (body: PromoCodeFormInput) =>
+    authFetch<{ success: boolean; id?: string; error?: string }>("/api/seller/promo-codes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+
+  /** Seller: update a promo code (partial) — e.g. { is_active: false } to pause it */
+  update: (id: string, body: Partial<PromoCodeFormInput> & { is_active?: boolean }) =>
+    authFetch<{ success: boolean; error?: string }>(`/api/seller/promo-codes/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+
+  /** Seller: delete a promo code */
+  remove: (id: string) =>
+    authFetch<{ success: boolean; error?: string }>(`/api/seller/promo-codes/${id}`, {
+      method: "DELETE",
+    }),
+
+  /** Buyer: preview a code's discount for a given seller + subtotal, before placing the order */
+  validate: (body: { code: string; seller_id: string; subtotal: number }) =>
+    apiFetch<{
+      success: boolean
+      promoCode?: { id: string; code: string; discount_type: PromoDiscountType; discount_value: number }
+      discountAmount?: number
+      finalTotal?: number
+      error?: string
+    }>("/api/promo-codes/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     }),
 }
 

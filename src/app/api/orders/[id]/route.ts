@@ -27,11 +27,13 @@ export async function GET(
            bu.email        AS buyer_email,
            sp.full_name    AS seller_name,
            sp.business_name AS seller_business,
-           sp.payment_qr_url AS seller_payment_qr_url
+           sp.payment_qr_url AS seller_payment_qr_url,
+           pc.code         AS promo_code
          FROM orders o
          LEFT JOIN users bu      ON o.user_id   = bu.id
          LEFT JOIN profiles bp   ON o.user_id   = bp.user_id
          LEFT JOIN profiles sp   ON o.seller_id = sp.id
+         LEFT JOIN promo_codes pc ON o.promo_code_id = pc.id
          WHERE o.id = ?`
       )
       .bind(id)
