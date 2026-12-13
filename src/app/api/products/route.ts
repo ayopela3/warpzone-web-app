@@ -151,7 +151,7 @@ export async function GET(request: NextRequest) {
                    p.is_active,
                    p.created_at,
                    p.updated_at,
-                   COALESCE(pr_profile.full_name, pr_user.full_name) as seller_name,
+                   COALESCE(pr_profile.business_name, pr_user.business_name, pr_profile.full_name, pr_user.full_name) as seller_name,
                    pl.id as listing_id,
                    pl.seller_id as listing_seller_id,
                    EXISTS (
