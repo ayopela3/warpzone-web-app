@@ -72,7 +72,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
   })
   const [savingAuction, setSavingAuction] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
-  const [editForm, setEditForm] = useState<EditForm>({ name: "", category: "", rarity: "", description: "", price: "", quantity: "" })
+  const [editForm, setEditForm] = useState<EditForm>({ name: "", category: "", rarity: "", description: "", price: "", quantity: "", imageUrl: "" })
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
   const [feeRates, setFeeRates] = useState<FeeRates>({ auctionFeeRate: 0.10, preOrderFeeRate: 0.05 })
@@ -230,6 +230,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
       description: product.description ?? "",
       price: product.price.toString(),
       quantity: product.quantity.toString(),
+      imageUrl: product.image_url ?? "",
     })
     setSaveError("")
   }
@@ -245,6 +246,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
         description: editForm.description,
         price: parseFloat(editForm.price) || 0,
         quantity: parseInt(editForm.quantity) || 0,
+        imageUrl: editForm.imageUrl,
         sellerId: id ?? undefined,
       })
       if (!result.success) throw new Error(result.error ?? "Failed to update product")
