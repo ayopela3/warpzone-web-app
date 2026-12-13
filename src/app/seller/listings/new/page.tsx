@@ -119,6 +119,14 @@ export default function NewListingPage() {
       setSubmitError("Price, condition and quantity are required")
       return
     }
+    if (parseFloat(listingForm.price) <= 0) {
+      setSubmitError("Price must be greater than 0")
+      return
+    }
+    if (!Number.isInteger(parseInt(listingForm.quantity, 10)) || parseInt(listingForm.quantity, 10) <= 0) {
+      setSubmitError("Quantity must be a whole number greater than 0")
+      return
+    }
     setIsSubmitting(true)
     setSubmitError("")
     try {
@@ -226,6 +234,12 @@ export default function NewListingPage() {
       // Validate at least one image is uploaded
       if (imageUrls.length === 0) {
         throw new Error("Please upload at least one product image")
+      }
+      if (!productForm.price || parseFloat(productForm.price) <= 0) {
+        throw new Error("Price must be greater than 0")
+      }
+      if (!productForm.quantity || !Number.isInteger(parseInt(productForm.quantity, 10)) || parseInt(productForm.quantity, 10) <= 0) {
+        throw new Error("Quantity must be a whole number greater than 0")
       }
 
       // Use the first uploaded image as the main image
@@ -460,7 +474,7 @@ export default function NewListingPage() {
                   <div className="space-y-2">
                     <Label htmlFor="listing-price">Your Price *</Label>
                     <Input
-                      id="listing-price" type="number" step="0.01" placeholder="299.99"
+                      id="listing-price" type="number" step="0.01" min="0.01" placeholder="299.99"
                       value={listingForm.price}
                       onChange={(e) => setListingForm({ ...listingForm, price: e.target.value })}
                       className="placeholder:text-muted-foreground"
@@ -682,6 +696,7 @@ export default function NewListingPage() {
                         id="price"
                         type="number"
                         step="0.01"
+                        min="0.01"
                         placeholder="299.99"
                         value={productForm.price}
                         onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
@@ -694,6 +709,8 @@ export default function NewListingPage() {
                       <Input
                         id="quantity"
                         type="number"
+                        min="1"
+                        step="1"
                         placeholder="1"
                         value={productForm.quantity}
                         onChange={(e) => setProductForm({ ...productForm, quantity: e.target.value })}

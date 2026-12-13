@@ -10,6 +10,15 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { productId, sellerId, condition, price, quantity, sellerReference } = body
 
+    const parsedPrice = Number(price)
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      return NextResponse.json({ success: false, error: "Price must be greater than 0" }, { status: 400 })
+    }
+    const parsedQuantity = Number(quantity)
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0 || !Number.isInteger(parsedQuantity)) {
+      return NextResponse.json({ success: false, error: "Quantity must be a whole number greater than 0" }, { status: 400 })
+    }
+
     const db = await getDb()
     if (!db) {
       return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
@@ -53,7 +62,7 @@ export async function POST(request: NextRequest) {
         `INSERT INTO product_listings (id, product_id, seller_id, condition, price, quantity, seller_reference, in_stock, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))`
       )
-      .bind(listingId, productId, listingSellerId, condition, price, quantity, sellerReference?.trim() || null)
+      .bind(listingId, productId, listingSellerId, condition, parsedPrice, parsedQuantity, sellerReference?.trim() || null)
       .run()
 
     return NextResponse.json({ success: true, listingId })

@@ -3,7 +3,7 @@
  * All fetch calls in pages/components go through here — one place to change URLs.
  */
 
-import type { AdminUser, Auction, Order, OrderStatus, PreOrder, PreOrderReservation, PreOrderReservationDetail, Product, Tournament, UserReport } from "@/types"
+import type { AdminUser, Auction, Order, OrderStatus, PokemonCardSearchResult, PokemonPriceSnapshot, PreOrder, PreOrderReservation, PreOrderReservationDetail, Product, Tournament, UserReport } from "@/types"
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -164,12 +164,31 @@ export const auctionsApi = {
     min_bid_increment: number
     start_time: string
     end_time: string
+    pokemon_card_id?: string | null
+    pokemon_card_name?: string | null
+    pokemon_card_image?: string | null
   }) =>
     apiFetch<{ success: boolean; error?: string }>("/api/auctions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
+
+  priceHistory: (auctionId: string) =>
+    apiFetch<{ success: boolean; linked: boolean; snapshots: PokemonPriceSnapshot[]; error?: string }>(
+      `/api/auctions/${auctionId}/price-history`
+    ),
+}
+
+// ---------------------------------------------------------------------------
+// Pokemon card lookup (for linking an auction to a price-reference chart)
+// ---------------------------------------------------------------------------
+
+export const pokemonCardsApi = {
+  search: (query: string) =>
+    authFetch<{ success: boolean; results?: PokemonCardSearchResult[]; error?: string }>(
+      `/api/pokemon-cards/search?q=${encodeURIComponent(query)}`
+    ),
 }
 
 // ---------------------------------------------------------------------------
@@ -318,6 +337,14 @@ export const preOrdersApi = {
   delete: (id: string) =>
     authFetch<{ success: boolean; error?: string }>(`/api/pre-orders/${id}`, {
       method: "DELETE",
+    }),
+
+  /** Admin: permanently delete many pre-orders (and their reservations) at once */
+  bulkDelete: (ids: string[]) =>
+    authFetch<{ success: boolean; deleted?: number; error?: string }>("/api/pre-orders/bulk-delete", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
     }),
 
   /** Buyer: list their own reservations */

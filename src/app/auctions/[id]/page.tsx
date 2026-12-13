@@ -11,6 +11,9 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { useApp } from "@/components/shared/app-provider"
+import { auctionsApi } from "@/lib/api-client"
+import { PriceHistoryChart } from "@/features/auctions/components/PriceHistoryChart"
+import type { PokemonPriceSnapshot } from "@/types"
 
 type Bid = {
   bid_amount: number
@@ -35,6 +38,9 @@ type AuctionDetail = {
   status: string
   seller_name: string | null
   business_name: string | null
+  pokemon_card_id: string | null
+  pokemon_card_name: string | null
+  pokemon_card_image: string | null
 }
 
 function getTimeRemaining(endTime: string): string {
@@ -71,6 +77,7 @@ export default function AuctionDetailPage() {
   const [timeRemaining, setTimeRemaining] = useState("")
   const [sniped, setSniped] = useState(false)
   const [isSeller, setIsSeller] = useState(false)
+  const [priceSnapshots, setPriceSnapshots] = useState<PokemonPriceSnapshot[]>([])
 
   const fetchAuction = useCallback(async () => {
     try {
@@ -91,6 +98,15 @@ export default function AuctionDetailPage() {
   }, [id, router])
 
   useEffect(() => { fetchAuction() }, [fetchAuction])
+
+  // Fetch the linked Pokemon card's market price history, once, after the auction loads
+  useEffect(() => {
+    if (!auction?.pokemon_card_id) return
+    auctionsApi
+      .priceHistory(id)
+      .then((data) => setPriceSnapshots(data.success ? data.snapshots ?? [] : []))
+      .catch(() => setPriceSnapshots([]))
+  }, [auction?.pokemon_card_id, id])
 
   // Determine if the current user is the seller
   useEffect(() => {
@@ -261,6 +277,11 @@ export default function AuctionDetailPage() {
                 </p>
               )}
             </div>
+
+            {/* Market price reference (optional, Pokemon cards only) */}
+            {auction.pokemon_card_id && (
+              <PriceHistoryChart snapshots={priceSnapshots} fiatSymbol={fiatSymbol} />
+            )}
           </div>
 
           {/* ─── Right col: bid panel + history ──────────────────── */}

@@ -6,6 +6,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { email, password, fullName, street, city, province, country, zipCode, phoneNumber, businessName } = body
 
+    if (!businessName || !String(businessName).trim()) {
+      return NextResponse.json({ success: false, error: "Business name is required" }, { status: 400 })
+    }
+
     const db = await getDb()
     if (!db) {
       return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })

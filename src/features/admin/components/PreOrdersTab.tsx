@@ -49,7 +49,11 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
   const [actionId, setActionId]     = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [uploading, setUploading]   = useState(false)
-  
+
+  /** Bulk-delete selection (inventory cleanup) */
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [bulkDeleting, setBulkDeleting] = useState(false)
+
   /** Reservation details cache: pre_order_id -> reservations */
   const [reservationMap, setReservationMap] = useState<Record<string, {
     id: string
@@ -356,6 +360,51 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
     }
   }
 
+  const toggleSelected = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleSelectAll = (ids: string[]) => {
+    setSelectedIds((prev) =>
+      ids.every((id) => prev.has(id)) ? new Set() : new Set(ids)
+    )
+  }
+
+  /** Admin: delete every selected pre-order in one request, with one confirmation */
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selectedIds)
+    if (ids.length === 0) return
+
+    const totalReservations = preOrders
+      .filter((p) => selectedIds.has(p.id))
+      .reduce((sum, p) => sum + (p.reservation_count ?? 0), 0)
+    const warning = totalReservations > 0
+      ? `They have ${totalReservations} reservation${totalReservations === 1 ? '' : 's'} in total, which will also be removed.\n\n`
+      : ''
+    const confirmed = window.confirm(
+      `${warning}Permanently delete ${ids.length} pre-order${ids.length === 1 ? '' : 's'}? This cannot be undone.`
+    )
+    if (!confirmed) return
+
+    setBulkDeleting(true)
+    try {
+      const result = await preOrdersApi.bulkDelete(ids)
+      if (!result.success) throw new Error(result.error ?? 'Failed to delete')
+      toast.success(`${ids.length} pre-order${ids.length === 1 ? '' : 's'} deleted`)
+      setPreOrders((prev) => prev.filter((p) => !selectedIds.has(p.id)))
+      setSelectedIds(new Set())
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete pre-orders')
+    } finally {
+      setBulkDeleting(false)
+    }
+  }
+
   const handleToggleStatus = async (po: PreOrder) => {
     const newStatus = po.status === "active" ? "closed" : "active"
     setActionId(po.id)
@@ -550,13 +599,50 @@ export function PreOrdersTab({ fiatSymbol }: Props) {
         </Card>
       ) : (
         <div className="space-y-3">
-          <h3 className="font-semibold text-foreground">All Pre-Orders ({approved.length})</h3>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                checked={approved.length > 0 && approved.every((p) => selectedIds.has(p.id))}
+                onChange={() => toggleSelectAll(approved.map((p) => p.id))}
+                aria-label="Select all pre-orders"
+              />
+              <h3 className="font-semibold text-foreground">
+                All Pre-Orders ({approved.length})
+              </h3>
+            </label>
+            {selectedIds.size > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleBulkDelete}
+                disabled={bulkDeleting}
+                className="text-destructive border-destructive/30 hover:bg-destructive/10"
+              >
+                {bulkDeleting
+                  ? <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  : <Trash2 className="h-3 w-3 mr-1" />}
+                Delete Selected ({selectedIds.size})
+              </Button>
+            )}
+          </div>
           {approved.map((po) => {
             const isExpanded = expandedId === po.id
             return (
-              <Card key={po.id} className="bg-card hover:shadow-md transition-shadow">
+              <Card
+                key={po.id}
+                className={`bg-card hover:shadow-md transition-shadow ${selectedIds.has(po.id) ? "ring-1 ring-destructive/40" : ""}`}
+              >
                 <CardContent className="p-4">
                   <div className="flex items-center gap-4">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 shrink-0 rounded border-border accent-primary cursor-pointer"
+                      checked={selectedIds.has(po.id)}
+                      onChange={() => toggleSelected(po.id)}
+                      aria-label={`Select ${po.title}`}
+                    />
                     <div className="relative h-12 w-12 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">
                       {po.image_url
                         ? <Image src={po.image_url} alt={po.title} fill className="object-contain" />

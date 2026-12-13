@@ -125,6 +125,9 @@ CREATE TABLE IF NOT EXISTS auctions (
   start_time TEXT NOT NULL,
   end_time TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'upcoming',
+  pokemon_card_id TEXT,      -- optional link to a pokemontcg.io card, for the price-reference chart
+  pokemon_card_name TEXT,
+  pokemon_card_image TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (seller_id) REFERENCES profiles(id) ON DELETE CASCADE
@@ -153,6 +156,24 @@ CREATE TABLE IF NOT EXISTS auction_participants (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   UNIQUE(auction_id, user_id)
 );
+
+-- Daily market-price snapshots pulled from pokemontcg.io for cards linked to
+-- an auction, so a price-history chart can be built up over time.
+CREATE TABLE IF NOT EXISTS pokemon_price_snapshots (
+  id TEXT PRIMARY KEY,
+  pokemon_card_id TEXT NOT NULL,
+  captured_on TEXT NOT NULL,
+  market_price REAL,
+  low_price REAL,
+  mid_price REAL,
+  high_price REAL,
+  cardmarket_avg REAL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (pokemon_card_id, captured_on)
+);
+
+CREATE INDEX IF NOT EXISTS idx_pokemon_price_snapshots_card ON pokemon_price_snapshots(pokemon_card_id);
+CREATE INDEX IF NOT EXISTS idx_auctions_pokemon_card_id ON auctions(pokemon_card_id);
 
 -- Tournaments table
 CREATE TABLE IF NOT EXISTS tournaments (
