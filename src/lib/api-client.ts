@@ -320,6 +320,14 @@ export const preOrdersApi = {
       method: "DELETE",
     }),
 
+  /** Admin: permanently delete many pre-orders (and their reservations) at once */
+  bulkDelete: (ids: string[]) =>
+    authFetch<{ success: boolean; deleted?: number; error?: string }>("/api/pre-orders/bulk-delete", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    }),
+
   /** Buyer: list their own reservations */
   myReservations: () =>
     apiFetch<{ success: boolean; reservations: PreOrderReservation[] }>("/api/user/pre-orders"),
