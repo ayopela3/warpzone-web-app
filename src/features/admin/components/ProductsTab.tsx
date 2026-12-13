@@ -175,7 +175,13 @@ export function ProductsTab({ products, loading, fiatSymbol, onToggleFeatured, o
             {(["sku", "name", "category", "rarity", "price", "quantity"] as (keyof EditForm)[]).map((field) => (
               <div key={field} className="space-y-1">
                 <Label className="capitalize">{field}</Label>
-                <Input value={form[field]} onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))} />
+                <Input
+                  value={form[field]}
+                  onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))}
+                  type={field === "price" || field === "quantity" ? "number" : "text"}
+                  min={field === "price" ? "0.01" : field === "quantity" ? "1" : undefined}
+                  step={field === "price" ? "0.01" : field === "quantity" ? "1" : undefined}
+                />
               </div>
             ))}
             <div className="space-y-1">

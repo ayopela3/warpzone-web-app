@@ -94,12 +94,20 @@ export async function PUT(
       values.push(imageUrl)
     }
     if (price !== undefined) {
+      const parsedPrice = Number(price)
+      if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+        return NextResponse.json({ success: false, error: "Price must be greater than 0" }, { status: 400 })
+      }
       updates.push("price = ?")
-      values.push(price)
+      values.push(parsedPrice)
     }
     if (quantity !== undefined) {
+      const parsedQuantity = Number(quantity)
+      if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0 || !Number.isInteger(parsedQuantity)) {
+        return NextResponse.json({ success: false, error: "Quantity must be a whole number greater than 0" }, { status: 400 })
+      }
       updates.push("quantity = ?")
-      values.push(quantity)
+      values.push(parsedQuantity)
     }
 
     if (updates.length === 0) {

@@ -15,6 +15,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Name and category are required" }, { status: 400 })
     }
 
+    const parsedPrice = Number(price)
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      return NextResponse.json({ success: false, error: "Price must be greater than 0" }, { status: 400 })
+    }
+    const parsedQuantity = Number(quantity)
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0 || !Number.isInteger(parsedQuantity)) {
+      return NextResponse.json({ success: false, error: "Quantity must be a whole number greater than 0" }, { status: 400 })
+    }
+
     const db = await getDb()
     if (!db) {
       return NextResponse.json({ success: false, error: "Database not available" }, { status: 503 })
@@ -69,7 +78,7 @@ export async function POST(request: NextRequest) {
         `INSERT INTO products (id, sku, name, category, set_name, rarity, condition, description, image_url, approval_status, needs_review, duplicate_of, created_by, created_at, updated_at, price, quantity)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), ?, ?)`
       )
-      .bind(productId, sku, name, category, setName, rarity, condition || 'NEW', description, imageUrl, approvalStatus, needsReview, duplicateOf, createdBy, price || 0, quantity || 1)
+      .bind(productId, sku, name, category, setName, rarity, condition || 'NEW', description, imageUrl, approvalStatus, needsReview, duplicateOf, createdBy, parsedPrice, parsedQuantity)
       .run()
 
     return NextResponse.json({ success: true, productId, sku, approvalStatus })
