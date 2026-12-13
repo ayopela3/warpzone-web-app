@@ -30,11 +30,40 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function fetchCardHistory(cardId, apiKey) {
+// JustTCG's 429s come back tagged ip_daily_limit, shared across whatever
+// Cloudflare Workers traffic lands on the same egress IP/range - not our own
+// usage. A millisecond-scale retry doesn't help (confirmed live: 4 attempts
+// a few seconds apart all 429'd), but JustTCG's own request log showed 200s
+// and 429s interleaved minutes apart, so the shared bucket's load shifts on
+// that timescale. Spreading retries over minutes raises the odds of landing
+// in a quiet window. Still a mitigation, not a fix - the real fix is a paid
+// JustTCG plan, which is exempt from this shared-bucket throttling entirely.
+const MAX_ATTEMPTS = 5
+const RETRY_DELAY_MS = [15_000, 30_000, 60_000, 120_000] // ~15s, 30s, 1m, 2m
+
+// Cron Triggers have a 15-minute wall-clock limit per invocation (Cloudflare
+// Workers platform limit). Retrying one card can take up to ~4 minutes, so
+// cap total runtime well under that ceiling and fall back to a single
+// attempt per card once the budget's spent, rather than starving later
+// cards (or missing the invocation limit) as the linked-card list grows.
+const MAX_RUNTIME_MS = 12 * 60 * 1000
+
+async function fetchCardHistory(cardId, apiKey, deadline) {
   const url = `${BASE_URL}?cardId=${encodeURIComponent(cardId)}&include_price_history=true&priceHistoryDuration=1y`
-  const res = await fetch(url, { headers: { "x-api-key": apiKey, Accept: "application/json" } })
+
+  let res
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    res = await fetch(url, { headers: { "x-api-key": apiKey, Accept: "application/json" } })
+    if (res.ok) break
+    if (res.status !== 429 || attempt === MAX_ATTEMPTS - 1) break
+
+    const delay = RETRY_DELAY_MS[attempt]
+    if (Date.now() + delay > deadline) break // no time budget left to wait this long
+    await sleep(delay)
+  }
+
   if (!res.ok) {
-    console.error(`JustTCG fetch failed (${res.status}) for ${cardId}`)
+    console.error(`JustTCG fetch failed (${res.status}) for ${cardId} after retries`)
     return null
   }
 
@@ -64,6 +93,7 @@ async function backfillAll(env) {
     return
   }
 
+  const deadline = Date.now() + MAX_RUNTIME_MS
   const today = new Date().toISOString().slice(0, 10)
 
   const linked = await env.DB.prepare(
@@ -89,7 +119,7 @@ async function backfillAll(env) {
       continue
     }
 
-    const points = await fetchCardHistory(cardId, apiKey)
+    const points = await fetchCardHistory(cardId, apiKey, deadline)
     if (!points) {
       failed++
       await sleep(DELAY_MS)
@@ -112,8 +142,11 @@ async function backfillAll(env) {
 }
 
 export default {
+  // Awaited directly (not via ctx.waitUntil) - Cloudflare's docs guarantee
+  // the 15-minute Cron Trigger wall-clock limit covers the scheduled()
+  // invocation itself, but don't confirm it also covers a waitUntil'd task.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(backfillAll(env))
+    await backfillAll(env)
   },
 
   // No HTTP surface - this worker only runs on its cron trigger. A GET makes
