@@ -30,11 +30,28 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+// JustTCG's 429s come back tagged ip_daily_limit, shared across whatever
+// Cloudflare Workers traffic lands on the same egress IP/range - not our own
+// usage. A short retry occasionally catches the quota mid-refill (observed
+// in JustTCG's own request log), but it's a cheap mitigation, not a fix: a
+// few ms of backoff won't escape a same-day IP-level cap. The real fix is on
+// JustTCG's side (an API-key-only limit) or a paid plan without it.
+const MAX_ATTEMPTS = 4
+const RETRY_DELAY_MS = [500, 1000, 2000]
+
 async function fetchCardHistory(cardId, apiKey) {
   const url = `${BASE_URL}?cardId=${encodeURIComponent(cardId)}&include_price_history=true&priceHistoryDuration=1y`
-  const res = await fetch(url, { headers: { "x-api-key": apiKey, Accept: "application/json" } })
+
+  let res
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    res = await fetch(url, { headers: { "x-api-key": apiKey, Accept: "application/json" } })
+    if (res.ok) break
+    if (res.status !== 429 || attempt === MAX_ATTEMPTS - 1) break
+    await sleep(RETRY_DELAY_MS[attempt])
+  }
+
   if (!res.ok) {
-    console.error(`JustTCG fetch failed (${res.status}) for ${cardId}`)
+    console.error(`JustTCG fetch failed (${res.status}) for ${cardId} after retries`)
     return null
   }
 
