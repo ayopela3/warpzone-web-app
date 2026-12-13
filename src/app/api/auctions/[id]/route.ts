@@ -24,7 +24,7 @@ export async function GET(
           `SELECT
              a.id, a.seller_id, a.title, a.description, a.category, a.condition, a.rarity, a.image_url,
              a.starting_price, a.current_bid, a.min_bid_increment, a.start_time, a.end_time,
-             a.approval_status,
+             a.approval_status, a.pokemon_card_id, a.pokemon_card_name, a.pokemon_card_image,
              CASE
                WHEN datetime('now') < a.start_time THEN 'upcoming'
                WHEN datetime('now') > a.end_time   THEN 'ended'

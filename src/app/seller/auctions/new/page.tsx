@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useDynamicCategories } from "@/hooks/useDynamicCategories"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -10,10 +10,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ArrowLeft, Gavel, ImagePlus, Loader2, X } from "lucide-react"
+import { ArrowLeft, Gavel, ImagePlus, Loader2, Search, X } from "lucide-react"
 import { toast } from "sonner"
 import { useApp } from "@/components/shared/app-provider"
-import { auctionsApi } from "@/lib/api-client"
+import { auctionsApi, pokemonCardsApi } from "@/lib/api-client"
+import type { PokemonCardSearchResult } from "@/types"
 
 const CONDITION_OPTIONS = [
   { value: "NEW", label: "Brand New" },
@@ -47,6 +48,31 @@ export default function NewAuctionPage() {
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
   const [imageUrls, setImageUrls] = useState<string[]>([])
   const [uploadingImages, setUploadingImages] = useState(false)
+
+  // Pokemon card link (optional — drives the market price-reference chart)
+  const [cardQuery, setCardQuery] = useState("")
+  const [cardResults, setCardResults] = useState<PokemonCardSearchResult[]>([])
+  const [cardSearching, setCardSearching] = useState(false)
+  const [linkedCard, setLinkedCard] = useState<PokemonCardSearchResult | null>(null)
+  const isPokemonCategory = formData.category.toLowerCase().includes("pok")
+  const cardSearchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleCardSearch = (value: string) => {
+    setCardQuery(value)
+    if (cardSearchTimeout.current) clearTimeout(cardSearchTimeout.current)
+    if (value.trim().length < 2) {
+      setCardResults([])
+      return
+    }
+    cardSearchTimeout.current = setTimeout(() => {
+      setCardSearching(true)
+      pokemonCardsApi
+        .search(value)
+        .then((data) => setCardResults(data.success ? data.results ?? [] : []))
+        .catch(() => setCardResults([]))
+        .finally(() => setCardSearching(false))
+    }, 350)
+  }
 
   if (!isAuthenticated || userRole !== "seller") return null
 
@@ -102,6 +128,9 @@ export default function NewAuctionPage() {
         min_bid_increment: parseFloat(formData.min_bid_increment),
         start_time: new Date(formData.start_time).toISOString(),
         end_time: new Date(formData.end_time).toISOString(),
+        pokemon_card_id: linkedCard?.id,
+        pokemon_card_name: linkedCard?.name,
+        pokemon_card_image: linkedCard?.image_small,
       })
       if (data.success) {
         toast.success("Auction created successfully!")
@@ -192,6 +221,71 @@ export default function NewAuctionPage() {
                   placeholder="e.g., Ultra Rare, Secret Rare, Limited Edition"
                 />
               </div>
+
+              {/* ── Pokemon card link (price reference chart) ──────────── */}
+              {isPokemonCategory && (
+                <div className="space-y-2">
+                  <Label htmlFor="card-link">
+                    Link Pokémon Card <span className="text-muted-foreground font-normal">(optional — shows a market price chart to bidders)</span>
+                  </Label>
+                  {linkedCard ? (
+                    <div className="flex items-center gap-3 rounded-lg border border-border p-2">
+                      {linkedCard.image_small && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={linkedCard.image_small} alt={linkedCard.name} className="h-14 w-auto rounded" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate">{linkedCard.name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{linkedCard.set_name}</p>
+                      </div>
+                      <Button type="button" size="sm" variant="ghost" onClick={() => setLinkedCard(null)}>
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          id="card-link"
+                          className="pl-10"
+                          placeholder="Search by card name, e.g. Charizard ex"
+                          value={cardQuery}
+                          onChange={(e) => handleCardSearch(e.target.value)}
+                        />
+                      </div>
+                      {cardSearching && (
+                        <p className="mt-1 text-xs text-muted-foreground">Searching…</p>
+                      )}
+                      {cardResults.length > 0 && (
+                        <div className="mt-1 max-h-64 overflow-y-auto rounded-lg border border-border divide-y divide-border">
+                          {cardResults.map((card) => (
+                            <button
+                              key={card.id}
+                              type="button"
+                              onClick={() => {
+                                setLinkedCard(card)
+                                setCardResults([])
+                                setCardQuery("")
+                              }}
+                              className="flex w-full items-center gap-3 p-2 text-left hover:bg-muted"
+                            >
+                              {card.image_small && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={card.image_small} alt={card.name} className="h-10 w-auto rounded" />
+                              )}
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate">{card.name}</p>
+                                <p className="text-xs text-muted-foreground truncate">{card.set_name}</p>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* ── Description ──────────────────────────────────────── */}
               <div className="space-y-2">

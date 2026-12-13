@@ -10,6 +10,7 @@ export async function POST(request: NextRequest) {
     const {
       title, description, category, condition, rarity, image_url,
       starting_price, min_bid_increment, start_time, end_time,
+      pokemon_card_id, pokemon_card_name, pokemon_card_image,
     } = body
 
     if (!title || !category || !condition || !starting_price || !start_time || !end_time) {
@@ -54,8 +55,8 @@ export async function POST(request: NextRequest) {
         `INSERT INTO auctions
            (id, seller_id, title, description, category, condition, rarity, image_url,
             starting_price, current_bid, min_bid_increment, start_time, end_time, status,
-            approval_status, needs_review)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            approval_status, needs_review, pokemon_card_id, pokemon_card_name, pokemon_card_image)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         auctionId,
@@ -73,7 +74,10 @@ export async function POST(request: NextRequest) {
         end_time,
         "upcoming",
         approvalStatus,
-        needsReview
+        needsReview,
+        pokemon_card_id ?? null,
+        pokemon_card_name ?? null,
+        pokemon_card_image ?? null
       )
       .run()
 

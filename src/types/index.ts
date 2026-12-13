@@ -145,6 +145,26 @@ export type Auction = {
   /** Joined from profiles */
   seller_name: string | null
   business_name: string | null
+  /** Optional link to a pokemontcg.io card, for the price-reference chart */
+  pokemon_card_id?: string | null
+  pokemon_card_name?: string | null
+  pokemon_card_image?: string | null
+}
+
+export type PokemonCardSearchResult = {
+  id: string
+  name: string
+  set_name: string
+  image_small: string
+}
+
+export type PokemonPriceSnapshot = {
+  captured_on: string
+  market_price: number | null
+  low_price: number | null
+  mid_price: number | null
+  high_price: number | null
+  cardmarket_avg: number | null
 }
 
 // ---------------------------------------------------------------------------
