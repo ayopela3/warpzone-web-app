@@ -91,7 +91,10 @@ export async function getCardPriceHistory(cardId: string): Promise<CardPriceHist
   let res = await cache.match(cacheKey)
   if (!res) {
     const upstream = await fetch(url, { headers: { "x-api-key": key, Accept: "application/json" } })
-    if (!upstream.ok) return null
+    if (!upstream.ok) {
+      console.error(`JustTCG price history fetch failed (${upstream.status}) for ${cardId}`)
+      return null
+    }
 
     // Only successful responses are cached — a transient failure (e.g. a
     // rate-limit 429) should retry on the next request, not get stuck.
