@@ -93,10 +93,11 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
           ) : null}
         </div>
 
-        {/* ── Actions — stepper and button share one row once a card
-               has room (sm:+ grid columns); the narrowest 2-up mobile
-               grid keeps them stacked so "Add to Cart" never clips ── */}
-        <div className="mt-auto flex flex-col gap-2 sm:flex-row">
+        {/* ── Actions — always stacked. The grid goes up to 5 columns on
+               wide screens, where each card is narrower than the sm:
+               viewport breakpoint that used to put the stepper and
+               "Add to Cart" on one row, clipping the button label. ── */}
+        <div className="mt-auto flex flex-col gap-2">
           {!outOfStock && (
             <div className="flex h-11 w-fit shrink-0 items-center overflow-hidden rounded border border-border">
               <button
@@ -131,7 +132,7 @@ export function ProductCard({ product, fiatSymbol, onAddToCart }: Props) {
             </Button>
           ) : (
             <Button
-              className="h-11 w-full text-sm sm:flex-1"
+              className="h-11 w-full text-sm"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
