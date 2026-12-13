@@ -315,6 +315,8 @@ export function SellerFeesTab({ fiatSymbol }: Props) {
 
       {/* Fee table */}
       <div className="rounded-lg border border-border overflow-hidden bg-card">
+        <div className="overflow-x-auto">
+        <div className="min-w-[780px]">
         {/* Table header */}
         <div className="grid grid-cols-[auto_auto_1fr_1fr_1fr_1fr_1fr] gap-4 px-5 py-3 bg-muted border-b border-border">
           <span className="w-4" />
@@ -409,6 +411,8 @@ export function SellerFeesTab({ fiatSymbol }: Props) {
             ))}
           </div>
         )}
+        </div>
+        </div>
 
         {/* Show more / less toggle */}
         {fees.length > 10 && (

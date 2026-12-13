@@ -339,15 +339,17 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
           </div>
 
           <Tabs defaultValue="products" className="space-y-6">
-            <TabsList className="grid w-full max-w-5xl grid-cols-7 bg-card p-1">
-              <TabsTrigger value="products" className="data-[state=active]:bg-primary data-[state=active]:text-white">Products</TabsTrigger>
-              <TabsTrigger value="auctions" className="data-[state=active]:bg-primary data-[state=active]:text-white">Auctions</TabsTrigger>
-              <TabsTrigger value="pre-orders" className="data-[state=active]:bg-primary data-[state=active]:text-white">Pre-Orders</TabsTrigger>
-              <TabsTrigger value="orders" className="data-[state=active]:bg-primary data-[state=active]:text-white">Orders</TabsTrigger>
-              <TabsTrigger value="refunds" className="data-[state=active]:bg-primary data-[state=active]:text-white">Refunds</TabsTrigger>
-              <TabsTrigger value="fees" className="data-[state=active]:bg-primary data-[state=active]:text-white">Fees</TabsTrigger>
-              <TabsTrigger value="verification" className="data-[state=active]:bg-primary data-[state=active]:text-white">Verification</TabsTrigger>
-            </TabsList>
+            <div className="max-w-5xl overflow-x-auto">
+              <TabsList className="flex w-max min-w-full md:grid md:grid-cols-7 bg-card p-1">
+                <TabsTrigger value="products" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Products</TabsTrigger>
+                <TabsTrigger value="auctions" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Auctions</TabsTrigger>
+                <TabsTrigger value="pre-orders" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Pre-Orders</TabsTrigger>
+                <TabsTrigger value="orders" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Orders</TabsTrigger>
+                <TabsTrigger value="refunds" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Refunds</TabsTrigger>
+                <TabsTrigger value="fees" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Fees</TabsTrigger>
+                <TabsTrigger value="verification" className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-white">Verification</TabsTrigger>
+              </TabsList>
+            </div>
 
             <TabsContent value="products" className="space-y-4">
               <div className="flex items-center justify-between">
@@ -380,41 +382,45 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
                 </div>
               ) : (
                 <div className="rounded-lg border border-border overflow-hidden bg-card">
-                  <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-10" />
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Product</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Price</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Edit</span>
-                  </div>
-                  <div className="divide-y divide-border">
-                    {products.map((product) => (
-                      <div
-                        key={product.id}
-                        className={`grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors ${product.approval_status === "pending" ? "opacity-70" : ""}`}
-                      >
-                        <div className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-muted flex items-center justify-center">
-                          {product.image_url
-                            ? <Image src={product.image_url} alt={product.name} fill className="object-contain" />
-                            : <Package className="h-5 w-5 text-muted-foreground" />}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground truncate">{product.name}</p>
-                          <p className="text-xs text-muted-foreground">SKU: {product.sku}</p>
-                        </div>
-                        <span className="text-sm text-muted-foreground capitalize">{product.category}{product.rarity ? ` · ${product.rarity}` : ""}</span>
-                        <span className="text-sm font-semibold text-foreground">{fiatSymbol}{product.price.toLocaleString()}</span>
-                        <div>
-                          {product.approval_status === "pending" && <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-xs flex items-center gap-1"><Hourglass className="h-3 w-3" />Pending</Badge>}
-                          {product.approval_status === "approved" && <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30 text-xs flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />Approved</Badge>}
-                          {product.approval_status === "rejected" && <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs flex items-center gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>}
-                        </div>
-                        <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => openEdit(product)}>
-                          <Edit2 className="h-3.5 w-3.5" />
-                        </Button>
+                  <div className="overflow-x-auto">
+                    <div className="min-w-[700px]">
+                      <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-10" />
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Product</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Price</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Edit</span>
                       </div>
-                    ))}
+                      <div className="divide-y divide-border">
+                        {products.map((product) => (
+                          <div
+                            key={product.id}
+                            className={`grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors ${product.approval_status === "pending" ? "opacity-70" : ""}`}
+                          >
+                            <div className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-muted flex items-center justify-center">
+                              {product.image_url
+                                ? <Image src={product.image_url} alt={product.name} fill className="object-contain" />
+                                : <Package className="h-5 w-5 text-muted-foreground" />}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-foreground truncate">{product.name}</p>
+                              <p className="text-xs text-muted-foreground">SKU: {product.sku}</p>
+                            </div>
+                            <span className="text-sm text-muted-foreground capitalize">{product.category}{product.rarity ? ` · ${product.rarity}` : ""}</span>
+                            <span className="text-sm font-semibold text-foreground">{fiatSymbol}{product.price.toLocaleString()}</span>
+                            <div>
+                              {product.approval_status === "pending" && <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-xs flex items-center gap-1"><Hourglass className="h-3 w-3" />Pending</Badge>}
+                              {product.approval_status === "approved" && <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30 text-xs flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />Approved</Badge>}
+                              {product.approval_status === "rejected" && <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs flex items-center gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>}
+                            </div>
+                            <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => openEdit(product)}>
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -452,54 +458,58 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
                 </div>
               ) : (
                 <div className="rounded-lg border border-border overflow-hidden bg-card">
-                  <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-10" />
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Auction</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Starting Bid</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Current Bid</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Ends</span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</span>
-                  </div>
-                  <div className="divide-y divide-border">
-                    {auctions.map((auction) => (
-                      <div
-                        key={auction.id}
-                        className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors"
-                      >
-                        <Link href={`/auctions/${auction.id}`} prefetch={false} className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-amber-500/10 flex items-center justify-center">
-                          {auction.image_url
-                            ? <Image src={auction.image_url} alt={auction.title} fill className="object-contain" />
-                            : <Gavel className="h-5 w-5 text-amber-400" />}
-                        </Link>
-                        <div className="min-w-0">
-                          <Link href={`/auctions/${auction.id}`} prefetch={false} className="text-sm font-semibold text-foreground hover:text-primary transition-colors truncate block">{auction.title}</Link>
-                          <span className="text-xs text-muted-foreground capitalize">{auction.condition}</span>
-                        </div>
-                        <span className="text-sm text-muted-foreground capitalize">{auction.category}</span>
-                        <span className="text-sm font-semibold text-foreground">{fiatSymbol}{(auction.starting_price ?? 0).toLocaleString()}</span>
-                        <span className="text-sm font-bold text-primary">{fiatSymbol}{(auction.current_bid ?? auction.starting_price ?? 0).toLocaleString()}</span>
-                        <span className="text-sm text-muted-foreground">{new Date(auction.end_time).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
-                        <div className="flex items-center gap-1.5">
-                          {auction.approval_status === "pending" && (
-                            <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-xs flex items-center gap-1"><Hourglass className="h-3 w-3" />Pending</Badge>
-                          )}
-                          {auction.approval_status === "rejected" && (
-                            <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs flex items-center gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>
-                          )}
-                          {(!auction.approval_status || auction.approval_status === "approved") && (
-                            <Badge variant={auction.status === "active" ? "default" : "secondary"} className="text-xs">
-                              {auction.status === "active" ? "Live" : auction.status === "upcoming" ? "Upcoming" : "Ended"}
-                            </Badge>
-                          )}
-                          {auction.status === "upcoming" && auction.approval_status !== "pending" && (
-                            <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => openAuctionEdit(auction)}>
-                              <Edit2 className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
-                        </div>
+                  <div className="overflow-x-auto">
+                    <div className="min-w-[780px]">
+                      <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-10" />
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Auction</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Starting Bid</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Current Bid</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Ends</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</span>
                       </div>
-                    ))}
+                      <div className="divide-y divide-border">
+                        {auctions.map((auction) => (
+                          <div
+                            key={auction.id}
+                            className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-muted transition-colors"
+                          >
+                            <Link href={`/auctions/${auction.id}`} prefetch={false} className="relative w-10 h-10 shrink-0 rounded-md overflow-hidden bg-amber-500/10 flex items-center justify-center">
+                              {auction.image_url
+                                ? <Image src={auction.image_url} alt={auction.title} fill className="object-contain" />
+                                : <Gavel className="h-5 w-5 text-amber-400" />}
+                            </Link>
+                            <div className="min-w-0">
+                              <Link href={`/auctions/${auction.id}`} prefetch={false} className="text-sm font-semibold text-foreground hover:text-primary transition-colors truncate block">{auction.title}</Link>
+                              <span className="text-xs text-muted-foreground capitalize">{auction.condition}</span>
+                            </div>
+                            <span className="text-sm text-muted-foreground capitalize">{auction.category}</span>
+                            <span className="text-sm font-semibold text-foreground">{fiatSymbol}{(auction.starting_price ?? 0).toLocaleString()}</span>
+                            <span className="text-sm font-bold text-primary">{fiatSymbol}{(auction.current_bid ?? auction.starting_price ?? 0).toLocaleString()}</span>
+                            <span className="text-sm text-muted-foreground">{new Date(auction.end_time).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
+                            <div className="flex items-center gap-1.5">
+                              {auction.approval_status === "pending" && (
+                                <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-xs flex items-center gap-1"><Hourglass className="h-3 w-3" />Pending</Badge>
+                              )}
+                              {auction.approval_status === "rejected" && (
+                                <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs flex items-center gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>
+                              )}
+                              {(!auction.approval_status || auction.approval_status === "approved") && (
+                                <Badge variant={auction.status === "active" ? "default" : "secondary"} className="text-xs">
+                                  {auction.status === "active" ? "Live" : auction.status === "upcoming" ? "Upcoming" : "Ended"}
+                                </Badge>
+                              )}
+                              {auction.status === "upcoming" && auction.approval_status !== "pending" && (
+                                <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => openAuctionEdit(auction)}>
+                                  <Edit2 className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}

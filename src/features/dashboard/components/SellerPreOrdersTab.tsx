@@ -566,15 +566,17 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
           </div>
         ) : (
           <div className="rounded-lg border border-border overflow-hidden bg-card">
-            {/* Table header */}
-            <div className="grid grid-cols-[3fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pre-Order</span>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Price</span>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Release</span>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Reservations</span>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Details</span>
-            </div>
+            <div className="overflow-x-auto">
+              <div className="min-w-[760px]">
+                {/* Table header */}
+                <div className="grid grid-cols-[3fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-muted border-b border-border">
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pre-Order</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Price</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Release</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Reservations</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Details</span>
+                </div>
 
             <div className="divide-y divide-border">
             {preOrders.map((po) => {
@@ -1011,6 +1013,8 @@ export function SellerPreOrdersTab({ fiatSymbol }: Props) {
                 </div>
               )
             })}
+            </div>
+              </div>
             </div>
           </div>
         )}
