@@ -29,6 +29,14 @@ function apiKey(): string | null {
   return process.env.JUSTTCG_API_KEY || null
 }
 
+// Cloudflare's edge Cache API, used so that several requests for the same
+// card arriving close together (duplicate client fetches, several bidders
+// viewing the same auction) share one upstream call instead of each hitting
+// JustTCG's 10-req/min free-tier limit on their own.
+function edgeCache(): Cache {
+  return (caches as CacheStorage & { default: Cache }).default
+}
+
 function cardImage(tcgplayerId?: string | null): string {
   return tcgplayerId ? `https://tcgplayer-cdn.tcgplayer.com/product/${tcgplayerId}_200w.jpg` : ""
 }
@@ -77,8 +85,26 @@ export async function getCardPriceHistory(cardId: string): Promise<CardPriceHist
   if (!key) return null
 
   const url = `${BASE_URL}?cardId=${encodeURIComponent(cardId)}&include_price_history=true&priceHistoryDuration=1y`
-  const res = await fetch(url, { headers: { "x-api-key": key, Accept: "application/json" } })
-  if (!res.ok) return null
+  const cache = edgeCache()
+  const cacheKey = new Request(url, { method: "GET" })
+
+  let res = await cache.match(cacheKey)
+  if (!res) {
+    const upstream = await fetch(url, { headers: { "x-api-key": key, Accept: "application/json" } })
+    if (!upstream.ok) {
+      console.error(`JustTCG price history fetch failed (${upstream.status}) for ${cardId}`)
+      return null
+    }
+
+    // Only successful responses are cached — a transient failure (e.g. a
+    // rate-limit 429) should retry on the next request, not get stuck.
+    const body = await upstream.text()
+    res = new Response(body, {
+      status: 200,
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
+    })
+    await cache.put(cacheKey, res.clone())
+  }
 
   const data = (await res.json()) as { data?: JustTcgCard[] }
   const card = data.data?.[0]
