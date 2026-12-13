@@ -54,6 +54,7 @@ export function AuctionCard({ auction, fiatSymbol, isAuthenticated, onJoin }: Pr
 
   return (
     <Card className="card-interactive overflow-hidden py-0">
+      <Link href={`/auctions/${auction.id}`} prefetch={false} className="block">
       <div className="relative flex h-48 items-center justify-center overflow-hidden bg-muted">
         {auction.image_url ? (
           <Image src={auction.image_url} alt={auction.title} fill className="object-contain" />
@@ -89,6 +90,7 @@ export function AuctionCard({ auction, fiatSymbol, isAuthenticated, onJoin }: Pr
           {auction.business_name ?? auction.seller_name ?? "Unknown seller"}
         </CardDescription>
       </CardHeader>
+      </Link>
 
       <CardContent className="pb-5 space-y-3">
         <div className="flex items-center justify-between">
@@ -119,8 +121,10 @@ export function AuctionCard({ auction, fiatSymbol, isAuthenticated, onJoin }: Pr
             <ArrowUpRight className="ml-2 h-4 w-4" />
           </Button>
         ) : (
-          <Button className="w-full mt-2" disabled>
-            Auction Ended
+          <Button className="w-full mt-2" variant="outline" asChild>
+            <Link href={`/auctions/${auction.id}`} prefetch={false}>
+              View Results <ArrowUpRight className="ml-2 h-4 w-4" />
+            </Link>
           </Button>
         )}
       </CardContent>
