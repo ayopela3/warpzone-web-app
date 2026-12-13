@@ -145,7 +145,7 @@ export type Auction = {
   /** Joined from profiles */
   seller_name: string | null
   business_name: string | null
-  /** Optional link to a pokemontcg.io card, for the price-reference chart */
+  /** Optional link to a JustTCG card, for the price-reference chart */
   pokemon_card_id?: string | null
   pokemon_card_name?: string | null
   pokemon_card_image?: string | null

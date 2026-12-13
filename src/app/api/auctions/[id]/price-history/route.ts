@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-import { getCurrentCardPricing } from "@/lib/pokemontcg"
+import { getCardPriceHistory } from "@/lib/justtcg"
 
 // ---------------------------------------------------------------------------
 // GET /api/auctions/[id]/price-history
 // Public. Returns the stored daily price snapshots for the Pokemon card an
 // auction is linked to, so bidders can see market value alongside the bid.
-// If today has no snapshot yet, fetches the current price from pokemontcg.io
-// once and stores it — this is how history accumulates, one day at a time.
+// If today has no snapshot yet, fetches up to a year of real history from
+// JustTCG once and backfills it — later views that same day are served
+// entirely from our own table, since JustTCG's free tier caps at 100
+// calls/day shared across the whole app.
 // ---------------------------------------------------------------------------
 export async function GET(
   request: NextRequest,
@@ -46,31 +48,27 @@ export async function GET(
       .first<{ id: string }>()
 
     if (!todaySnapshot) {
-      // Best-effort: a failure to reach pokemontcg.io just means no new
-      // snapshot today — the history we already have is still returned.
+      // Best-effort: a failure to reach JustTCG just means no new data this
+      // call — whatever history we already have is still returned below.
       try {
-        const pricing = await getCurrentCardPricing(cardId)
-        if (pricing) {
-          await db
-            .prepare(
-              `INSERT OR IGNORE INTO pokemon_price_snapshots
-                 (id, pokemon_card_id, captured_on, market_price, low_price, mid_price, high_price, cardmarket_avg)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-            )
-            .bind(
-              crypto.randomUUID(),
-              cardId,
-              today,
-              pricing.marketPrice,
-              pricing.lowPrice,
-              pricing.midPrice,
-              pricing.highPrice,
-              pricing.cardmarketAvg,
-            )
-            .run()
+        const history = await getCardPriceHistory(cardId)
+        if (history) {
+          const points = new Map(history.points.map((p) => [p.date, p.price]))
+          if (history.currentPrice != null) points.set(today, history.currentPrice)
+
+          const inserts = Array.from(points, ([date, price]) =>
+            db
+              .prepare(
+                `INSERT OR IGNORE INTO pokemon_price_snapshots
+                   (id, pokemon_card_id, captured_on, market_price)
+                 VALUES (?, ?, ?, ?)`
+              )
+              .bind(crypto.randomUUID(), cardId, date, price)
+          )
+          if (inserts.length > 0) await db.batch(inserts)
         }
       } catch (fetchError) {
-        console.error("pokemontcg.io snapshot fetch failed:", fetchError)
+        console.error("JustTCG price history fetch failed:", fetchError)
       }
     }
 

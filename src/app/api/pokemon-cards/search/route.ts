@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
 import { requireSeller, authErrorResponse } from "@/lib/auth"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
-import { searchPokemonCards } from "@/lib/pokemontcg"
+import { searchPokemonCards } from "@/lib/justtcg"
 
 // ---------------------------------------------------------------------------
 // GET /api/pokemon-cards/search?q=charizard
-// Seller/admin-only lookup against pokemontcg.io, used when creating or
-// editing an auction to link it to a specific print for the price chart.
+// Seller/admin-only lookup against JustTCG, used when creating or editing an
+// auction to link it to a specific print for the price chart. Rate-limited
+// tighter than usual since JustTCG's own free-tier cap is 10 req/min total.
 // ---------------------------------------------------------------------------
 export async function GET(request: NextRequest) {
   const db = await getDb()
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
 
     const rateLimitResult = await rateLimit(request, `pokemon-card-search:${user.userId}:${getClientIP(request)}`, {
       windowMs: 60 * 1000,
-      maxRequests: 20,
+      maxRequests: 8,
     })
     if (!rateLimitResult.success) return createRateLimitResponse(rateLimitResult)
 

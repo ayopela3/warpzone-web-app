@@ -69,7 +69,7 @@ export function PriceHistoryChart({ snapshots, fiatSymbol }: Props) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <p className="text-sm font-semibold text-foreground">Market Price Reference</p>
-          <p className="text-xs text-muted-foreground">Ungraded · TCGplayer via pokemontcg.io</p>
+          <p className="text-xs text-muted-foreground">Ungraded · TCGplayer via JustTCG</p>
         </div>
         <div className="flex gap-1 rounded-md border border-border p-0.5">
           {RANGES.map((r) => (
