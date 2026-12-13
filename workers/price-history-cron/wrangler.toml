@@ -1,0 +1,20 @@
+name = "warpzone-price-history-cron"
+main = "index.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Runs once a day, off-peak (20:00 UTC ~= 4am Philippines time).
+# Separate from the main web app worker so its calls to JustTCG come from
+# a scheduled background job instead of live page requests - JustTCG's
+# free tier appears to rate-limit by source IP, and Cloudflare Workers'
+# shared egress IPs can be throttled by unrelated tenants' traffic
+# regardless of our own usage. Moving this off the request path means a
+# transient 429 here just delays today's backfill, it never breaks a
+# page load.
+[triggers]
+crons = ["0 20 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "warpzone"
+database_id = "c339931b-53c8-48fa-a271-aae6bf51ac8a"
