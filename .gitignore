@@ -54,3 +54,6 @@ next-env.d.ts
 *.db
 *.sqlite
 *.sqlite3
+
+# database backups/exports (contain real user data — never commit)
+backups/
