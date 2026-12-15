@@ -24,8 +24,8 @@ export default function SellerPendingPage() {
           <div className="flex items-start gap-3">
             <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
             <div>
-              <p className="text-sm font-bold text-foreground">Account created</p>
-              <p className="text-xs text-muted-foreground">Your credentials have been saved.</p>
+              <p className="text-sm font-bold text-foreground">Application received</p>
+              <p className="text-xs text-muted-foreground">Your business details have been saved.</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
