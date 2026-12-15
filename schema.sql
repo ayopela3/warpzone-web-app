@@ -6,6 +6,11 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- One account per mailbox, case-insensitively: the UNIQUE above is
+-- case-sensitive, so without this "A@x.com" and "a@x.com" are two accounts.
+-- Also backs the lower(email) lookups in the auth routes.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users(lower(email));
+
 -- Profiles table
 CREATE TABLE IF NOT EXISTS profiles (
   id TEXT PRIMARY KEY,
@@ -407,6 +412,10 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   path        TEXT,                  -- API path being rate limited
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Matches the (identifier, timestamp) filter used by every rate-limit query.
+CREATE INDEX IF NOT EXISTS idx_rate_limits_identifier_ts
+  ON rate_limits(identifier, timestamp);
 
 CREATE INDEX IF NOT EXISTS idx_rate_limits_identifier ON rate_limits(identifier);
 CREATE INDEX IF NOT EXISTS idx_rate_limits_timestamp ON rate_limits(timestamp);

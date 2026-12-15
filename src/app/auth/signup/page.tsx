@@ -8,6 +8,7 @@ import { Eye, EyeOff } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useApp } from "@/components/shared/app-provider"
+import { suggestEmailCorrection } from "@/lib/email"
 
 export default function SignUpPage() {
   const router = useRouter()
@@ -20,6 +21,10 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
 
+  // Catches mistyped provider domains (gmail.con) before the address becomes
+  // the account's permanent login identity.
+  const emailSuggestion = suggestEmailCorrection(email)
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     setLoading(true)
@@ -31,8 +36,9 @@ export default function SignUpPage() {
       return
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters")
+    // Must match the API, which rejects anything shorter than 8.
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters")
       setLoading(false)
       return
     }
@@ -76,10 +82,25 @@ export default function SignUpPage() {
                   id="email"
                   type="email"
                   placeholder="you@example.com"
+                  autoComplete="email"
+                  aria-describedby={emailSuggestion ? "email-suggestion" : undefined}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
+                {emailSuggestion && (
+                  <p id="email-suggestion" className="text-sm text-amber-600">
+                    Did you mean{" "}
+                    <button
+                      type="button"
+                      onClick={() => setEmail(emailSuggestion)}
+                      className="font-bold underline underline-offset-2"
+                    >
+                      {emailSuggestion}
+                    </button>
+                    ?
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">

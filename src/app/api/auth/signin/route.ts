@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs"
 import { getDb } from "@/lib/db"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
 import { signCookieValue } from "@/lib/cookie-sign"
+import { normalizeEmail } from "@/lib/email"
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 5 attempts per minute per IP
@@ -17,7 +18,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { email, password } = body
+    const { password } = body
+
+    // Match the canonical form stored by signup, so case and stray whitespace
+    // in the sign-in field never look like "no such account".
+    const email = normalizeEmail(body.email)
 
     const db = await getDb()
     if (!db) {
@@ -29,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     // Find user by email
     const user = (await db
-      .prepare("SELECT id, email, password_hash FROM users WHERE email = ?")
+      .prepare("SELECT id, email, password_hash FROM users WHERE lower(email) = ?")
       .bind(email)
       .first()) as { id: string; email: string; password_hash: string } | null
 
