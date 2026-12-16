@@ -9,24 +9,40 @@ import type { AdminUser, Auction, Order, OrderStatus, PokemonCardSearchResult, P
 // helpers
 // ---------------------------------------------------------------------------
 
+type UnauthorizedHandler = () => void
+
+let onUnauthorized: UnauthorizedHandler | null = null
+
+/**
+ * Register what should happen when the API says 401 — in practice, the app
+ * provider clearing client auth state and sending the user to sign in.
+ *
+ * Without this the client could keep a signed-in-looking UI for days after
+ * the session had expired, with every action failing quietly.
+ */
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  onUnauthorized = handler
+}
+
 async function apiFetch<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
-  const res = await fetch(input, init)
+  // Cookies are the credential; send them on every call.
+  const res = await fetch(input, { credentials: "same-origin", ...init })
+
+  if (res.status === 401) {
+    onUnauthorized?.()
+  }
+
   const data = await res.json() as T
   return data
 }
 
-/** apiFetch variant that attaches the stored session token as a Bearer header. */
+/**
+ * Calls that need a signed-in user. The session now travels in an httpOnly
+ * cookie rather than a Bearer header read from localStorage, so this is
+ * apiFetch — kept as a separate name to mark intent at the call sites.
+ */
 function authFetch<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
-  const sessionId = typeof window !== "undefined"
-    ? (localStorage.getItem("warpzone-session-id") ?? "")
-    : ""
-  return apiFetch<T>(input, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${sessionId}`,
-      ...(init?.headers ?? {}),
-    },
-  })
+  return apiFetch<T>(input, init)
 }
 
 // ---------------------------------------------------------------------------
