@@ -10,6 +10,7 @@ import { User, Lock, MapPin, Phone, Building2, Loader2, CheckCircle2, QrCode, Up
 import { toast } from "sonner"
 import { useApp } from "@/components/shared/app-provider"
 import { sellerOrdersApi } from "@/lib/api-client"
+import { ChangeEmailForm } from "@/features/dashboard/components/ChangeEmailForm"
 
 type ProfileForm = {
   full_name: string
@@ -233,11 +234,12 @@ export default function SettingsPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="flex items-center justify-between py-2">
+            <div className="space-y-3 py-2">
               <div>
                 <p className="text-sm text-muted-foreground">Email address</p>
                 <p className="font-medium text-foreground">{email}</p>
               </div>
+              <ChangeEmailForm currentEmail={email} />
             </div>
             <div className="border-t border-border" />
             <div className="flex items-center justify-between py-2">

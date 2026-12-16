@@ -9,3 +9,9 @@ COOKIE_SECRET=
 
 # JustTCG pricing API.
 JUSTTCG_API_KEY=
+
+# Base URL for links in emails (password reset, email change). Optional:
+# production defaults to https://warpzone.shop. Set it for the local preview,
+# which runs as production, or emailed links will point at the live site.
+#   APP_URL=http://localhost:8788
+APP_URL=
