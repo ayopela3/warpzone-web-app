@@ -112,9 +112,9 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
   useEffect(() => { fetchProducts() }, [fetchProducts])
   useEffect(() => { fetchAuctions() }, [fetchAuctions])
   useEffect(() => {
-    const sessionId = localStorage.getItem("warpzone-session-id")
-    if (!sessionId) return
-    fetch("/api/seller/stats", { headers: { Authorization: `Bearer ${sessionId}` } })
+    // The session travels in an httpOnly cookie, which fetch sends on
+    // same-origin requests; there is no token to look up first.
+    fetch("/api/seller/stats", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((d: { success: boolean; stats?: SellerStats }) => {
         if (d.success && d.stats) setSellerStats(d.stats)
@@ -137,9 +137,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
 
   // Fetch seller profile to check QR
   useEffect(() => {
-    const sessionId = localStorage.getItem("warpzone-session-id")
-    if (!sessionId) return
-    fetch("/api/seller/payment-qr", { headers: { Authorization: `Bearer ${sessionId}` } })
+    fetch("/api/seller/payment-qr", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((d: { success: boolean; payment_qr_url?: string | null; full_name?: string; business_name?: string | null }) => {
         if (d.success) {
@@ -155,9 +153,7 @@ export function SellerDashboard({ userId, fiatSymbol }: Props) {
 
   // Fetch verification status for the header badge (independent of the Verification tab mounting)
   useEffect(() => {
-    const sessionId = localStorage.getItem("warpzone-session-id")
-    if (!sessionId) return
-    fetch("/api/seller/verification", { headers: { Authorization: `Bearer ${sessionId}` } })
+    fetch("/api/seller/verification", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((d: { success: boolean; verificationStatus?: string }) => {
         if (d.success) setIsVerified(d.verificationStatus === "verified")

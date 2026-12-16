@@ -1,0 +1,11 @@
+# Local Worker variables. Copy to .dev.vars (gitignored) and fill in.
+# In production these are Worker secrets: `npx wrangler secret put <NAME>`.
+
+# Signs the wz_role cookie the Edge middleware trusts for route guarding.
+# REQUIRED in production: without it, verification fails closed and every
+# role-guarded page treats the visitor as a guest. Generate with:
+#   openssl rand -hex 32
+COOKIE_SECRET=
+
+# JustTCG pricing API.
+JUSTTCG_API_KEY=

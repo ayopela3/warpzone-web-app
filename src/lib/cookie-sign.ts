@@ -4,16 +4,38 @@
  * Cookie value format: `<payload>.<base64url-signature>`
  *
  * The signature covers `payload` using `COOKIE_SECRET` from env.
- * If the secret is missing (local dev without .env.local) the cookie is
- * still set but verification always returns null — this keeps local dev
- * working while ensuring production cannot be spoofed.
+ *
+ * Fail-closed rule: a missing secret is a development convenience, never a
+ * production one. Without it, `verifyCookieValue` previously returned the
+ * payload unverified, so anyone could hand-write `wz_role=admin` and walk
+ * past the Edge route guard in `src/middleware.ts`. In production a missing
+ * secret now makes every verification fail instead.
  */
 
 const ALGORITHM = { name: "HMAC", hash: "SHA-256" }
 
 /**
+ * True only outside production. Local `next dev` has no Worker secrets, so
+ * the unsigned fallback keeps it usable; a deployed Worker never qualifies.
+ */
+function devFallbackAllowed(): boolean {
+  return process.env.NODE_ENV !== "production"
+}
+
+let missingSecretWarned = false
+
+function warnMissingSecret(): void {
+  if (missingSecretWarned) return
+  missingSecretWarned = true
+  console.error(
+    "COOKIE_SECRET is not set. Role cookies cannot be verified, so every " +
+      "role-guarded route will be treated as guest. Set it with `wrangler secret put COOKIE_SECRET`.",
+  )
+}
+
+/**
  * Import the COOKIE_SECRET as a CryptoKey.
- * Returns null if the env var is not set (dev/test fallback).
+ * Returns null if the env var is not set.
  */
 async function getKey(): Promise<CryptoKey | null> {
   const secret = process.env.COOKIE_SECRET
@@ -34,11 +56,15 @@ function b64urlEncode(buf: ArrayBuffer): string {
 
 /**
  * Sign a payload string and return `<payload>.<signature>`.
- * If COOKIE_SECRET is unset, returns the payload unsigned (dev mode).
+ * With no secret configured the payload is returned unsigned — which only
+ * verifies in development, where the same fallback applies.
  */
 export async function signCookieValue(payload: string): Promise<string> {
   const key = await getKey()
-  if (!key) return payload // dev fallback — no secret configured
+  if (!key) {
+    warnMissingSecret()
+    return payload
+  }
 
   const enc = new TextEncoder()
   const sigBuf = await crypto.subtle.sign(ALGORITHM, key, enc.encode(payload))
@@ -48,16 +74,17 @@ export async function signCookieValue(payload: string): Promise<string> {
 
 /**
  * Verify a signed cookie value and return the original payload.
- * Returns null if the signature is invalid or missing.
- *
- * In dev mode (no COOKIE_SECRET) the value is returned as-is so the
- * app still functions — only the security guarantee is missing.
+ * Returns null if the signature is missing, malformed or does not match —
+ * and, in production, if no secret is configured at all.
  */
 export async function verifyCookieValue(signed: string): Promise<string | null> {
   const key = await getKey()
   if (!key) {
-    // Dev mode: no secret, accept unsigned value as-is
-    // Strip any trailing ".xxx" that might exist from a previous signed env
+    warnMissingSecret()
+    if (!devFallbackAllowed()) return null
+
+    // Development only: accept the unsigned value, stripping any trailing
+    // ".xxx" left over from a previously signed environment.
     const dotIdx = signed.lastIndexOf(".")
     return dotIdx === -1 ? signed : signed.slice(0, dotIdx)
   }
