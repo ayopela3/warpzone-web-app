@@ -1,22 +1,30 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Eye, EyeOff } from "lucide-react"
+import { AlertCircle, Eye, EyeOff } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useApp } from "@/components/shared/app-provider"
+import { safeNextPath } from "@/lib/safe-redirect"
 
-export default function SignInPage() {
+const SUPPORT_EMAIL = "warpzone_ph@proton.me"
+
+function SignInForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { signIn } = useApp()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+
+  // Where the user was headed before they were asked to sign in. Validated,
+  // so a crafted link cannot turn this page into an open redirect.
+  const next = safeNextPath(searchParams.get("next"))
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -26,15 +34,22 @@ export default function SignInPage() {
     const result = await signIn(email, password)
 
     if (result.success) {
+      // Finish the profile first if it is empty, then carry on to wherever
+      // they were going — a half-finished checkout, usually.
       if (result.profileComplete === false) {
-        router.push("/auth/complete-profile")
+        const query = next === "/" ? "" : `?next=${encodeURIComponent(next)}`
+        router.push(`/auth/complete-profile${query}`)
       } else {
-        router.push("/")
+        router.push(next)
       }
-    } else {
-      setError(result.error || "Sign in failed")
+      return
     }
 
+    setError(
+      result.retryAfter
+        ? `Too many attempts. Try again in ${result.retryAfter} second${result.retryAfter === 1 ? "" : "s"}.`
+        : result.error || "Sign in failed",
+    )
     setLoading(false)
   }
 
@@ -46,10 +61,14 @@ export default function SignInPage() {
             <CardTitle className="text-2xl font-black">Sign in</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {error && (
-                <div className="rounded-lg bg-red-50 p-3 text-sm font-bold text-red-700">
-                  {error}
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -60,6 +79,9 @@ export default function SignInPage() {
                 <Input
                   id="email"
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoFocus
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -75,6 +97,7 @@ export default function SignInPage() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -84,7 +107,8 @@ export default function SignInPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     tabIndex={-1}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -102,10 +126,26 @@ export default function SignInPage() {
                   Sign up
                 </Link>
               </p>
+
+              <p className="text-center text-xs text-muted-foreground">
+                Forgot your password?{" "}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-foreground">
+                  Email us
+                </a>{" "}
+                and we&apos;ll get you back in.
+              </p>
             </form>
           </CardContent>
         </Card>
       </div>
     </div>
+  )
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <SignInForm />
+    </Suspense>
   )
 }

@@ -1,15 +1,27 @@
 import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import { getDb } from "@/lib/db"
-import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
+import { rateLimit, getClientIP, createRateLimitResponse, recordRateLimitHit } from "@/lib/rate-limit"
 import { normalizeEmail, isValidEmail } from "@/lib/email"
+import { applyAuthCookies, SESSION_TTL_SECONDS } from "@/lib/session-cookies"
+/**
+ * Accounts created per address per hour. Counted on creation only, so a
+ * mistyped email or a short password never uses one up, and shaped by what
+ * it actually prevents: bulk account creation, not a family of three signing
+ * up from one connection.
+ */
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000
+const SIGNUP_MAX_ACCOUNTS = 5
+
 export async function POST(request: NextRequest) {
   try {
-    // Rate limiting: 3 signups per minute per IP
     const clientIP = getClientIP(request)
-    const rateLimitResult = await rateLimit(request, `signup:${clientIP}`, {
-      windowMs: 60 * 1000, // 1 minute
-      maxRequests: 3,
+    const signupKey = `signup:${clientIP}`
+
+    const rateLimitResult = await rateLimit(request, signupKey, {
+      windowMs: SIGNUP_WINDOW_MS,
+      maxRequests: SIGNUP_MAX_ACCOUNTS,
+      consume: false,
     })
 
     if (!rateLimitResult.success) {
@@ -74,7 +86,34 @@ export async function POST(request: NextRequest) {
       .bind(profileId, userId, "", "", "", "", "", "", "regular-user")
       .run()
 
-    return NextResponse.json({ success: true })
+    await recordRateLimitHit(request, signupKey)
+
+    /**
+     * Sign the new account in here rather than making the page call
+     * /api/auth/signin straight afterwards. That second call had its own
+     * rate limit, so a busy address could create the account and then refuse
+     * the sign-in — leaving someone holding an account they appeared not to
+     * have, told only that "sign in failed".
+     */
+    const sessionId = crypto.randomUUID()
+    const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString()
+
+    await db
+      .prepare(
+        "INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, datetime('now'))",
+      )
+      .bind(sessionId, userId, expiresAt)
+      .run()
+
+    const response = NextResponse.json({
+      success: true,
+      sessionId,
+      userId,
+      userRole: "regular-user",
+      profileComplete: false,
+    })
+
+    return applyAuthCookies(response, request, { sessionId, role: "regular-user" })
   } catch (error) {
     console.error("Signup error:", error)
     return NextResponse.json({ success: false, error: "Failed to create account" }, { status: 500 })

@@ -1,28 +1,97 @@
 import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import { getDb } from "@/lib/db"
-import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
+import {
+  rateLimit,
+  getClientIP,
+  createRateLimitResponse,
+  recordRateLimitHit,
+  clearRateLimit,
+} from "@/lib/rate-limit"
 import { applyAuthCookies, SESSION_TTL_SECONDS } from "@/lib/session-cookies"
 import { normalizeEmail } from "@/lib/email"
+/**
+ * Rate limiting here guards accounts, not addresses in a building.
+ *
+ * It used to be 5 requests per minute per IP, counting successes. Behind
+ * carrier-grade NAT or one shop's wifi that is a handful of ordinary people
+ * signing in before everyone on that address is locked out for a minute —
+ * while a password sprayer spread across many addresses sailed past. Now only
+ * failures count: an account takes 5 wrong passwords per 15 minutes, an
+ * address 20 across all accounts per 5 minutes as an abuse ceiling, and a
+ * correct password clears the account's record entirely.
+ */
+const PAIR_WINDOW_MS = 15 * 60 * 1000
+const PAIR_MAX_FAILURES = 5
+const ACCOUNT_WINDOW_MS = 60 * 60 * 1000
+const ACCOUNT_MAX_FAILURES = 30
+const IP_WINDOW_MS = 5 * 60 * 1000
+const IP_MAX_FAILURES = 20
+
 export async function POST(request: NextRequest) {
   try {
-    // Rate limiting: 5 attempts per minute per IP
-    const clientIP = getClientIP(request)
-    const rateLimitResult = await rateLimit(request, `signin:${clientIP}`, {
-      windowMs: 60 * 1000, // 1 minute
-      maxRequests: 5,
-    })
-
-    if (!rateLimitResult.success) {
-      return createRateLimitResponse(rateLimitResult)
+    let body: { email?: unknown; password?: unknown }
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Invalid request" },
+        { status: 400 },
+      )
     }
 
-    const body = await request.json()
-    const { password } = body
+    const password = typeof body.password === "string" ? body.password : ""
 
     // Match the canonical form stored by signup, so case and stray whitespace
     // in the sign-in field never look like "no such account".
     const email = normalizeEmail(body.email)
+
+    // Malformed submissions are refused without spending anyone's allowance.
+    if (!email || !password) {
+      return NextResponse.json(
+        { success: false, error: "Email and password are required" },
+        { status: 400 },
+      )
+    }
+
+    const clientIP = getClientIP(request)
+
+    // The strict limit is per account *and* address. Keying it on the account
+    // alone would let anyone who knows an email lock its owner out for a
+    // quarter of an hour; keying it on the address alone is the shared-wifi
+    // problem. The looser per-account limit still catches an attempt spread
+    // across many addresses.
+    const pairKey = `signin:${email}:${clientIP}`
+    const accountKey = `signin-acct:${email}`
+    const ipKey = `signin-ip:${clientIP}`
+
+    // Checked, not spent: see the note above.
+    const pairLimit = await rateLimit(request, pairKey, {
+      windowMs: PAIR_WINDOW_MS,
+      maxRequests: PAIR_MAX_FAILURES,
+      consume: false,
+    })
+    if (!pairLimit.success) return createRateLimitResponse(pairLimit)
+
+    const accountLimit = await rateLimit(request, accountKey, {
+      windowMs: ACCOUNT_WINDOW_MS,
+      maxRequests: ACCOUNT_MAX_FAILURES,
+      consume: false,
+    })
+    if (!accountLimit.success) return createRateLimitResponse(accountLimit)
+
+    const ipLimit = await rateLimit(request, ipKey, {
+      windowMs: IP_WINDOW_MS,
+      maxRequests: IP_MAX_FAILURES,
+      consume: false,
+    })
+    if (!ipLimit.success) return createRateLimitResponse(ipLimit)
+
+    const recordFailure = async () => {
+      await recordRateLimitHit(request, pairKey)
+      await recordRateLimitHit(request, accountKey)
+      await recordRateLimitHit(request, ipKey)
+    }
 
     const db = await getDb()
     if (!db) {
@@ -39,6 +108,7 @@ export async function POST(request: NextRequest) {
       .first()) as { id: string; email: string; password_hash: string } | null
 
     if (!user) {
+      await recordFailure()
       return NextResponse.json(
         { success: false, error: "Invalid credentials" },
         { status: 401 },
@@ -48,6 +118,7 @@ export async function POST(request: NextRequest) {
     // Verify password
     const isValidPassword = bcrypt.compareSync(password, user.password_hash)
     if (!isValidPassword) {
+      await recordFailure()
       return NextResponse.json(
         { success: false, error: "Invalid credentials" },
         { status: 401 },
@@ -82,6 +153,10 @@ export async function POST(request: NextRequest) {
       .bind(user.id)
       .first()) as { full_name: string | null } | null
     const profileComplete = !!(profileDetails?.full_name?.trim())
+
+    // The password was right: forget any earlier fumbles on this account.
+    await clearRateLimit(pairKey)
+    await clearRateLimit(accountKey)
 
     // Create session
     const sessionId = crypto.randomUUID()
