@@ -387,8 +387,13 @@ export const ordersApi = {
     payment_proof_url?: string
     /** Store-specific voucher code to redeem against this seller's order */
     promo_code?: string
+    /**
+     * One key per order attempt, resent on retry. The payment happens before
+     * this call, so a retry must not be able to create a second order.
+     */
+    idempotency_key?: string
   }) =>
-    apiFetch<{ success: boolean; orderId?: string; discountAmount?: number; total?: number; error?: string }>("/api/orders", {
+    apiFetch<{ success: boolean; orderId?: string; discountAmount?: number; total?: number; duplicate?: boolean; error?: string }>("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

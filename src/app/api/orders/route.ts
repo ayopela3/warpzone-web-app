@@ -116,9 +116,39 @@ export async function POST(request: NextRequest) {
       notes?: string
       payment_proof_url?: string
       promo_code?: string
+      idempotency_key?: string
     }
 
     const { items, fulfillment_type, notes, payment_proof_url, promo_code } = body
+
+    /**
+     * Checkout is pay-first, so a retry of this request is a retry of an
+     * order the customer has already paid for. The browser sends the same key
+     * for every attempt at one order; if that key already made an order, hand
+     * that one back rather than charging stock twice.
+     */
+    const idempotencyKey = typeof body.idempotency_key === "string" && body.idempotency_key.length > 0
+      ? body.idempotency_key.slice(0, 64)
+      : null
+
+    const findExistingOrder = async () => {
+      if (!idempotencyKey || !db) return null
+      return db
+        .prepare("SELECT id, total, discount_amount FROM orders WHERE user_id = ? AND idempotency_key = ? LIMIT 1")
+        .bind(session.userId, idempotencyKey)
+        .first<{ id: string; total: number; discount_amount: number | null }>()
+    }
+
+    const existingOrder = await findExistingOrder()
+    if (existingOrder) {
+      return NextResponse.json({
+        success: true,
+        orderId: existingOrder.id,
+        total: existingOrder.total,
+        discountAmount: existingOrder.discount_amount ?? 0,
+        duplicate: true,
+      })
+    }
 
     if (!items?.length) {
       return NextResponse.json({ success: false, error: "Order must have at least one item" }, { status: 400 })
@@ -415,12 +445,32 @@ export async function POST(request: NextRequest) {
     try {
       await db
         .prepare(
-          `INSERT INTO orders (id, user_id, seller_id, status, total, fulfillment_type, notes, payment_proof_url, promo_code_id, discount_amount, created_at, updated_at)
-           VALUES (?, ?, ?, 'payment_submitted', ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
+          `INSERT INTO orders (id, user_id, seller_id, status, total, fulfillment_type, notes, payment_proof_url, promo_code_id, discount_amount, idempotency_key, created_at, updated_at)
+           VALUES (?, ?, ?, 'payment_submitted', ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
         )
-        .bind(orderId, session.userId, sellerId, finalTotal, fulfillment_type, notes ?? null, payment_proof_url, appliedPromoCodeId, discountAmount)
+        .bind(orderId, session.userId, sellerId, finalTotal, fulfillment_type, notes ?? null, payment_proof_url, appliedPromoCodeId, discountAmount, idempotencyKey)
         .run()
     } catch (e) {
+      /**
+       * Two attempts can race past the lookup above and arrive here together.
+       * The unique index decides which one wins; the loser returns the
+       * winner's order rather than an error, because from the customer's side
+       * both are the same single payment.
+       */
+      const raced = await findExistingOrder()
+      if (raced) {
+        // This attempt's own row never landed; only its stock holds need releasing.
+        orderId = null
+        await cleanupPartialOrder()
+        return NextResponse.json({
+          success: true,
+          orderId: raced.id,
+          total: raced.total,
+          discountAmount: raced.discount_amount ?? 0,
+          duplicate: true,
+        })
+      }
+
       console.error(`[Order Create] Failed to insert order. userId: ${session.userId}, sellerId: ${sellerId}`)
       throw new Error(`Order insert failed: ${e instanceof Error ? e.message : String(e)}`)
     }
