@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner"
 import { useApp } from "@/components/shared/app-provider"
 import { ordersApi, promoCodesApi } from "@/lib/api-client"
+import { saveCheckoutDraft, loadCheckoutDraft, clearCheckoutDraft } from "@/lib/checkout-draft"
 import type { FulfillmentType, CartItem } from "@/types"
 
 type Step = "review" | "payment" | "confirmed"
@@ -30,7 +31,7 @@ type SellerGroup = {
 
 export default function CheckoutPage() {
   const router = useRouter()
-  const { cartItems, fiatSymbol, isAuthenticated, userId, removeFromCart } = useApp()
+  const { cartItems, fiatSymbol, isAuthenticated, authResolved, userId, removeFromCart, refreshSession } = useApp()
 
   const [step, setStep] = useState<Step>("review")
   const [fulfillment, setFulfillment] = useState<FulfillmentType>("pickup")
@@ -55,15 +56,31 @@ export default function CheckoutPage() {
   /** IDs of items the user has selected for this checkout */
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(cartItems.map((i) => i.id)))
 
+  /**
+   * One key per order attempt. It survives a reload or a re-sign-in with the
+   * draft, so retrying a payment that already went through returns the order
+   * that exists instead of creating a second one.
+   */
+  const attemptKeyRef = useRef<string>("")
+  const draftRestoredRef = useRef(false)
+
+  const newAttemptKey = () => {
+    attemptKeyRef.current = crypto.randomUUID()
+    return attemptKeyRef.current
+  }
+
   useEffect(() => {
-    if (!isAuthenticated) {
+    // authResolved gates this: on a cold load the provider has not heard back
+    // from the server yet, and bouncing on that first paint would throw a
+    // signed-in customer out of their own checkout.
+    if (authResolved && !isAuthenticated) {
       router.push(`/auth/signin?next=/checkout`)
       return
     }
     if (cartItems.length === 0 && step === "review") {
       router.push("/cart")
     }
-  }, [isAuthenticated, cartItems.length, step, router])
+  }, [authResolved, isAuthenticated, cartItems.length, step, router])
 
   /** Items selected for this checkout */
   const selectedItems = cartItems.filter((i) => selectedIds.has(i.id))
@@ -215,11 +232,75 @@ export default function CheckoutPage() {
     setPromoCodeInput("")
   }
 
+  /** Write down enough to come back to this payment if the page goes away. */
+  const persistDraft = useCallback(() => {
+    if (!attemptKeyRef.current) return
+    saveCheckoutDraft({
+      selectedIds: Array.from(selectedIds),
+      fulfillment,
+      notes,
+      proofUrl,
+      promoCode: appliedPromo?.code ?? null,
+      groupIndex: currentGroupIdx,
+      idempotencyKey: attemptKeyRef.current,
+    })
+  }, [selectedIds, fulfillment, notes, proofUrl, appliedPromo, currentGroupIdx])
+
+  // Anything that would be painful to lose is saved as it changes, not only
+  // when the order is placed: the proof is uploaded minutes before that.
+  useEffect(() => {
+    if (step === "payment") persistDraft()
+  }, [step, persistDraft])
+
+  /**
+   * Coming back to checkout — after signing in again, or after a reload —
+   * picks the payment back up where it stopped, proof included.
+   */
+  useEffect(() => {
+    if (draftRestoredRef.current) return
+    if (!authResolved || !isAuthenticated) return
+    if (cartItems.length === 0) return
+
+    draftRestoredRef.current = true
+    const draft = loadCheckoutDraft()
+    if (!draft || !draft.proofUrl) return
+
+    const stillInCart = draft.selectedIds.filter((id) => cartItems.some((item) => item.id === id))
+    if (stillInCart.length === 0) {
+      clearCheckoutDraft()
+      return
+    }
+
+    attemptKeyRef.current = draft.idempotencyKey
+    setSelectedIds(new Set(stillInCart))
+    setFulfillment(draft.fulfillment)
+    setNotes(draft.notes)
+    setProofUrl(draft.proofUrl)
+    if (draft.promoCode) setPromoCodeInput(draft.promoCode)
+    setCurrentGroupIdx(draft.groupIndex)
+    setStep("payment")
+    toast.info("We kept your payment details — you can finish this order.")
+  }, [authResolved, isAuthenticated, cartItems])
+
   const handleProceedToPayment = async () => {
     if (selectedItems.length === 0) {
       toast.error("Please select at least one item to checkout.")
       return
     }
+
+    /**
+     * Ask the server who this is *before* the customer sends money. Finding
+     * out afterwards, when the order call returns 401, means the money has
+     * already left and the order does not exist yet.
+     */
+    const session = await refreshSession()
+    if (!session.authenticated) {
+      toast.error("Please sign in again before paying.")
+      router.push("/auth/signin?next=/checkout")
+      return
+    }
+
+    newAttemptKey()
     setCurrentGroupIdx(0)
     await fetchQrForGroup()
     setStep("payment")
@@ -252,6 +333,11 @@ export default function CheckoutPage() {
     if (!activeGroup) return
 
     setPlacingOrder(true)
+    // Save before the call, not after: if this request is what reveals the
+    // session has gone, the page is about to be replaced by the sign-in form.
+    if (!attemptKeyRef.current) newAttemptKey()
+    persistDraft()
+
     try {
       const sellerId = await resolveGroupSellerId(activeGroup) ?? ""
 
@@ -292,9 +378,15 @@ export default function CheckoutPage() {
         notes: notes.trim() || undefined,
         payment_proof_url: proofUrl, // Include proof in creation
         promo_code: appliedPromo?.code,
+        // Same key on every retry of this one payment.
+        idempotency_key: attemptKeyRef.current,
       })
 
       if (!result.success) throw new Error(result.error ?? "Failed to place order")
+
+      // This attempt is settled either way: a repeat of the key returned the
+      // order it already made rather than making a second one.
+      clearCheckoutDraft()
 
       /** Remove this group's items from the cart */
       activeGroup.items.forEach((item) => removeFromCart(item.id))
@@ -303,12 +395,17 @@ export default function CheckoutPage() {
       const nextIdx = currentGroupIdx + 1
       if (nextIdx < sellerGroups.length) {
         /** More seller groups remain — advance to the next one */
+        // A new seller is a new payment, so it gets its own attempt key.
+        newAttemptKey()
         setCurrentGroupIdx(nextIdx)
         setProofUrl(null)
+        setAppliedPromo(null)
+        setPromoCodeInput("")
         await fetchQrForGroup()
         toast.success(`Order placed! Now pay the next seller.`)
       } else {
         /** All groups paid — done */
+        clearCheckoutDraft()
         setStep("confirmed")
       }
     } catch (err) {
