@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import { getDb } from "@/lib/db"
 import { rateLimit, getClientIP, createRateLimitResponse } from "@/lib/rate-limit"
+import { normalizeEmail, isValidEmail } from "@/lib/email"
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 3 signups per minute per IP
@@ -16,15 +17,15 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { email, password } = body
+    const { password } = body
+
+    // Normalize first, then validate: the canonical address is what we store
+    // and what every later lookup compares against.
+    const email = normalizeEmail(body.email)
 
     // Input validation
-    if (!email || typeof email !== "string" || email.length > 254) {
+    if (!isValidEmail(email)) {
       return NextResponse.json({ success: false, error: "A valid email is required" }, { status: 400 })
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email.trim())) {
-      return NextResponse.json({ success: false, error: "Invalid email format" }, { status: 400 })
     }
     if (!password || typeof password !== "string") {
       return NextResponse.json({ success: false, error: "Password is required" }, { status: 400 })
@@ -43,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     // Check if user already exists
     const existingUser = await db
-      .prepare("SELECT id FROM users WHERE email = ?")
+      .prepare("SELECT id FROM users WHERE lower(email) = ?")
       .bind(email)
       .first()
 
