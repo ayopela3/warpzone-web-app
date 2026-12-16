@@ -5,6 +5,14 @@ import { toast } from "sonner"
 import type { CartItem } from "@/types"
 import { settingsApi, setUnauthorizedHandler } from "@/lib/api-client"
 
+type AuthOutcome = {
+  success: boolean
+  error?: string
+  /** Seconds to wait, when the answer was a rate limit. */
+  retryAfter?: number
+  profileComplete?: boolean
+}
+
 type SessionSnapshot = {
   authenticated: boolean
   userId?: string | null
@@ -29,8 +37,8 @@ type AppContextValue = {
   removeFromCart: (id: string) => void
   updateCartQuantity: (id: string, quantity: number) => void
   clearCart: () => void
-  signUp: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
-  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; profileComplete?: boolean }>
+  signUp: (email: string, password: string) => Promise<AuthOutcome>
+  signIn: (email: string, password: string) => Promise<AuthOutcome>
   signOut: () => Promise<void>
   /**
    * Re-read the session from the server; also re-issues the role cookie.
@@ -154,24 +162,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCartItems([])
   }, [])
 
-  const signUp = useCallback(async (email: string, password: string) => {
+  /** Shared by signUp and signIn: both routes answer in the same shape. */
+  const adoptSession = useCallback((data: {
+    userId?: string
+    userRole?: string
+    profileComplete?: boolean
+  }) => {
+    window.localStorage.removeItem(legacySessionIdKey)
+    if (data.userId) window.localStorage.setItem(userIdKey, data.userId)
+    window.localStorage.setItem(userRoleKey, data.userRole || "regular-user")
+    setIsAuthenticated(true)
+    setAuthResolved(true)
+    setUserId(data.userId ?? null)
+    setUserRole(data.userRole || "regular-user")
+  }, [])
+
+  const signUp = useCallback(async (email: string, password: string): Promise<AuthOutcome> => {
     try {
       const response = await fetch("/api/auth/signup", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       })
       const data = await response.json()
       if (data.success) {
-        return { success: true }
+        // Signing up signs you in — one request, one session.
+        adoptSession(data)
+        return { success: true, profileComplete: data.profileComplete ?? false }
       }
-      return { success: false, error: data.error || "Sign up failed" }
+      return {
+        success: false,
+        error: data.error || "Sign up failed",
+        retryAfter: typeof data.retryAfter === "number" ? data.retryAfter : undefined,
+      }
     } catch {
       return { success: false, error: "Network error" }
     }
-  }, [])
+  }, [adoptSession])
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string): Promise<AuthOutcome> => {
     try {
       const response = await fetch("/api/auth/signin", {
         method: "POST",
@@ -183,20 +213,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (data.success) {
         // The session itself lives in an httpOnly cookie set by the route.
         // Only display state is cached here, for first paint.
-        window.localStorage.removeItem(legacySessionIdKey)
-        window.localStorage.setItem(userIdKey, data.userId)
-        window.localStorage.setItem(userRoleKey, data.userRole || "regular-user")
-        setIsAuthenticated(true)
-        setAuthResolved(true)
-        setUserId(data.userId)
-        setUserRole(data.userRole || "regular-user")
+        adoptSession(data)
         return { success: true, profileComplete: data.profileComplete as boolean }
       }
-      return { success: false, error: data.error || "Sign in failed" }
+      return {
+        success: false,
+        error: data.error || "Sign in failed",
+        retryAfter: typeof data.retryAfter === "number" ? data.retryAfter : undefined,
+      }
     } catch {
       return { success: false, error: "Network error" }
     }
-  }, [])
+  }, [adoptSession])
 
   /** Drop every trace of the signed-in user on this device. */
   const clearLocalAuth = useCallback(() => {
