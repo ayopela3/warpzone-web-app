@@ -10,8 +10,6 @@ import { Input } from "@/components/ui/input"
 import { useApp } from "@/components/shared/app-provider"
 import { safeNextPath } from "@/lib/safe-redirect"
 
-const SUPPORT_EMAIL = "warpzone_ph@proton.me"
-
 function SignInForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -128,11 +126,13 @@ function SignInForm() {
               </p>
 
               <p className="text-center text-xs text-muted-foreground">
-                Forgot your password?{" "}
-                <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-foreground">
-                  Email us
-                </a>{" "}
-                and we&apos;ll get you back in.
+                <Link
+                  href={next === "/" ? "/auth/forgot-password" : `/auth/forgot-password?next=${encodeURIComponent(next)}`}
+                  prefetch={false}
+                  className="underline hover:text-foreground"
+                >
+                  Forgot your password?
+                </Link>
               </p>
             </form>
           </CardContent>

@@ -221,8 +221,9 @@ Three modules shipped in sequence, each deployed and verified before the next.
 
 **Open**
 
-- Password reset and email change (module 4, on Cloudflare Email Sending). A
-  forgotten password still needs a database write today.
+- Password reset and email change (module 4, on Cloudflare Email Sending) —
+  built, see below; not yet deployed, and its migration is not yet applied in
+  production.
 - Hygiene cron (module 5): prune expired `sessions` and old `rate_limits`;
   `d1_migrations` is still empty, so migrations are applied by hand — which is
   how the promo tables went missing in the first place.
@@ -230,3 +231,44 @@ Three modules shipped in sequence, each deployed and verified before the next.
   with raw `fetch`. They work (cookies take priority server-side) but bypass the
   central 401 handler.
 - `getClientIP` trusts `x-forwarded-for` when Cloudflare's header is absent.
+
+## 2026-12-16 — Module 4: password reset and email change
+
+Closes the "no account recovery" gap from Audit 3. Built and verified
+against a local preview; **not deployed**, and
+`prisma/migrations/20261216_auth_tokens` is **not applied in production**.
+
+- **Tokens.** 32 random bytes, base64url, mailed as a link. Only the SHA-256
+  is stored (`auth_tokens.token_hash`, unique index). One hour to live.
+  Consumed by a single `UPDATE … WHERE used_at IS NULL AND expires_at > ?
+  RETURNING`, so of two simultaneous clicks exactly one wins. A new link
+  retires the user's older unused links of the same purpose.
+  Helpers in `src/lib/auth-tokens.ts`, with 20 unit tests in
+  `tests/unit/auth-tokens.test.mjs` that run the real migration on
+  `node:sqlite`.
+- **No enumeration.** Asking for a reset answers identically for known and
+  unknown addresses. Mail is sent after the response (`ctx.waitUntil`), so
+  response time doesn't give the answer away either. An email change to an
+  address another account holds gets the same answer as a free one, and no
+  mail is sent.
+- **Rate limits.** Each route uses sign-in's three buckets (pair, account,
+  IP), checked with `consume: false`. The confirm routes count failures only:
+  bad, expired or used links. The request routes count every well-formed
+  request, because each one can send mail. Counting only unknown addresses
+  would let anyone flood a real mailbox, and the 429 would come at a different
+  count for real and unknown addresses. Malformed requests spend nothing.
+- **Reset ends every session.** The new password, `DELETE FROM sessions
+  WHERE user_id = ?` and the new session are one D1 batch. A suspended account
+  gets its password changed but no session, as at sign-in.
+- **Email change needs the current password**, mails the new address, and
+  changes nothing until that link is opened. Confirming it also retires reset
+  links already sent to the old address, and tells the old address about the
+  change.
+- **Links come from config, not the Host header**: `APP_URL`, which defaults
+  to https://warpzone.shop in production. A forged Host can't attach a real
+  token to someone else's site. Landing pages remove the token from the
+  address bar. The email-change page only redeems its token on a click, so
+  mail scanners that open links can't use it up.
+
+**Open:** expired `auth_tokens` rows join the module 5 prune list.
+

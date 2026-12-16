@@ -165,6 +165,24 @@ CREATE TABLE IF NOT EXISTS sessions (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- One-time password-reset / email-change links. Only the token's SHA-256 is
+-- stored. See prisma/migrations/20261216_auth_tokens.
+-- purpose: 'password_reset' | 'email_change'
+CREATE TABLE IF NOT EXISTS auth_tokens (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  token_hash TEXT NOT NULL,
+  purpose TEXT NOT NULL CHECK (purpose IN ('password_reset', 'email_change')),
+  new_email TEXT,
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_auth_tokens_hash ON auth_tokens(token_hash);
+CREATE INDEX IF NOT EXISTS idx_auth_tokens_user_purpose ON auth_tokens(user_id, purpose);
+
 -- Auctions table (standalone — not linked to product listings)
 CREATE TABLE IF NOT EXISTS auctions (
   id TEXT PRIMARY KEY,

@@ -20,3 +20,13 @@ migrations_dir = "prisma/migrations"
 [[r2_buckets]]
 binding = "IMAGES"
 bucket_name = "warpzone-bucket"
+
+# Cloudflare Email Sending — password reset and email change links.
+# warpzone.shop must be onboarded to Email Sending (SPF/DKIM records added)
+# before the first deploy that sends mail: `npx wrangler email sending enable warpzone.shop`.
+# The binding may only send as the address below. Locally, Wrangler simulates
+# delivery and records the message instead of sending it.
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["noreply@warpzone.shop"]
+

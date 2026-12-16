@@ -564,3 +564,44 @@ export const settingsApi = {
       body: JSON.stringify({ fiatSymbol }),
     }),
 }
+
+// ---------------------------------------------------------------------------
+// Account recovery — password reset and email change
+// ---------------------------------------------------------------------------
+
+/** Every recovery route answers in this shape; 429s carry `retryAfter` seconds. */
+export type AccountRecoveryResult = {
+  success: boolean
+  message?: string
+  error?: string
+  retryAfter?: number
+}
+
+function postJson<T>(url: string, body: unknown): Promise<T> {
+  return apiFetch<T>(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  })
+}
+
+export const accountRecoveryApi = {
+  /** Signed out: mail a reset link if the address has an account. Same answer either way. */
+  requestPasswordReset: (email: string, next?: string) =>
+    postJson<AccountRecoveryResult>("/api/auth/password-reset/request", { email, next }),
+
+  /** Redeem a reset link. Ends every other session and, unless suspended, signs this browser in. */
+  confirmPasswordReset: (token: string, password: string) =>
+    postJson<AccountRecoveryResult & { signedIn?: boolean; profileComplete?: boolean }>(
+      "/api/auth/password-reset/confirm",
+      { token, password },
+    ),
+
+  /** Signed in: mail a confirmation link to a new address. Needs the current password. */
+  requestEmailChange: (newEmail: string, currentPassword: string) =>
+    postJson<AccountRecoveryResult>("/api/auth/email-change/request", { newEmail, currentPassword }),
+
+  /** Redeem an email-change link. */
+  confirmEmailChange: (token: string) =>
+    postJson<AccountRecoveryResult & { email?: string }>("/api/auth/email-change/confirm", { token }),
+}
