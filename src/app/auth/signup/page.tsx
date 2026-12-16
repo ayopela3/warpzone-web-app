@@ -1,18 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Eye, EyeOff } from "lucide-react"
+import { AlertCircle, Eye, EyeOff } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useApp } from "@/components/shared/app-provider"
 import { suggestEmailCorrection } from "@/lib/email"
+import { safeNextPath } from "@/lib/safe-redirect"
 
-export default function SignUpPage() {
+function SignUpForm() {
   const router = useRouter()
-  const { signUp, signIn } = useApp()
+  const searchParams = useSearchParams()
+  const { signUp } = useApp()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -24,6 +26,9 @@ export default function SignUpPage() {
   // Catches mistyped provider domains (gmail.con) before the address becomes
   // the account's permanent login identity.
   const emailSuggestion = suggestEmailCorrection(email)
+
+  // Preserved through sign-up so someone who started at checkout ends there.
+  const next = safeNextPath(searchParams.get("next"))
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -43,19 +48,21 @@ export default function SignUpPage() {
       return
     }
 
+    // One request: the route creates the account and its session together,
+    // so there is no second call that can be refused after the account exists.
     const result = await signUp(email, password)
 
     if (result.success) {
-      const signInResult = await signIn(email, password)
-      if (signInResult.success) {
-        router.push("/auth/complete-profile")
-      } else {
-        setError("Account created but sign in failed. Please try signing in.")
-      }
-    } else {
-      setError(result.error || "Sign up failed")
+      const query = next === "/" ? "" : `?next=${encodeURIComponent(next)}`
+      router.push(`/auth/complete-profile${query}`)
+      return
     }
 
+    setError(
+      result.retryAfter
+        ? `Too many attempts. Try again in ${result.retryAfter} second${result.retryAfter === 1 ? "" : "s"}.`
+        : result.error || "Sign up failed",
+    )
     setLoading(false)
   }
 
@@ -69,8 +76,12 @@ export default function SignUpPage() {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="rounded-lg bg-red-50 p-3 text-sm font-bold text-red-700">
-                  {error}
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -83,6 +94,7 @@ export default function SignUpPage() {
                   type="email"
                   placeholder="you@example.com"
                   autoComplete="email"
+                  autoFocus
                   aria-describedby={emailSuggestion ? "email-suggestion" : undefined}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -111,6 +123,9 @@ export default function SignUpPage() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    minLength={8}
+                    aria-describedby="password-hint"
                     placeholder="Create a password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -120,12 +135,16 @@ export default function SignUpPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     tabIndex={-1}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                <p id="password-hint" className="text-xs text-muted-foreground">
+                  At least 8 characters.
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -136,6 +155,7 @@ export default function SignUpPage() {
                   <Input
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
                     placeholder="Confirm your password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -145,6 +165,7 @@ export default function SignUpPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((v) => !v)}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     tabIndex={-1}
                   >
@@ -159,7 +180,11 @@ export default function SignUpPage() {
 
               <p className="text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Link href="/auth/signin" prefetch={false} className="font-bold text-foreground underline">
+                <Link
+                  href={next === "/" ? "/auth/signin" : `/auth/signin?next=${encodeURIComponent(next)}`}
+                  prefetch={false}
+                  className="font-bold text-foreground underline"
+                >
                   Sign in
                 </Link>
               </p>
@@ -168,5 +193,13 @@ export default function SignUpPage() {
         </Card>
       </div>
     </div>
+  )
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <SignUpForm />
+    </Suspense>
   )
 }

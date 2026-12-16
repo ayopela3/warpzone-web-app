@@ -1,12 +1,14 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { Suspense, useState, useEffect } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useApp } from "@/components/shared/app-provider"
+import { safeNextPath } from "@/lib/safe-redirect"
+import { AlertCircle } from "lucide-react"
 
 const PH_PROVINCES: Record<string, string[]> = {
   "Metro Manila": ["Caloocan", "Las Piñas", "Makati", "Malabon", "Mandaluyong", "Manila", "Marikina", "Muntinlupa", "Navotas", "Parañaque", "Pasay", "Pasig", "Pateros", "Quezon City", "San Juan", "Taguig", "Valenzuela"],
@@ -21,11 +23,14 @@ const PH_PROVINCES: Record<string, string[]> = {
   "Iloilo": ["Iloilo City", "Passi", "Oton", "Pototan", "Dumangas", "Santa Barbara", "Cabatuan", "Pavia"],
 }
 
-const sessionIdKey = "warpzone-session-id"
-
-export default function CompleteProfilePage() {
+function CompleteProfileForm() {
   const router = useRouter()
-  const { isAuthenticated } = useApp()
+  const searchParams = useSearchParams()
+  const { isAuthenticated, authResolved } = useApp()
+
+  // Carried from sign-in, so finishing the profile returns you to whatever
+  // you were in the middle of rather than dumping you on the homepage.
+  const next = safeNextPath(searchParams.get("next"))
 
   const [firstName, setFirstName]     = useState("")
   const [lastName, setLastName]       = useState("")
@@ -40,8 +45,10 @@ export default function CompleteProfilePage() {
 
   /** Redirect unauthenticated visitors away */
   useEffect(() => {
-    if (!isAuthenticated) router.replace("/auth/signin")
-  }, [isAuthenticated, router])
+    // Wait for the session answer: redirecting on the optimistic first paint
+    // would bounce a signed-in user who arrived with a cold cache.
+    if (authResolved && !isAuthenticated) router.replace("/auth/signin")
+  }, [authResolved, isAuthenticated, router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -55,12 +62,11 @@ export default function CompleteProfilePage() {
     setLoading(true)
 
     try {
-      const sessionId = window.localStorage.getItem(sessionIdKey)
       const res = await fetch("/api/user/profile", {
         method: "PUT",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionId}`,
         },
         body: JSON.stringify({
           full_name: `${firstName.trim()} ${lastName.trim()}`,
@@ -76,7 +82,7 @@ export default function CompleteProfilePage() {
       const data = await res.json()
 
       if (data.success) {
-        router.replace("/")
+        router.replace(next)
       } else {
         setError(data.error || "Failed to save profile. Please try again.")
       }
@@ -101,8 +107,12 @@ export default function CompleteProfilePage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="rounded-lg bg-red-50 p-3 text-sm font-bold text-red-700">
-                {error}
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
               </div>
             )}
 
@@ -229,5 +239,13 @@ export default function CompleteProfilePage() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function CompleteProfilePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <CompleteProfileForm />
+    </Suspense>
   )
 }

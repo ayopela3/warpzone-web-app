@@ -186,3 +186,47 @@
 - **No password reset and no email change.** The app has no way for a user to recover an account or correct their address, and no admin endpoint to do it for them. Any future typo still needs a direct database write. This is the single biggest remaining gap in account recovery.
 - **`getClientIP` trusts `x-forwarded-for`.** Behind Cloudflare, `cf-connecting-ip` is set by the edge and takes priority, so this is not currently exploitable, but the fallback would be client-controlled if the Worker were ever reachable directly.
 - **Migration drift.** `d1_migrations` is empty in production and `promo_codes`/`promo_code_redemptions` from `20261213_promo_codes` are missing there. Any code path touching promo codes will fail in production.
+
+## 2026-12-16 — Auth and checkout hardening (modules 1–3)
+
+Three modules shipped in sequence, each deployed and verified before the next.
+
+**Fixed and deployed**
+
+- The Edge role guard could be forged: `COOKIE_SECRET` was never set on the
+  Worker, so the signed-cookie check fell through to an unsigned dev path and a
+  hand-written `wz_role=admin` cookie rendered the admin shell. APIs always
+  resolved a real session, so no data was reachable. The secret is now set and
+  verification fails closed in production.
+- The client decided who was signed in from localStorage, which nothing ever
+  cleared. 37 of 41 production sessions were expired behind browsers still
+  showing a signed-in UI. The server answers that question now, via
+  `GET /api/auth/session`, and a 401 anywhere clears client state.
+- Role changes took up to seven days to reach a user. A refresh hop re-issues
+  the signed role cookie from the database.
+- Sign-in limiting counted successes per IP, so one shared connection locked
+  everyone out for a minute. Only failures count now, keyed per account+address
+  (5/15 min), per account (30/hour) and per address (20/5 min).
+- Sign-up made a second call to sign in, with its own limit, so an account
+  could be created and the sign-in refused. Sign-up creates its own session.
+- `?next=` was dropped, so anyone bounced out of checkout landed on the
+  homepage. Sign-in, sign-up and profile completion carry it, validated.
+- **Production's `orders` table was missing `promo_code_id` and
+  `discount_amount`**, which the order insert references: every checkout was
+  failing after the customer had paid. The promo migration was applied.
+- Order creation had no idempotency, so a retry after a timeout could create a
+  second paid order. One key per attempt, enforced by a partial unique index.
+- The payment step now checks the session before the customer transfers money,
+  and the page keeps the uploaded proof and the attempt key across a re-sign-in.
+
+**Open**
+
+- Password reset and email change (module 4, on Cloudflare Email Sending). A
+  forgotten password still needs a database write today.
+- Hygiene cron (module 5): prune expired `sessions` and old `rate_limits`;
+  `d1_migrations` is still empty, so migrations are applied by hand — which is
+  how the promo tables went missing in the first place.
+- ~40 components still build `Authorization: Bearer` headers from localStorage
+  with raw `fetch`. They work (cookies take priority server-side) but bypass the
+  central 401 handler.
+- `getClientIP` trusts `x-forwarded-for` when Cloudflare's header is absent.
